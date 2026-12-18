@@ -50,7 +50,7 @@
 ### 1. Что такое паттерны проектирования и на какие категории делятся паттерны GoF?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Паттерн проектирования** — типовое, проверенное решение повторяющейся задачи проектирования в определённом контексте. Это не готовый код и не библиотека, а схема взаимодействия классов, которую адаптируют под задачу. Главная ценность — **общий словарь**: фраза «оберни репозиторий кэширующим декоратором» сразу понятна всей команде.
 
@@ -80,7 +80,7 @@
 ### 2. Что такое Singleton, как сделать его потокобезопасным и почему его называют анти-паттерном?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Singleton** гарантирует, что у класса есть **ровно один экземпляр**, и даёт к нему глобальную точку доступа.
 
@@ -126,7 +126,7 @@ public sealed class Registry
 ### 3. Чем Factory Method отличается от Abstract Factory?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Оба паттерна отделяют код, который **использует** объекты, от кода, который **решает, какой конкретный класс создать**.
 
@@ -176,7 +176,7 @@ DbParameter parameter = factory.CreateParameter()!;
 ### 4. Что такое Builder и когда он лучше конструктора?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Builder** отделяет **пошаговое конструирование** сложного объекта от его итогового представления. Он полезен, когда:
 - у объекта много параметров и часть из них необязательна: «телескопический» конструктор `new Report(true, null, 5, "x", false)` нечитаем;
@@ -227,7 +227,7 @@ Builder в .NET: `WebApplication.CreateBuilder()` → `builder.Build()`, `HostBu
 ### 5. Что такое Prototype? Что выведет код с `with` у record?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Prototype** создаёт новые объекты **копированием существующего** (прототипа), а не через конструктор. Полезен, когда объект дорого создавать с нуля или нужно много похожих объектов с небольшими отличиями.
 
@@ -268,7 +268,7 @@ public record Order(string Customer, List<string> Items);
 ### 6. Что такое Strategy и как он помогает избавиться от больших `switch`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Strategy** выносит семейство взаимозаменяемых алгоритмов в отдельные классы с общим интерфейсом; клиент выбирает алгоритм во время выполнения и не знает деталей его реализации. Это прямое применение **Open/Closed principle**: новый алгоритм — это новый класс, без изменения существующего кода.
 
@@ -328,7 +328,7 @@ public sealed class ShippingCalculator(IEnumerable<IShippingStrategy> strategies
 ### 7. Чем отличаются Adapter и Facade?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Оба паттерна — структурные «обёртки», но с разной целью.
 
@@ -402,7 +402,7 @@ public sealed class CheckoutFacade(IInventory inventory, IPaymentGateway payment
 ### 8. Как реализован Observer в .NET и почему подписка на события может привести к утечке памяти?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Observer** — издатель (subject) уведомляет подписчиков (observers) об изменениях, не зная их конкретных типов. Это связь «один ко многим» со слабой связанностью.
 
@@ -457,7 +457,7 @@ public sealed class PriceWidget : IDisposable
 ### 9. Что такое Template Method и чем он отличается от Strategy?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Template Method** задаёт **скелет алгоритма в базовом классе**, а отдельные шаги делегирует наследникам через `abstract`/`virtual` методы (hooks). Порядок шагов фиксирован, и наследник не может его изменить.
 
@@ -505,7 +505,7 @@ Trade-off: Template Method убирает дублирование общего 
 ### 10. Что такое Decorator, чем он отличается от Proxy и как зарегистрировать декоратор в DI?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Decorator** добавляет объекту поведение, оборачивая его в объект **с тем же интерфейсом**. Декораторы можно выстраивать в цепочку, и клиент не знает, что работает с обёрткой. Так сквозная функциональность (кэширование, логирование, ретраи, метрики) добавляется без изменения исходного класса и без взрыва наследников вроде `CachedLoggedRepository` (OCP, SRP).
 
@@ -555,7 +555,7 @@ Decorator в .NET: `BufferedStream`, `GZipStream`, `CryptoStream` оборачи
 ### 11. Что такое Composite и где он применяется в backend-коде?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Composite** компонует объекты в **древовидные структуры** и позволяет клиенту одинаково работать с отдельным объектом (листом) и группой объектов (контейнером) через общий интерфейс.
 
@@ -609,7 +609,7 @@ public sealed class CompositeDiscount(IEnumerable<IDiscountRule> rules) : IDisco
 ### 12. Что такое Command и Mediator и как они связаны с MediatR?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Command** инкапсулирует **запрос как объект**: что сделать и с какими параметрами. Такой объект можно передать, поставить в очередь, залогировать, повторить или отменить (undo); отправитель отделён от исполнителя.
 
@@ -658,7 +658,7 @@ public sealed class CreateOrderHandler(AppDbContext db) : IRequestHandler<Create
 ### 13. Как Chain of Responsibility реализован в middleware ASP.NET Core и в MediatR?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Chain of Responsibility** передаёт запрос по цепочке обработчиков. Каждый решает: обработать запрос, передать дальше или **прервать цепочку** (short-circuit). Отправитель не знает, какое звено в итоге обработает запрос.
 
@@ -713,7 +713,7 @@ Trade-off: цепочка гибкая и расширяемая, но пото�
 ### 14. Что такое Options pattern и чем отличаются `IOptions`, `IOptionsSnapshot` и `IOptionsMonitor`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Options pattern** — работа с конфигурацией через **строго типизированные классы**, а не через строки вида `configuration["Smtp:Host"]`. Каждая группа связанных настроек получает свой класс, и сервис зависит только от нужных ему настроек (Interface Segregation для конфигурации).
 
@@ -767,7 +767,7 @@ Named options: `services.Configure<StorageOptions>("images", section)` и `monit
 ### 15. Как смоделировать жизненный цикл сущности: `enum` + `switch`, паттерн State или state machine?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Пример: заказ `New → Paid → Shipped → Delivered`, плюс `Cancelled` (только до отгрузки).
 
@@ -831,7 +831,7 @@ machine.Configure(OrderStatus.Paid)
 ### 16. Нужны ли Repository и Unit of Work поверх EF Core?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Repository** — абстракция коллекции доменных объектов, скрывающая доступ к данным (`GetById`, `Add`, `Remove`). **Unit of Work** отслеживает изменения в рамках бизнес-транзакции и сохраняет их **атомарно**, одним вызовом.
 
@@ -875,7 +875,7 @@ public interface IUnitOfWork                   // реализуется сам�
 ### 17. Что такое Specification pattern и какую проблему он решает?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Specification** инкапсулирует **бизнес-правило отбора или проверки** в отдельный объект, который можно переиспользовать, комбинировать (`And`, `Or`, `Not`) и тестировать. Решаемая проблема: одно и то же условие («активный премиум-клиент») дублируется в запросах, валидации и сервисах, а репозиторий обрастает методами вроде `GetActivePremiumCustomersWithOrdersSince(...)`.
 
@@ -923,7 +923,7 @@ Trade-off: паттерн устраняет дублирование прави
 ### 18. Result pattern или исключения: что выбрать для ошибок бизнес-логики?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Result pattern** — метод возвращает объект, который явно содержит **либо успешное значение, либо ошибку**, вместо выброса исключения:
 
@@ -983,7 +983,7 @@ return result.IsSuccess
 ### 19. Какие анти-паттерны вы знаете? Почему Service Locator и God object вредны?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Анти-паттерн** — распространённое решение, которое выглядит удачным, но систематически приводит к проблемам.
 

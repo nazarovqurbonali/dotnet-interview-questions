@@ -51,7 +51,7 @@
 ### 1. What are middleware and the request pipeline? How do Use, Run and Map differ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **request pipeline** is a chain of components (**middleware**) that every HTTP request passes through. Each middleware receives `HttpContext` and a `next` delegate: it can run code before and after the next component, or **short-circuit** the chain by not calling `next`.
 
@@ -110,7 +110,7 @@ Typical mistakes: `UseAuthorization` before `UseAuthentication` (the user is alw
 ### 2. What is Dependency Injection and how do Transient, Scoped and Singleton differ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Dependency Injection** means an object does not create its dependencies itself (`new SmtpClient()`) but receives them from outside, usually through the constructor. It implements the Dependency Inversion principle: code depends on abstractions, implementations are easy to replace (for example, with mocks in tests), and a container (`IServiceCollection` → `IServiceProvider`) manages object creation and lifetime.
 
@@ -149,7 +149,7 @@ What to keep in mind:
 ### 3. What is REST? Which HTTP methods are safe and idempotent?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **REST** (Representational State Transfer, Roy Fielding, 2000) is an architectural style, not a protocol. Its main constraints:
 - **client-server** — client and server are separated and evolve independently;
@@ -185,7 +185,7 @@ Why it matters: clients, proxies and Polly policies can safely **retry** idempot
 ### 4. Which HTTP status codes should you know and when do you return each?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Codes fall into classes: **2xx** — success, **3xx** — redirection, **4xx** — client error, **5xx** — server error. The minimal set for an API:
 
@@ -232,7 +232,7 @@ Typical mistakes: returning `200` with `{ "error": "..." }` in the body (it brea
 ### 5. Controllers or Minimal APIs: what is the difference and which should you choose?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Controllers** are the classic MVC approach: classes deriving from `ControllerBase` with `[ApiController]`, `[Route]` and `[HttpGet]` attributes. **Minimal APIs** (.NET 6+) are endpoints defined as lambdas or methods bound directly to a route.
 
@@ -277,7 +277,7 @@ The main mistake with Minimal APIs is dumping hundreds of endpoints into `Progra
 ### 6. How do model binding and validation work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Model binding** fills the parameters of an action or endpoint with data from the HTTP request. Sources:
 
@@ -334,7 +334,7 @@ Pitfalls:
 ### 7. What is CORS and how do you configure it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Browsers enforce the **Same-Origin Policy**: JavaScript on a page from `https://app.example.com` cannot read a response from `https://api.example.com`, because the origin (scheme + domain + port) differs. **CORS (Cross-Origin Resource Sharing)** is the mechanism by which the server tells the browser, via headers, which origins are allowed to do that.
 
@@ -378,7 +378,7 @@ What is important to understand:
 ### 8. How does routing work in ASP.NET Core?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Since ASP.NET Core 3.0, **endpoint routing** is used, split into two stages:
 1. `UseRouting` **matches** the request to an endpoint and stores it in `HttpContext` (`GetEndpoint()`), but does not execute it.
@@ -422,7 +422,7 @@ Key points:
 ### 9. What is a captive dependency and how do you use a scoped service inside a singleton?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **captive dependency** is when a service with a long lifetime "captures" a dependency with a shorter one. The classic case is a singleton that takes a scoped `DbContext`: the context is created once and lives until the application stops.
 
@@ -476,7 +476,7 @@ Alternatives: make the outer service scoped or use `IDbContextFactory<T>`. A spe
 ### 10. What happens if you register several implementations of one interface? What are keyed services?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 What does this code print?
 
@@ -527,7 +527,7 @@ Nuances and trade-offs:
 ### 11. How do configuration and the Options pattern work? How do IOptions, IOptionsSnapshot and IOptionsMonitor differ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Configuration** is a set of key–value providers where **each subsequent one overrides the previous**. The default order in `WebApplication.CreateBuilder`:
 
@@ -577,7 +577,7 @@ Pitfalls:
 ### 12. How do filters differ from middleware? What kinds of filters are there?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Middleware** works at the HTTP pipeline level for **all** requests and knows only `HttpContext`. **Filters** work inside MVC (controllers, Razor Pages) after the action has been selected, and they see its context: arguments after model binding, `ModelState`, the action descriptor, the result.
 
@@ -634,7 +634,7 @@ More details:
 ### 13. How do you implement global exception handling? What is ProblemDetails?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The goal is a **single error format** and no leaking of details (stack traces) to the outside. In .NET 8+ the standard way is `IExceptionHandler` and ProblemDetails:
 
@@ -693,7 +693,7 @@ Details:
 ### 14. How do you log properly in ASP.NET Core? What is structured logging?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 ASP.NET Core uses the `ILogger<T>` abstraction (Microsoft.Extensions.Logging): code writes to it, and providers (Console, OpenTelemetry, Serilog, Application Insights) decide where to send the event. Levels: `Trace` < `Debug` < `Information` < `Warning` < `Error` < `Critical`; the minimum level is configured per category in `appsettings.json` (`Logging:LogLevel`).
 
@@ -742,7 +742,7 @@ Production practices:
 ### 15. How do you implement background tasks with IHostedService and BackgroundService?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `IHostedService` is an interface with `StartAsync`/`StopAsync` methods that the host calls when the application starts and stops. `BackgroundService` is a base class on top of it for long-running loops: you only implement `ExecuteAsync(CancellationToken)`.
 
@@ -794,7 +794,7 @@ What a senior should know:
 ### 16. How do you run ASP.NET Core in production: Kestrel, reverse proxy, health checks?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Kestrel** is the cross-platform, high-performance web server built into ASP.NET Core (sockets + `System.IO.Pipelines`; HTTP/1.1, HTTP/2, HTTP/3). It can face the internet directly, but in production it usually sits behind a **reverse proxy**, ingress or load balancer (Nginx, YARP, Envoy, a cloud LB): that is where TLS termination, load balancing, protection from slow clients and a single entry point live. Under IIS, in-process hosting is the default: the application runs inside `w3wp.exe` without Kestrel.
 
@@ -838,7 +838,7 @@ app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("r
 ### 17. How does rate limiting work in ASP.NET Core and what changes with several replicas?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Since .NET 7, rate limiting is built into ASP.NET Core (`Microsoft.AspNetCore.RateLimiting`). It protects against abuse, "noisy neighbors" and overloading of dependencies.
 
@@ -893,7 +893,7 @@ What changes with several replicas:
 ### 18. Output caching or response caching: how do you cache API responses?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 ASP.NET Core has two built-in mechanisms for caching **entire HTTP responses**.
 
@@ -944,7 +944,7 @@ Pitfalls:
 ### 19. How do you version an API and preserve backward compatibility?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An API is versioned when its contract changes incompatibly (a **breaking change**): removing or renaming a field, changing a type, a new required field in a request, changed semantics or response codes. Adding an optional field or a new endpoint is usually **not** a breaking change.
 
@@ -993,7 +993,7 @@ A senior approach to API evolution:
 ### 20. REST, gRPC or SignalR: when do you choose which?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | | REST (HTTP + JSON) | gRPC | SignalR |
 |---|---|---|---|

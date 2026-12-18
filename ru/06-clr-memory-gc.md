@@ -51,7 +51,7 @@
 ### 1. Что такое CLR и что происходит при запуске программы на C#?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **CLR (Common Language Runtime)** — среда выполнения .NET (в современном .NET это CoreCLR): виртуальная машина, которая исполняет управляемый код и предоставляет ему сервисы:
 - JIT-компиляцию IL в машинный код;
@@ -81,7 +81,7 @@
 ### 2. Что такое IL и JIT-компиляция?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **IL (Intermediate Language, также CIL/MSIL)** — платформонезависимый байткод для **стековой** виртуальной машины: инструкции кладут значения на стек вычислений и снимают их оттуда. Вместе с IL в сборке хранятся **метаданные** — описание всех типов, методов, полей и атрибутов; на них работают рефлексия, IntelliSense и сериализаторы.
 
@@ -120,7 +120,7 @@ IL можно посмотреть в ILSpy, dotPeek или на sharplab.io, а
 ### 3. Что такое сборка (assembly), CTS и CLS?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Сборка (assembly)** — единица развёртывания, версионирования и повторного использования в .NET: файл `.dll` или `.exe`, который содержит:
 - **IL-код**;
@@ -159,7 +159,7 @@ public class Api
 ### 4. Что такое стек и куча? Где хранятся значимые и ссылочные типы?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Стек** — область памяти конкретного потока ограниченного размера (обычно от 1 до 8 МБ в зависимости от ОС и настроек). На нём лежат кадры вызовов: локальные переменные, параметры, адрес возврата. Выделение и освобождение — просто сдвиг указателя стека при входе в метод и выходе из него; GC стек не очищает, но сканирует его в поисках корней.
 
@@ -197,7 +197,7 @@ class Order { public int Id; }      // Id хранится в куче внут�
 ### 5. Как Garbage Collector определяет, что объект можно удалить?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 GC в .NET — **трассирующий (tracing)**, а не основанный на подсчёте ссылок. Объект считается живым, если он **достижим** по цепочке ссылок из **корней (GC roots)**. Всё остальное — мусор.
 
@@ -238,7 +238,7 @@ b = null;       // оба объекта недостижимы из корне�
 ### 6. Что такое поколения GC и зачем они нужны?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Управляемая куча разделена на **поколения**. Это основано на **гипотезе поколений**: большинство объектов умирают молодыми (временные строки, DTO одного запроса), а объекты, пережившие несколько сборок, скорее всего, будут жить долго (кэши, синглтоны).
 
@@ -276,7 +276,7 @@ Console.WriteLine(GC.GetGeneration(obj)); // 2
 ### 7. Что такое `IDisposable` и как работает `using`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 GC управляет только **управляемой памятью** и делает это недетерминированно. Но приложение использует и **неуправляемые ресурсы**: файловые дескрипторы, сокеты, соединения с БД, мьютексы, нативную память. Их нужно освобождать **сразу**, как только они не нужны, — для этого служит интерфейс `IDisposable` с единственным методом `Dispose()`.
 
@@ -323,7 +323,7 @@ finally { s?.Dispose(); }
 ### 8. Что такое tiered compilation, ReadyToRun и Native AOT?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Tiered compilation** (включена по умолчанию с .NET Core 3.0) решает конфликт «быстрый старт или быстрый код»:
 - **Tier 0** — метод компилируется быстро, почти без оптимизаций;
@@ -352,7 +352,7 @@ finally { s?.Dispose(); }
 ### 9. Что такое Large Object Heap и Pinned Object Heap?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Large Object Heap (LOH)** — отдельная область для объектов размером **от 85 000 байт** (на практике это почти всегда массивы: `byte[]`, внутренние массивы больших `List<T>` и `Dictionary`, длинные строки). Особенности:
 - LOH логически относится к **gen 2** и собирается только при полной сборке;
@@ -392,7 +392,7 @@ byte[] buffer = GC.AllocateArray<byte>(4096, pinned: true); // сразу в POH
 ### 10. Чем Workstation GC отличается от Server GC? Что такое Background GC?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | | Workstation GC | Server GC |
 |---|---|---|
@@ -429,7 +429,7 @@ byte[] buffer = GC.AllocateArray<byte>(4096, pinned: true); // сразу в POH
 ### 11. Как работают финализаторы и почему их стоит избегать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Финализатор** (`~MyClass()`, компилируется в переопределение `Object.Finalize`) — метод, который вызывается перед освобождением памяти объекта. Это **страховка** для освобождения неуправляемых ресурсов, если `Dispose()` забыли вызвать.
 
@@ -469,7 +469,7 @@ public class NativeBuffer
 ### 12. Как правильно реализовать Dispose pattern и `IAsyncDisposable`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Полный Dispose pattern** нужен для незапечатанных классов, наследники которых могут добавить свои ресурсы:
 
@@ -531,7 +531,7 @@ await using var writer = new StreamWriter(stream);   // FlushAsync при осв
 ### 13. Что такое `SafeHandle` и зачем он нужен?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`SafeHandle`** — абстрактный класс из `System.Runtime.InteropServices`, обёртка над нативным дескриптором (`IntPtr`: файл, сокет, мьютекс, блок памяти). Это рекомендуемый способ владеть неуправляемым ресурсом вместо собственного финализатора.
 
@@ -573,7 +573,7 @@ internal static partial class NativeMethods
 ### 14. Что такое `Span<T>` и `Memory<T>` и чем они отличаются?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`Span<T>`** — `ref struct`, представляющий **непрерывный участок памяти**: часть массива, буфер `stackalloc`, строку (`ReadOnlySpan<char>`) или нативную память. Он не копирует данные — это «окно» (ссылка + длина), поэтому срезы (`Slice`, `[..]`) не аллоцируют.
 
@@ -614,7 +614,7 @@ int written = Encoding.UTF8.GetBytes("hello", buffer);
 ### 15. Как GC устроен изнутри: фазы сборки, card table, write barrier?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Сборка мусора в CoreCLR проходит фазы:
 1. **Suspension** — потоки останавливаются в **safepoint**, где JIT точно знает, в каких регистрах и слотах стека лежат ссылки.
@@ -651,7 +651,7 @@ class Cache { public object?[] Items = new object?[1_000_000]; }   // давно
 ### 16. Как настраивать GC в production и в контейнерах?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Начинать нужно с **измерений**, а не с флагов: `dotnet-counters monitor -n MyApi --counters System.Runtime` показывает `% Time in GC`, размеры поколений, число сборок gen 0/1/2 и скорость аллокаций. Основные рычаги:
 
@@ -690,7 +690,7 @@ class Cache { public object?[] Items = new object?[1_000_000]; }   // давно
 ### 17. Как найти и устранить утечку памяти в .NET-приложении?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 В управляемом коде «утечка» — это объекты, которые **остаются достижимыми**, хотя больше не нужны. Типичные причины:
 - статические коллекции и кэши без ограничения размера и вытеснения (`static Dictionary`, `MemoryCache` без `SizeLimit` и expiration);
@@ -736,7 +736,7 @@ dotnet-trace collect -n MyApi --profile gc-verbose
 ### 18. Как уменьшить количество аллокаций в горячем коде?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Каждая аллокация — это будущая работа для GC: чем больше байт в секунду выделяет приложение, тем чаще сборки и выше задержки. Сначала **измерить** (BenchmarkDotNet с `[MemoryDiagnoser]`, `dotnet-counters` → Allocation Rate, `dotnet-trace`), потом оптимизировать **горячие пути**.
 
@@ -791,7 +791,7 @@ string id = string.Create(10, orderNo, static (span, n) =>
 ### 19. Что такое слабые ссылки и `ConditionalWeakTable`? Когда их использовать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Слабая ссылка** позволяет ссылаться на объект, **не мешая GC его собрать**. Если объект собран, ссылка становится пустой.
 
@@ -833,7 +833,7 @@ public static Metadata GetMeta(object obj) => _meta.GetValue(obj, _ => new Metad
 ### 20. Как устроен layout объектов и структур в памяти и как он влияет на производительность?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Объект ссылочного типа** в 64-битном процессе состоит из:
 - **заголовка объекта** (object header, 8 байт: индекс sync block, хеш-код, флаги блокировки), который лежит **перед** адресом, на который указывает ссылка;

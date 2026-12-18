@@ -51,7 +51,7 @@
 ### 1. Что такое gRPC и чем он отличается от REST?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **gRPC** — RPC-фреймворк от Google: клиент вызывает метод удалённого сервиса как локальный метод сгенерированного класса. Основа:
 - **HTTP/2** — один TCP-канал, мультиплексирование множества запросов (streams), бинарное фрейминг, сжатие заголовков (HPACK), поддержка стриминга в обе стороны;
@@ -85,7 +85,7 @@
 ### 2. Что такое Protocol Buffers и .proto-контракт? Как генерируется код в .NET?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Protobuf** — бинарный формат сериализации. В сообщении на проводе нет имён полей — только **номера полей** (tag) и типы, поэтому оно компактно, а парсинг быстр. Схема описывается в `.proto`:
 
@@ -154,7 +154,7 @@ message Item {
 ### 3. Какие четыре типа вызовов есть в gRPC?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 ```protobuf
 rpc GetOrder (GetOrderRequest) returns (OrderReply);              // 1. unary
@@ -205,7 +205,7 @@ await foreach (var order in call.ResponseStream.ReadAllAsync(ct))
 ### 4. Чем отличаются polling, long polling, Server-Sent Events и WebSockets?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Задача — доставить клиенту событие с сервера как можно скорее.
 
@@ -237,7 +237,7 @@ await foreach (var order in call.ResponseStream.ReadAllAsync(ct))
 ### 5. Что такое SignalR и что такое хаб?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **ASP.NET Core SignalR** — библиотека для real-time двунаправленного общения сервера и клиентов (JS/TS, .NET, Java, Swift). Она скрывает выбор транспорта, переподключение, сериализацию (JSON или MessagePack) и даёт RPC-модель в обе стороны: клиент вызывает методы сервера, сервер — методы клиентов.
 
@@ -299,7 +299,7 @@ await connection.invoke("SendToRoom", "general", "Hello!");
 ### 6. Какие транспорты использует SignalR и как работает fallback?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 SignalR поддерживает три транспорта в порядке приоритета:
 1. **WebSockets** — полный дуплекс, лучший вариант;
@@ -348,7 +348,7 @@ new signalR.HubConnectionBuilder()
 ### 7. Как отправить сообщение конкретному пользователю, группе или из контроллера (IHubContext)?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Свойство `Clients` в хабе позволяет выбирать получателей:
 
@@ -404,7 +404,7 @@ public class OrderNotifier(IHubContext<ChatHub, IChatClient> hub)
 ### 8. Как работают deadlines и отмена в gRPC?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Deadline** — абсолютный момент времени, до которого клиент готов ждать ответа. Он передаётся серверу в заголовке `grpc-timeout`. По умолчанию **deadline нет** — вызов может висеть бесконечно, поэтому в продакшене его надо задавать всегда.
 
@@ -455,7 +455,7 @@ builder.Services
 ### 9. Как устроена обработка ошибок в gRPC: status codes, RpcException, rich error model?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 gRPC-ответ всегда завершается **статусом** в HTTP/2 trailers (`grpc-status`, `grpc-message`); HTTP-статус при этом обычно 200. Основные коды:
 
@@ -522,7 +522,7 @@ catch (RpcException ex)
 ### 10. Что такое interceptors в gRPC и как настроить аутентификацию?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Interceptor** — аналог middleware для gRPC: перехватывает вызовы на сервере или клиенте и видит **десериализованное сообщение**, имя метода и `ServerCallContext`. ASP.NET Core middleware работает уровнем ниже — с HTTP-запросом, тело которого — бинарный Protobuf.
 
@@ -581,7 +581,7 @@ builder.Services
 ### 11. Как вызвать gRPC-сервис из браузера: gRPC-Web и JSON transcoding?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Браузерный JS не даёт управлять HTTP/2-фреймами и читать trailers, поэтому «настоящий» gRPC из браузера невозможен. Два решения:
 
@@ -634,7 +634,7 @@ builder.Services.AddGrpc().AddJsonTranscoding();
 ### 12. Как работает аутентификация в SignalR и почему токен передаётся в query string?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 SignalR использует стандартную аутентификацию ASP.NET Core: cookies (для приложений на том же домене) или bearer-токены. Хаб и его методы защищаются `[Authorize]`, пользователь доступен в `Context.User`.
 
@@ -683,7 +683,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 ### 13. Что происходит при обрыве соединения в SignalR? Keep-alive, переподключение и лимиты сообщений
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Keep-alive.** Сервер шлёт ping каждые `KeepAliveInterval` (по умолчанию 15 с). Если клиент ничего не получил за `serverTimeoutInMilliseconds` (по умолчанию 30 с), он считает соединение мёртвым. Сервер аналогично ждёт сообщений от клиента `ClientTimeoutInterval` (30 с). Правило: timeout клиента ≈ 2 × keep-alive сервера.
 
@@ -725,7 +725,7 @@ connection.Closed += async error =>
 ### 14. Как сделать Server-Sent Events и «голые» WebSockets в ASP.NET Core?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **SSE в .NET 10** — встроенный результат `TypedResults.ServerSentEvents`, принимает `IAsyncEnumerable<T>` или `IAsyncEnumerable<SseItem<T>>` (тип из `System.Net.ServerSentEvents`):
 
@@ -801,7 +801,7 @@ app.Map("/ws", async (HttpContext context) =>
 ### 15. Почему gRPC плохо балансируется и как это решить?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 gRPC использует **долгоживущие HTTP/2-соединения** и мультиплексирует в одно соединение все вызовы. **L4-балансировщик** (Kubernetes `ClusterIP` Service, NLB) балансирует **соединения**, а не запросы: клиент открыл одно соединение к pod-1 — и все его миллионы запросов идут туда. Новые pod'ы после масштабирования не получают нагрузки, пока соединения не переустановятся.
 
@@ -842,7 +842,7 @@ var channel = GrpcChannel.ForAddress("dns:///orders-headless.shop.svc.cluster.lo
 ### 16. Как версионировать protobuf-контракты, не ломая клиентов?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Protobuf спроектирован для эволюции: старый клиент **игнорирует неизвестные поля** (и сохраняет их при пересылке), новый клиент видит значение по умолчанию для отсутствующих полей. Главное правило — **идентичность поля = его номер**.
 
@@ -887,7 +887,7 @@ message OrderReply {
 ### 17. Как масштабировать SignalR на несколько серверов?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Каждый сервер знает **только свои** соединения. Если пользователь A подключён к серверу 1, а событие обрабатывается на сервере 2, то `Clients.User("A")` на сервере 2 никого не найдёт. Нужны две вещи.
 
@@ -929,7 +929,7 @@ builder.Services.AddSignalR()
 ### 18. Что такое backpressure в стриминге и как его обеспечить?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Backpressure** — механизм, при котором медленный потребитель замедляет производителя, вместо того чтобы данные бесконечно копились в памяти. Без него один медленный клиент (мобильная сеть) приводит к росту буферов и OutOfMemory на сервере.
 
@@ -970,7 +970,7 @@ await foreach (var update in channel.Reader.ReadAllAsync(ct))
 ### 19. Как оптимизировать производительность gRPC в .NET?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **1. Переиспользуйте канал.** `GrpcChannel` дорогой (соединение, TLS-handshake). Создавайте один на адрес и переиспользуйте, либо используйте **gRPC client factory** (`AddGrpcClient<T>`), где клиенты лёгкие, а соединения пулятся. Создание канала на каждый вызов — классическая ошибка.
 
@@ -1009,7 +1009,7 @@ await foreach (var update in channel.Reader.ReadAllAsync(ct))
 ### 20. Спроектируйте систему real-time уведомлений на 1 млн одновременных подключений
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Начните с требований: тип трафика (персональные уведомления или broadcast), допустимая задержка (секунды?), гарантии (at-least-once, нужна ли история), устройства (браузер, мобильные — там есть push), пиковый RPS событий.
 

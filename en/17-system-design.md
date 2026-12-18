@@ -51,7 +51,7 @@
 ### 1. How does vertical scaling differ from horizontal scaling?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Scalability** is a system's ability to handle growing load by adding resources, without rewriting its architecture. Don't confuse it with performance: performance is how fast a single request is processed; scalability is how throughput grows as you add resources.
 
@@ -98,7 +98,7 @@ spec:
 ### 2. What is a stateless service, and what in ASP.NET Core prevents running multiple instances?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **stateless service** doesn't keep client state between requests in process memory or on local disk. Any instance can handle any request, so instances can be added, killed and restarted without losing data. State lives in external stores (DB, Redis, blob storage) or travels with the request itself (JWT).
 
@@ -140,7 +140,7 @@ builder.Services.AddDataProtection()
 ### 3. What does a load balancer do? Balancing algorithms and L4 vs L7
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **load balancer** distributes requests across instances, takes failed ones out of rotation (based on **health checks**) and provides a single entry point, often with TLS termination.
 
@@ -189,7 +189,7 @@ A **load balancer** distributes requests across instances, takes failed ones out
 ### 4. What is a CDN, and how does response compression speed up content delivery?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **CDN (Content Delivery Network)** is a network of edge servers (PoPs) around the world that cache content close to users. Via DNS/anycast a request reaches the nearest edge: on a cache hit the response arrives in 10–30 ms instead of 150+ ms to an origin on another continent; on a miss the edge fetches the content from the origin (pull CDN) and caches it.
 
@@ -228,7 +228,7 @@ app.MapStaticAssets(); // .NET 9+: static assets pre-compressed, fingerprint + E
 ### 5. What caching layers exist in a web system?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A cache can sit at every step along a request's path. The closer to the user, the cheaper a hit, but the harder the invalidation and the higher the risk of serving stale data.
 
@@ -276,7 +276,7 @@ app.MapPost("/catalog/items", async (NewItem item, IOutputCacheStore cache, Canc
 ### 6. Where should user files be stored: in the database, on the server's disk, or in blob storage?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | Option | Pros | Cons |
 |---|---|---|
@@ -320,7 +320,7 @@ app.MapPost("/files/upload-url", (BlobServiceClient blobs) =>
 ### 7. What are SLA, SLO and SLI? How much downtime do "three nines" allow?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **SLI (Service Level Indicator)** — a measured metric: the share of successful requests, the share of requests faster than 300 ms.
 - **SLO (Service Level Objective)** — an internal target for an SLI over a period: "99.9% of requests succeed over 30 days".
@@ -362,7 +362,7 @@ SLO: SLI ≥ 99.9% over a rolling 30 days → error budget ≈ 43 min
 ### 8. What's wrong with `new HttpClient()` per request? How do HttpClient and ADO.NET connection pools work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 ```csharp
 public async Task<string> GetRateAsync(string currency)
@@ -415,7 +415,7 @@ The **ADO.NET connection pool** (SqlClient, Npgsql) works similarly: a separate 
 ### 9. What's wrong with OFFSET pagination, and what is keyset (cursor) pagination?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **OFFSET/LIMIT** (`Skip/Take` in EF Core) is simple and lets you jump to page N, but:
 1. **O(offset + limit) cost:** the DB reads and discards all preceding rows. Page 1 takes 2 ms, page 50,000 takes seconds.
@@ -462,7 +462,7 @@ The client gets an **opaque cursor** (base64 of `createdAt|id`) and `hasMore` in
 ### 10. How do you measure code performance correctly? Why does Stopwatch lie, and why BenchmarkDotNet?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A `Stopwatch` around a loop gives random numbers because:
 - **JIT and tiered compilation:** the first call includes JIT compilation, then the method is recompiled from Tier 0 into optimized Tier 1 (with Dynamic PGO, on by default since .NET 8) — you measure one machine code, then another.
@@ -519,7 +519,7 @@ public class ConcatBenchmarks
 ### 11. How does rate limiting work? Compare fixed window, sliding window and token bucket
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Rate limiting** protects against abuse and DDoS, shares resources fairly between clients and protects expensive dependencies. When the limit is exceeded — `429 Too Many Requests` with a `Retry-After` header.
 
@@ -570,7 +570,7 @@ app.MapPost("/api/orders", CreateOrder).RequireRateLimiting("per-user");
 ### 12. How do you implement full-text search? Why not `LIKE '%…%'`, and when do you need Elasticsearch?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `LIKE '%sneakers%'` with a leading `%` can't use a B-tree index — it's a full table scan. Besides, there's no morphology ("shoe" ≠ "shoes"), no relevance ranking, no typo tolerance and no facets.
 
@@ -610,7 +610,7 @@ LIMIT 20;
 ### 13. How do you scale a database: read replicas, partitioning, sharding?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 You move from cheap to expensive:
 
@@ -655,7 +655,7 @@ Instead of hand-rolled sharding there are ready-made solutions: Citus (PostgreSQ
 ### 14. How do you make back-of-the-envelope estimates of load and data volume?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The goal of an estimate isn't precision but the **order of magnitude** that determines the architecture: whether one PostgreSQL is enough, whether you need a cache, how many instances. State your assumptions out loud.
 
@@ -697,7 +697,7 @@ Conclusion: a single primary handles the writes, reads need a feed cache and rep
 ### 15. CAP and PACELC: what do they actually say? What consistency models exist?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **CAP:** during a **network partition**, a distributed system must choose between **Consistency** (linearizability: every read sees the latest write) and **Availability** (every request to a live node gets a non-error response). Partitions are inevitable in real networks, so "pick 2 of 3" is a simplification: there's no such thing as a distributed "CA" system — the real choice is **C or A during a partition**.
 - **CP:** etcd, ZooKeeper, Consul (quorum via Raft/ZAB) — the minority side stops serving requests.
@@ -734,7 +734,7 @@ var response = await container.ReadItemAsync<Order>(id, new PartitionKey(custome
 ### 16. Under load, p99 grew from 50 ms to 3 s while CPU is at 20%. How do you find the bottleneck in an ASP.NET Core API?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 High latency with low CPU means requests are **waiting**, not computing: for threads, connections, locks or a slow dependency. I work step by step, without guessing:
 
@@ -775,7 +775,7 @@ app.MapGet("/report/{id}", async (int id, ReportService s, CancellationToken ct)
 ### 17. How do you structure your answer in a system design interview?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The interview lasts 45–60 minutes, and what's evaluated is not the "right" architecture (there isn't one) but **your thought process and how you argue trade-offs**. A working structure:
 
@@ -808,7 +808,7 @@ The interview lasts 45–60 minutes, and what's evaluated is not the "right" arc
 ### 18. Design a URL shortener
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **1. Requirements.**
 - Functional: create a short link for a long URL (optionally with a custom alias and an expiration); `GET /{code}` → redirect; click statistics.
@@ -893,7 +893,7 @@ static string ToBase62(long value)
 ### 19. Design a notification system (push, email, SMS, in-app)
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **1. Requirements.**
 - Functional: other services send notifications on events ("order shipped"); marketing campaigns to segments; channels — push (FCM/APNs), email, SMS and real-time in-app; templates and localization; user preferences (unsubscribe, quiet hours); delivery statuses.
@@ -979,7 +979,7 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
 ### 20. Design order checkout with payment so that money is never charged twice
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **1. Requirements.**
 - Functional: place an order from the cart, reserve stock, charge the payment through an external payment service provider (PSP: Stripe, Adyen), confirm the order and notify the customer; cancellations and refunds.

@@ -51,7 +51,7 @@
 ### 1. What are microservices and how do they differ from a monolith?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **monolith** is a single application: one deployment, usually one database. **Microservices** are a system of small **independently deployable** services; each one owns a single business capability, **owns its data** and talks to the others over the network.
 
@@ -83,7 +83,7 @@ The anti-pattern is the **distributed monolith**: services can only be deployed 
 ### 2. How do services communicate: synchronously (REST, gRPC) and asynchronously?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Synchronous** communication (request-response) — the caller waits for the answer:
 - **REST (HTTP + JSON)** — universal, easy to debug, suitable for public APIs.
@@ -116,7 +116,7 @@ Rule of thumb: synchronous when the answer is needed **right now** (fetch data, 
 ### 3. What is a message broker and why do you need one?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **message broker** is an intermediary server that accepts messages from a **producer**, stores them reliably and delivers them to **consumers**. Examples: RabbitMQ, Apache Kafka, Azure Service Bus, Amazon SQS/SNS.
 
@@ -155,7 +155,7 @@ await endpoint.Send(new ChargeCard(orderId, total));
 ### 4. What is an API Gateway and why do you need one?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **API Gateway** is a single entry point for external clients in front of a set of microservices. The client knows one address, and the gateway routes requests to the right services and takes over cross-cutting concerns:
 - **routing** (`/api/orders/*` → orders-service) and load balancing;
@@ -199,7 +199,7 @@ Pitfalls: the gateway is a potential single point of failure (run several instan
 ### 5. What is service discovery and how do services find each other?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 In the cloud and in containers instance addresses change all the time: pods are recreated, scaled and get new IPs. Hard-coding addresses in config doesn't work — you need **service discovery**: a mechanism that resolves a logical name (`catalog`) to the current addresses of healthy instances.
 
@@ -236,7 +236,7 @@ Nuance: gRPC and HTTP/2 keep long-lived connections, so balancing through a Clus
 ### 6. What is caching and how does IMemoryCache work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **cache** is fast storage for copies of data, so you don't hit a slow source (a database, an external API) again. It reduces latency and load at the cost of **stale data** and invalidation complexity. Cache what is read often and changes rarely: reference data, settings, a catalog.
 
@@ -287,7 +287,7 @@ Other pitfalls:
 ### 7. What are IDistributedCache and Redis and how do they differ from IMemoryCache?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`IDistributedCache`** is an abstraction over an **external shared** cache used by all application instances. Implementations: Redis (`Microsoft.Extensions.Caching.StackExchangeRedis`), SQL Server, PostgreSQL, and in-memory for tests.
 
@@ -344,7 +344,7 @@ Pitfalls: the interface is minimal (no `GetOrCreate`, no delete by pattern); Red
 ### 8. What is cache-aside and how do you choose TTLs and invalidate the cache?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Caching patterns:
 - **Cache-aside (lazy loading)** — the most common: read from the cache; on a miss, load from the database and cache the result; on a change, write to the database and **delete** the key.
@@ -384,7 +384,7 @@ Be careful caching personal data (the user must be in the key) and strongly cons
 ### 9. How does RabbitMQ work: exchanges, queues, bindings?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 RabbitMQ is a classic broker built on AMQP 0-9-1. A producer **doesn't write to a queue directly**: it publishes a message to an **exchange** with a **routing key**, and the exchange uses **bindings** to decide which queues receive it. Consumers read from **queues**.
 
@@ -429,7 +429,7 @@ After the ack the message is **deleted** from the queue: RabbitMQ keeps no histo
 ### 10. How does Kafka work and how does it differ from RabbitMQ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Kafka** is a distributed **event log** (append-only). Messages aren't deleted after reading; they are kept according to **retention** (time or size) or compaction.
 
@@ -480,7 +480,7 @@ Nuance: a group rebalance (a consumer joins or crashes) pauses reading, and proc
 ### 11. What delivery guarantees exist and how do you make a consumer idempotent?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **At-most-once** — 0 or 1 times: ack/commit **before** processing. A crash during processing loses the message. Acceptable for telemetry.
 - **At-least-once** — 1 or more times: ack **after** processing. A crash after processing but before the ack causes redelivery, i.e. **duplicates**. The de facto standard.
@@ -525,7 +525,7 @@ For HTTP the same principle is implemented with an `Idempotency-Key` header: the
 ### 12. What resilience patterns do you know and how do you implement them in .NET?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 In a distributed system failures are normal, so calls are protected with resilience patterns:
 - **Timeout** — never wait forever: a per-attempt and a total timeout. Without timeouts threads and connections pile up, and one slow service takes down all its callers.
@@ -565,7 +565,7 @@ Pitfalls: the caller's timeout must exceed the total time of the attempts, other
 ### 13. What are the Outbox and Inbox patterns?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **dual write** problem: a service must save an order to the database **and** publish an `OrderCreated` event to the broker. These are two different systems without a shared transaction:
 - saved to the database and crashed before publishing — the event is lost, other services never learn about the order;
@@ -607,7 +607,7 @@ Nuances: publishing order (by time or sequence), several publisher instances (`F
 ### 14. What is MassTransit and what does it add on top of a broker?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **MassTransit** is a popular messaging framework for .NET, an abstraction over transports (RabbitMQ, Azure Service Bus, Amazon SQS, Kafka via Riders, in-memory for tests). Instead of manual work with channels, exchanges and serialization, you get typed messages and consumers.
 
@@ -668,7 +668,7 @@ Pitfalls: messages are a public contract and must not be broken (only add fields
 ### 15. How do you define microservice boundaries?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A service should map to a **business capability** or a DDD **bounded context**, not to a technical layer ("validation service") or a single entity (CRUD services like `CustomerService`, `ProductService` are a common mistake that leads to chatty synchronous calls).
 
@@ -700,7 +700,7 @@ In practice: start with a modular monolith and extract a service once a boundary
 ### 16. Why do microservices avoid distributed transactions (2PC) and what is eventual consistency?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **2PC (two-phase commit)**: a coordinator asks all participants "ready?" (prepare: participants lock resources and vote), then sends commit or rollback. In .NET this is `TransactionScope` escalating to a distributed transaction via MSDTC — absent in .NET Core for a long time and, since .NET 7, supported only on Windows.
 
@@ -733,7 +733,7 @@ How to live with it:
 ### 17. What is a saga? How does choreography differ from orchestration?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **saga** executes a business transaction spanning several services as a **sequence of local transactions**. Each step commits in its own database and publishes an event or command for the next one. If a step fails, **compensating transactions** run for the steps already done — a semantic undo ("release the reservation", "refund the money"), not a rollback.
 
@@ -786,7 +786,7 @@ Difficulties: compensations must be idempotent and eventually succeed (they are 
 ### 18. How do you guarantee message ordering and what do you do with poison messages?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Brokers guarantee **ordering** only within narrow limits:
 - **Kafka** — within a partition. Partition key = aggregate id (`orderId`): one order's events stay ordered, while different orders are processed in parallel. Ordering breaks with producer retries without idempotence (`EnableIdempotence` is off by default in Confluent.Kafka/librdkafka) and with parallel processing inside a consumer.
@@ -816,7 +816,7 @@ Strategy:
 ### 19. What is a cache stampede and how do you fight it? What does HybridCache offer?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Cache stampede** (thundering herd, dog-piling): a popular key expires (or the cache empties after a Redis restart); hundreds of concurrent requests miss and **hit the database at once** for the same data. The database overloads, responses slow down, the cache refills even slower — a cascading failure is possible.
 
@@ -862,7 +862,7 @@ Limitations: stampede protection is **per process** (N instances → up to N loa
 ### 20. How do distributed tracing and correlation IDs work in microservices?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A user request passes through a gateway, several services, a broker and databases. Without an end-to-end identifier you can't link the logs or find where it failed or got "stuck".
 

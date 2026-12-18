@@ -51,7 +51,7 @@
 ### 1. What is OOP? Name and explain its four main principles.
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Object-oriented programming** is a paradigm in which a program is built from objects that combine **data (state)** and **behavior (methods)**. The four classic principles:
 
@@ -96,7 +96,7 @@ A typical mistake is reducing OOP to "classes with getters and setters". Without
 ### 2. What is encapsulation and how is it implemented in C#?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Encapsulation** means bundling data and the methods that operate on it into one type and **hiding the internal state**, so the object can't be put into an invalid state. The main goal is not "hiding fields" but **protecting invariants** (for example, a balance can never go negative).
 
@@ -144,7 +144,7 @@ public record Transaction(decimal Amount, DateTime At);
 ### 3. How does inheritance work in C#, what are its limitations, and in what order are constructors called?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Inheritance** lets a derived class receive the members of a base class and extend or override its behavior. It models an **"is-a"** relationship (`Manager` is an `Employee`).
 
@@ -194,7 +194,7 @@ First the **derived class's field initializers** run, then the base constructor 
 ### 4. What is polymorphism? Which kinds of polymorphism exist in C#?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Polymorphism** ("many forms") is the ability to work with objects of different types through a single interface. C# has three kinds:
 
@@ -240,7 +240,7 @@ That's why overloading and overriding are different mechanisms: the former is re
 ### 5. What is the difference between an abstract class and an interface?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | | Abstract class | Interface |
 |---|---|---|
@@ -292,7 +292,7 @@ The catch: a DIM is **not inherited by the class** — it's available only throu
 ### 6. What is the difference between `virtual`/`override` and `new`? What does the code print?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 ```csharp
 A obj = new B();
@@ -337,7 +337,7 @@ Also:
 ### 7. What do the DRY, KISS and YAGNI principles mean?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **DRY (Don't Repeat Yourself)** — "every piece of knowledge must have a single, unambiguous, authoritative representation within a system" (The Pragmatic Programmer). It's about **knowledge** (a business rule, a formula, configuration), not about identical lines of code.
 - **KISS (Keep It Simple, Stupid)** — choose the simplest solution that works. Clear code beats "clever" code.
@@ -378,7 +378,7 @@ static class Pricing
 ### 8. What is SOLID? Explain the Single Responsibility Principle (SRP) with an example.
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **SOLID** is a set of five object-oriented design principles popularized by Robert Martin (the acronym was coined by Michael Feathers): **S**ingle Responsibility, **O**pen/Closed, **L**iskov Substitution, **I**nterface Segregation, **D**ependency Inversion. Their goal is code that is easy to change, test and understand.
 
@@ -425,7 +425,7 @@ Signs of a violation: a class with thousands of lines, names like `Manager`/`Pro
 ### 9. What is the Open/Closed Principle (OCP)? Show a violation and a fix.
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **OCP** (Bertrand Meyer, 1988): software entities should be **open for extension but closed for modification**. New behavior is added with **new code**, without rewriting code that already works and is tested.
 
@@ -483,7 +483,7 @@ Extension mechanisms in .NET: polymorphism and strategies, DI (injecting `IEnume
 ### 10. What is the Liskov Substitution Principle (LSP)? Why is a square not a rectangle?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **LSP**: objects of a subtype must be substitutable for objects of the base type **without breaking the correctness of the program**. A derived class may extend behavior but must not break the expectations of the base class's clients.
 
@@ -539,7 +539,7 @@ public sealed record Square(int Side) : IShape { public int Area => Side * Side;
 ### 11. What is the Interface Segregation Principle (ISP)?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **ISP**: clients should not be forced to depend on methods they don't use. Several narrow **role interfaces** are better than one "fat" interface.
 
@@ -594,7 +594,7 @@ ISP examples in .NET itself: `IReadOnlyCollection<T>`/`IReadOnlyList<T>` separat
 ### 12. What is the Dependency Inversion Principle (DIP)? How does DIP differ from DI and IoC?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **DIP**: (1) high-level modules should not depend on low-level modules — both should depend on **abstractions**; (2) abstractions should not depend on details; details should depend on abstractions.
 
@@ -647,7 +647,7 @@ DI is possible without DIP (injecting a concrete class), and DIP without a conta
 ### 13. Why do people say "favor composition over inheritance"?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The principle comes from the Gang of Four book (1994): **favor object composition over class inheritance**.
 
@@ -704,7 +704,7 @@ A trap: inheriting from `List<T>` to override `Add` doesn't work — the method 
 ### 14. What does the `sealed` keyword do and when should you seal classes?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `sealed` on a class forbids inheriting from it; on a method (`sealed override`) it forbids further overriding in derived classes.
 
@@ -745,7 +745,7 @@ Structs are implicitly `sealed`, static classes are marked `abstract sealed` in 
 ### 15. How does the CLR perform a virtual call? What is devirtualization, and why is it dangerous to call virtual methods from a constructor?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Every heap object has a header and a pointer to its **MethodTable** — the type structure that holds the **virtual method table** (vtable). Each virtual method occupies a **slot** with a fixed index: `override` writes its implementation into the same slot, while `new` creates a **new slot** — which is why `new` doesn't participate in polymorphism.
 
@@ -793,7 +793,7 @@ A C# nuance: if `_items` were set by a field initializer (`= []`), the code woul
 ### 16. LSP as a contract: which rules must a subtype follow, and where does .NET itself violate LSP?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Formally (Liskov and Wing, 1994), a subtype must honor the base type's **behavioral contract**:
 
@@ -840,7 +840,7 @@ public class QuotaStorage : FileStorage
 ### 17. Default interface methods and static abstract members: what problems do they solve and what are their pitfalls?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Default interface methods (DIM)** — C# 8, require runtime support (.NET Core 3.0+, unavailable on .NET Framework). They address:
 - **API evolution** — adding a method to a published interface without breaking all implementations.
@@ -889,7 +889,7 @@ Limitations: static abstract members can't be called through an interface instan
 ### 18. What are coupling and cohesion? How do you assess them in practice?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **Coupling** — the degree to which modules depend on each other: how much a change in one forces changes in another.
 - **Cohesion** — how strongly the elements inside a module belong to a single task.
@@ -933,7 +933,7 @@ The trade-off: every decoupling step (interface, event, queue) adds indirection 
 ### 19. What is GRASP and how does it relate to SOLID?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **GRASP** (General Responsibility Assignment Software Patterns, Craig Larman, "Applying UML and Patterns") is a set of nine principles for assigning responsibilities to classes. They answer the question **"who should do this?"**:
 
@@ -982,7 +982,7 @@ public record OrderLine(Product Product, int Quantity)
 ### 20. When do OOP and SOLID do harm? How do you avoid over-engineering?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 SOLID is a set of heuristics, not laws. Applied mechanically, they lead to **over-engineering**:
 

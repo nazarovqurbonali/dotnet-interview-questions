@@ -51,7 +51,7 @@
 ### 1. How is authentication different from authorization? When do you return 401 and when 403?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Authentication** verifies **who you are**: a password, a token, a certificate, a cookie. In ASP.NET Core its result is a `ClaimsPrincipal` in `HttpContext.User` with a set of claims (`sub`, `email`, `role`).
 
@@ -95,7 +95,7 @@ Sometimes a **404** is deliberately returned instead of 403 so as not to reveal 
 ### 2. Where should connection strings and API keys be stored? Why not in appsettings.json?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Secrets (connection strings, API keys, client secrets, JWT signing keys) **must not be stored in `appsettings.json` in git**: every developer, CI and every fork can see the repository, and git history keeps the secret forever, even if the file is fixed later. Bots find leaked keys in public repositories within minutes.
 
@@ -133,7 +133,7 @@ Pitfalls: environment variables are visible in `docker inspect`, process dumps a
 ### 3. How should passwords be stored? Why not SHA-256, and why do you need a salt?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Passwords are **never** stored in plain text and are not **encrypted**: encryption is reversible — if the key leaks, all passwords leak. You store the output of a **slow one-way function with a salt**.
 
@@ -179,7 +179,7 @@ Hashing does not save you from weak passwords, so you also need checks against b
 ### 4. What is SQL injection? Which of these queries are vulnerable?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **SQL injection** changes the meaning of a SQL query through user input concatenated into the query string. The input `' OR 1=1 --` turns `WHERE Name = '...'` into an "always true" condition, and `'; DROP TABLE Users; --` executes a second command. Consequences: leaking the whole database, bypassing login, deleting data.
 
@@ -220,7 +220,7 @@ Escaping quotes and character "blacklists" are unreliable protection: there are 
 ### 5. What is XSS and how do you protect against it in ASP.NET Core?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **XSS (Cross-Site Scripting)** is the injection of malicious JavaScript into a page that other users open. The script runs in the context of your domain: it steals tokens from `localStorage` and cookies without `HttpOnly`, performs actions on behalf of the victim, tampers with forms.
 
@@ -259,7 +259,7 @@ A mistake is relying on input filtering ("we'll strip `<script>`"): there are th
 ### 6. Cookies or tokens? What does a JWT consist of, and is it encrypted?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Cookie-based.** After login the server issues a cookie, and the browser **automatically** sends it with every request to the domain. In ASP.NET Core the cookie holds the `ClaimsPrincipal` itself, encrypted with Data Protection (or only a session Id if the data lives on the server). Pros: the `HttpOnly` flag (not accessible to JS), the browser sends and expires it by itself. Revocation is not free: by default the whole ticket lives in the cookie (stateless, 14 days with sliding expiration), so it is valid until it expires — just like a JWT. Revocation requires server-side sessions (`ITicketStore`), a check in `OnValidatePrincipal`, or Identity's security stamp validation. Cons: vulnerable to **CSRF** (needs SameSite and antiforgery), tied to a domain, inconvenient for mobile clients and service-to-service calls.
 
@@ -293,7 +293,7 @@ The main trap: the payload is **not encrypted**, only encoded — anyone can rea
 ### 7. What is CORS? Does it protect your API?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **Same-Origin Policy (SOP)** is a browser rule: JS on a page from `https://app.com` cannot **read** responses from another origin (scheme + host + port), such as `https://api.com`. **CORS (Cross-Origin Resource Sharing)** is the mechanism by which a server **relaxes** the SOP: with `Access-Control-Allow-Origin` and other headers it tells the browser which origins may read its responses.
 
@@ -333,7 +333,7 @@ Dangerous settings: `AllowAnyOrigin()` together with `AllowCredentials()` is for
 ### 8. What does HTTPS/TLS guarantee? What is HSTS, and which security headers should you send?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **HTTPS** is HTTP over **TLS**, which guarantees:
 - **confidentiality** — traffic is encrypted, so a password or token cannot be read on public Wi-Fi;
@@ -377,7 +377,7 @@ While you are at it, remove the `Server: Kestrel` header (`AddServerHeader = fal
 ### 9. How do you validate a JWT correctly? What attacks exist (alg: none, algorithm confusion)?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 ```csharp
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -423,7 +423,7 @@ A valid JWT cannot be "revoked": signature validation does not contact the serve
 ### 10. Why do you need refresh tokens, how do you revoke a JWT, and where should a SPA store tokens?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Why two tokens.** A JWT cannot be revoked before it expires, so the **access token** is made short-lived (5–15 minutes). To avoid logging in every 15 minutes, the user gets a long-lived **refresh token** (days, weeks) used to obtain a new token pair.
 
@@ -480,7 +480,7 @@ A "read, check `UsedAt`, save" sequence is not enough: two parallel requests wit
 ### 11. OAuth 2.0 vs OpenID Connect: which flows are current, and where does ASP.NET Core Identity fit?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **OAuth 2.0** is a **delegated authorization** protocol: the client gets an **access token** to call an API on behalf of a user or on its own behalf. OAuth does not say *who* the user is.
 
@@ -515,7 +515,7 @@ For SSO, tokens for many APIs and third-party clients you need an **Identity Pro
 ### 12. Role-based, claims-based and policy-based authorization: what is the difference?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 In ASP.NET Core all three are built on one mechanism — **policies**, made of requirements that are evaluated by handlers.
 
@@ -569,7 +569,7 @@ Important details:
 ### 13. What is CSRF and how does ASP.NET Core protect against it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **CSRF (Cross-Site Request Forgery)** is an attack where a malicious site makes the victim's browser send a request to your site. The browser **automatically attaches your domain's cookies**, and the server considers the request legitimate.
 
@@ -605,7 +605,7 @@ CORS does not protect against CSRF: a simple form POST goes out without a prefli
 ### 14. How do you configure rate limiting in ASP.NET Core, and what are the pitfalls?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Since .NET 7 rate limiting is built into the framework (`Microsoft.AspNetCore.RateLimiting`). It protects against password guessing, abuse of expensive endpoints and a single "noisy" client eating everyone else's resources.
 
@@ -657,7 +657,7 @@ Pitfalls:
 ### 15. Broken Access Control and IDOR: how do you systematically defend against OWASP's number one risk?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Broken Access Control** is category A01 of the OWASP Top 10 (in both the 2021 and 2025 editions), and its special case **BOLA/IDOR** ranks first in the OWASP API Security Top 10. **IDOR (Insecure Direct Object Reference)**: an endpoint checks that the user is authenticated but not that the object **belongs to them**.
 
@@ -697,7 +697,7 @@ Point fixes do not scale — you need a systematic approach:
 ### 16. What is SSRF and how do you protect a service that downloads data from a user-supplied URL?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **SSRF (Server-Side Request Forgery)**: an attacker makes **your server** send an HTTP request to an address of their choice. Typical targets: "upload an avatar from a link", webhooks, import from a URL, preview generation, rendering PDF from HTML.
 
@@ -759,7 +759,7 @@ var handler = new SocketsHttpHandler
 ### 17. Why is insecure deserialization dangerous in .NET?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Insecure deserialization** is when user-supplied data determines **what type of object** gets created. The attacker picks a **gadget chain** — existing types in .NET or libraries whose constructors, setters or callbacks perform dangerous actions during deserialization, up to **remote code execution (RCE)**. Ready-made payloads are generated by ysoserial.net.
 
@@ -800,7 +800,7 @@ Practices:
 ### 18. What is the Data Protection API, and why do users get logged out after a deployment to Kubernetes?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **ASP.NET Core Data Protection** is a cryptographic API for protecting data that goes to the client and comes back: auth cookies, antiforgery tokens, TempData, Identity's password-reset and email-confirmation tokens. Encryption is authenticated (AES-256-CBC + HMACSHA256 by default), and the framework manages the keys itself.
 
@@ -847,7 +847,7 @@ A limitation: Data Protection is designed for **short-lived** data. It is a poor
 ### 19. How do you keep sensitive data out of logs?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Logs are a frequent source of leaks: more people read them, they are kept longer, they are copied to Elasticsearch, Seq or the cloud, and they are protected worse than the main database. Leaking personal data through logs violates GDPR and similar laws.
 
@@ -895,7 +895,7 @@ The flip side: **security events** (logins, failed attempts, access denials, per
 ### 20. How do you manage dependency vulnerabilities (supply chain) in a .NET project?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Most of an application's code is other people's NuGet packages, including transitive ones. A vulnerability in a dependency is your vulnerability (remember Log4Shell). The OWASP Top 10:2025 has a dedicated category for this — Software Supply Chain Failures.
 

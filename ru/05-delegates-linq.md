@@ -51,7 +51,7 @@
 ### 1. Что такое делегат и зачем он нужен?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Делегат** — это типобезопасная ссылка на метод. Объявление делегата создаёт новый **тип** — класс-наследник `System.MulticastDelegate` с методом `Invoke` нужной сигнатуры. Экземпляр делегата хранит метод (`Method`) и объект, на котором его вызывать (`Target`; для статического метода — `null`).
 
@@ -88,7 +88,7 @@ public delegate int Operation(int a, int b);
 ### 2. Чем отличаются `Func`, `Action` и `Predicate`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Это встроенные обобщённые делегаты из пространства имён `System`, которые избавляют от объявления собственных типов делегатов:
 
@@ -127,7 +127,7 @@ Generic-параметры этих делегатов **вариантны**: `
 ### 3. Что такое лямбда-выражения и анонимные методы?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Лямбда-выражение** — компактная запись анонимной функции, которую можно преобразовать в **делегат** или в **дерево выражений** (`Expression<TDelegate>`).
 
@@ -161,7 +161,7 @@ button.Click += (_, _) => Console.WriteLine("!");  // C# 9: discard-параме
 ### 4. Что такое LINQ? Чем query syntax отличается от method syntax?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **LINQ (Language Integrated Query)** — набор методов расширения (`System.Linq.Enumerable` для `IEnumerable<T>` и `System.Linq.Queryable` для `IQueryable<T>`) плюс языковой синтаксис для декларативных запросов к коллекциям, базам данных, XML и другим источникам.
 
@@ -201,7 +201,7 @@ LINQ-методы реализованы как методы расширени�
 ### 5. Чем `Select` отличается от `SelectMany`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **`Select`** — проекция «один к одному»: каждый элемент превращается ровно в один результат. Из `N` элементов получается `N`.
 - **`SelectMany`** — проекция «один ко многим» с **выравниванием (flatten)**: каждый элемент превращается в последовательность, и все эти последовательности склеиваются в одну.
@@ -250,7 +250,7 @@ var q = from o in orders
 ### 6. Чем отличаются `First`, `FirstOrDefault`, `Single` и `SingleOrDefault`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | Метод | 0 элементов | 1 элемент | > 1 элемента |
 |---|---|---|---|
@@ -289,7 +289,7 @@ var user = users.SingleOrDefault(u => u.Email == email); // email уникале
 ### 7. Что такое отложенное выполнение (deferred execution) в LINQ? Что выведет код?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Большинство LINQ-операторов (`Where`, `Select`, `OrderBy`, `Take`...) **не выполняются в момент вызова**: они возвращают объект-итератор, который только описывает запрос. Реальная работа происходит при **перечислении** результата — `foreach`, `ToList()`, `ToArray()`, `Count()`, `First()`, `Sum()` и т. п. Такие операторы называют операторами немедленного выполнения (immediate execution).
 
@@ -329,7 +329,7 @@ Console.WriteLine(snapshot.Count);           // 3 — снимок не меня
 ### 8. Что такое multicast-делегат и что вернёт его вызов?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Любой делегат в C# наследуется от `MulticastDelegate` и может хранить **список вызовов (invocation list)** из нескольких методов. Операторы `+=`/`-=` вызывают `Delegate.Combine`/`Delegate.Remove` и каждый раз **создают новый экземпляр** — делегаты неизменяемы.
 
@@ -365,7 +365,7 @@ foreach (Func<int> handler in f.GetInvocationList())
 ### 9. Чем событие (`event`) отличается от обычного поля-делегата?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `event` — это **инкапсуляция делегата**, реализующая паттерн «издатель — подписчик». С публичным полем-делегатом внешний код может сделать что угодно; с событием — только подписаться и отписаться.
 
@@ -406,7 +406,7 @@ public class Button
 ### 10. Что такое замыкание? Что выведет классический цикл `for` с лямбдами?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Замыкание (closure)** — лямбда или анонимный метод вместе с захваченными внешними переменными. Компилятор переносит захваченные переменные со стека в поля сгенерированного класса (**display class**, например `<>c__DisplayClass0_0`), а тело лямбды становится методом этого класса. Захватывается **переменная, а не её значение**: лямбда видит то значение, которое переменная имеет в момент вызова.
 
@@ -449,7 +449,7 @@ for (int i = 0; i < 3; i++)
 ### 11. Чем опасно многократное перечисление `IEnumerable<T>`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `IEnumerable<T>` — это не коллекция, а **обещание выдать элементы**. За ним может стоять список, а может — LINQ-запрос, генератор на `yield`, чтение файла или SQL-запрос. Каждое перечисление (`foreach`, `Count()`, `Any()`, `ToList()`) **выполняет всю цепочку заново**.
 
@@ -492,7 +492,7 @@ IDE (Rider, ReSharper) и анализаторы предупреждают: «P
 ### 12. Как работают `GroupBy`, `ToLookup` и `Join`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`GroupBy`** группирует элементы по ключу и возвращает `IEnumerable<IGrouping<TKey, TElement>>`: каждая группа — это ключ (`Key`) и последовательность элементов. Выполнение **отложенное**, но непотоковое: при первом обращении читается весь источник. Группы идут в порядке первого появления ключа.
 
@@ -538,7 +538,7 @@ var left = from c in customers
 ### 13. Чем `IEnumerable<T>` отличается от `IQueryable<T>`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | | `IEnumerable<T>` | `IQueryable<T>` |
 |---|---|---|
@@ -575,7 +575,7 @@ var bad = GetOrders().Where(o => o.Total > 100).Take(10).ToList(); // SELECT в�
 ### 14. Как написать собственный LINQ-оператор?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Собственный оператор — это **метод расширения** для `IEnumerable<T>`, обычно реализованный через `yield return`, чтобы сохранить отложенное и потоковое выполнение.
 
@@ -626,7 +626,7 @@ public static class EnumerableExtensions
 ### 15. Как итераторы (`yield return`) устроены под капотом?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Метод с `yield return` компилятор превращает в **конечный автомат (state machine)** — скрытый класс, реализующий одновременно `IEnumerable<T>` и `IEnumerator<T>`. Локальные переменные и параметры становятся его полями, а тело метода переписывается в `MoveNext()` со `switch` по полю `state`: каждый `yield return` — это сохранение `Current`, переход в следующее состояние и `return true`.
 
@@ -671,7 +671,7 @@ LINQ в BCL устроен иначе: операторы — это вручн�
 ### 16. Что такое деревья выражений (expression trees) и где они применяются?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Дерево выражений** — представление кода в виде **данных**: дерева объектов `Expression` (`BinaryExpression`, `MemberExpression`, `MethodCallExpression`...), которое можно анализировать, изменять, транслировать в другой язык или скомпилировать в делегат во время выполнения.
 
@@ -712,7 +712,7 @@ static Expression<Func<T, bool>> PropertyEquals<T>(string name, object value)
 ### 17. Сколько стоят лямбды и замыкания и как уменьшить накладные расходы?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Стоимость зависит от того, что лямбда захватывает:
 
@@ -751,7 +751,7 @@ public User? Find(List<User> users, int id)
 ### 18. Как события приводят к утечкам памяти и как этого избежать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Подписка `publisher.Event += subscriber.Handler` сохраняет в издателе делегат, а делегат хранит **сильную ссылку на подписчика** (`Target`). Пока жив издатель, подписчик недоступен для GC, даже если больше нигде не используется. Утечка возникает, когда **издатель живёт дольше подписчика**: статические события, singleton-сервисы в DI, долгоживущие кэши, `AppDomain.CurrentDomain.UnhandledException`, таймеры.
 
@@ -800,7 +800,7 @@ public sealed class PriceWidget : IDisposable   // создаётся и выб�
 ### 19. Как правильно работать с асинхронными обработчиками событий?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Делегат события по соглашению возвращает `void`, поэтому асинхронный обработчик неизбежно становится **`async void`**:
 
@@ -853,7 +853,7 @@ private async Task RaiseOrderCreatedAsync(OrderCreated args)
 ### 20. Какие проблемы производительности бывают у LINQ и когда от него стоит отказаться?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Цена LINQ: аллокации итераторов, делегатов и замыканий; интерфейсные вызовы `MoveNext`/`Current` и вызов делегата на каждый элемент; оптимизации, которые JIT делает для простого цикла по массиву, здесь недоступны. Но чаще проблема не в самом LINQ, а в **алгоритмической сложности**, которую он скрывает:
 

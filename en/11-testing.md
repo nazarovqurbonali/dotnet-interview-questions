@@ -51,7 +51,7 @@
 ### 1. Why write automated tests, and what is the test pyramid?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Automated tests are an executable specification of how the system behaves. They give you:
 
@@ -87,7 +87,7 @@ The anti-pattern is the **ice cream cone**: almost everything is checked manuall
 ### 2. How do unit, integration and end-to-end tests differ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | | Unit | Integration | End-to-end |
 |---|---|---|---|
@@ -127,7 +127,7 @@ Each level catches its own class of bugs:
 ### 3. What is the Arrange-Act-Assert pattern, and how should tests be named?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **AAA** splits a test into three parts:
 - **Arrange** — setup: create the SUT (system under test), its dependencies and the input data;
@@ -174,7 +174,7 @@ What matters most is one consistent style across the project. Bad names: `Test1`
 ### 4. What is the difference between the `Fact` and `Theory` attributes in xUnit? How do you do the same in NUnit?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **`[Fact]`** — a test without parameters: a statement that is always true.
 - **`[Theory]`** — a parameterized test: one piece of logic, many data sets. Each data set is a separate test case in the report.
@@ -232,7 +232,7 @@ Skipping a test: `[Fact(Skip = "reason")]` — better than a commented-out test,
 ### 5. What are test doubles: how do dummy, stub, fake, mock and spy differ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **test double** (Gerard Meszaros's term) is the general name for an object that replaces a real dependency in a test.
 
@@ -273,7 +273,7 @@ Libraries (Moq, NSubstitute) create both stubs and mocks with one API, so colloq
 ### 6. How do you work with Moq and NSubstitute, and what cannot be mocked?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Both libraries generate a proxy class at runtime (via Castle DynamicProxy) that implements the interface or derives from the class and intercepts calls.
 
@@ -318,7 +318,7 @@ Moq behaviors: the default is `MockBehavior.Loose` (an unconfigured call returns
 ### 7. How do you correctly test asynchronous code and exceptions?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Rules:
 
@@ -364,7 +364,7 @@ Without `await`, the task holding the failed assertion is simply discarded, and 
 ### 8. How do the test lifecycle and fixtures work in xUnit, and how is it different from NUnit?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **xUnit creates a new instance of the test class for every test.** The constructor is the setup, `Dispose`/`DisposeAsync` is the teardown, and class fields do not "leak" between tests. A classic "what happens?" question:
 
@@ -419,7 +419,7 @@ public class OrderRepositoryTests(PostgresFixture db) : IClassFixture<PostgresFi
 ### 9. What should you mock, and what shouldn't you?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 There are two schools:
 - **London (mockist)**: a unit is a class, and all its dependencies are replaced with mocks;
@@ -458,7 +458,7 @@ A sign of over-mocking: a refactoring that does not change behavior breaks dozen
 ### 10. What is code coverage, and why doesn't 100% coverage guarantee quality?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Code coverage** is the share of code executed while the tests run. The main metrics:
 - **line coverage** — which lines were executed;
@@ -500,7 +500,7 @@ How to use it properly:
 ### 11. What is TDD, and when is it worth it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Test-Driven Development** is a technique in which the test is written **before** the code, in short **Red → Green → Refactor** cycles:
 
@@ -543,7 +543,7 @@ Where TDD shines: domain logic, calculations, parsers, validation and **bug fixi
 ### 12. How do you write ASP.NET Core integration tests with `WebApplicationFactory`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `WebApplicationFactory<TEntryPoint>` (package `Microsoft.AspNetCore.Mvc.Testing`) hosts the application **in memory** on a `TestServer`: real DI, middleware, routing, model binding, filters and serialization — without a network or a real port. `CreateClient()` returns an `HttpClient` that sends requests straight into the pipeline.
 
@@ -596,7 +596,7 @@ Nuances:
 ### 13. Why is EF Core InMemory a poor choice for tests, and what should you use instead?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The `Microsoft.EntityFrameworkCore.InMemory` provider is not a relational database but an in-memory object store. The EF Core team itself **does not recommend** it for testing. What it does not do:
 
@@ -635,7 +635,7 @@ db.Database.EnsureCreated();
 ### 14. How do you test code that depends on the current time?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Calling `DateTime.Now`/`DateTime.UtcNow` directly makes code non-deterministic: a "discount is valid until the end of the month" test fails on the 31st, and timeouts and retries have to be tested with a real `Task.Delay` — slow and unreliable.
 
@@ -687,7 +687,7 @@ Pitfalls:
 ### 15. What are flaky tests, where do they come from, and how do you fight them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **flaky test** sometimes passes and sometimes fails on the same code. The damage is bigger than it seems: the team gets used to re-running CI, starts ignoring red builds, and a real regression slips through unnoticed.
 
@@ -728,7 +728,7 @@ Automatically re-running failed tests is only a temporary measure: it masks real
 ### 16. How do you keep integration tests against a real database isolated and fast?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Two conflicting goals: tests must not see each other's data, but recreating the database for every test is far too expensive. Isolation strategies:
 
@@ -774,7 +774,7 @@ public Task ResetAsync() => _respawner.ResetAsync(_connection);   // before each
 ### 17. What are contract tests, and when do you need them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 In microservices, e2e tests of all services together are slow and brittle, while the tests of a single service do not notice that the API provider renamed a field. A **contract test** checks that the consumer and the provider understand the interaction format the same way — without running both at once.
 
@@ -816,7 +816,7 @@ Alternatives and complements: **schema-based** checks (diffing the OpenAPI speci
 ### 18. What is mutation testing, and what does it reveal that coverage doesn't?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Mutation testing** assesses the **quality of the tests**, not of the code. The tool (in .NET — **Stryker.NET**) makes small changes to the code — **mutants**: `>=` → `>`, `+` → `-`, `&&` → `||`, removing a method call, `true` → `false`, returning an empty string — and runs the tests for each mutant:
 - the tests fail — the mutant is **killed**: the tests noticed the change in behavior;
@@ -852,7 +852,7 @@ Cost and practice:
 ### 19. How do you get tests around legacy code that has none?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The legacy code dilemma (Michael Feathers): to change code safely you need tests, and to write tests you need to change the code. The approach:
 
@@ -886,7 +886,7 @@ Risks of snapshot tests: unstable fields (dates, GUIDs) must be masked — Verif
 ### 20. How would you design the test architecture of a large project?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Key decisions:
 

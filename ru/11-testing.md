@@ -51,7 +51,7 @@
 ### 1. Зачем писать автоматические тесты и что такое пирамида тестирования?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Автотесты — это исполняемая спецификация поведения системы. Они дают:
 
@@ -87,7 +87,7 @@
 ### 2. Чем отличаются unit-, интеграционные и end-to-end тесты?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | | Unit | Интеграционный | End-to-end |
 |---|---|---|---|
@@ -127,7 +127,7 @@ public void Total_with_discount_is_10_percent_lower_for_orders_above_1000()
 ### 3. Что такое паттерн Arrange-Act-Assert и как правильно называть тесты?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **AAA** делит тест на три части:
 - **Arrange** — подготовка: создать SUT (system under test), зависимости, входные данные;
@@ -174,7 +174,7 @@ public void Withdraw_AmountExceedsBalance_ThrowsInvalidOperationException()
 ### 4. Чем отличаются атрибуты `Fact` и `Theory` в xUnit? Как то же самое сделать в NUnit?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **`[Fact]`** — тест без параметров: утверждение, которое верно всегда.
 - **`[Theory]`** — параметризованный тест: одна логика, много наборов данных. Каждый набор — отдельный тест-кейс в отчёте.
@@ -232,7 +232,7 @@ public class CheckoutRulesTests
 ### 5. Что такое test doubles: чем отличаются dummy, stub, fake, mock и spy?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Test double** (термин Джерарда Месароша) — общее название объекта, подменяющего реальную зависимость в тесте.
 
@@ -273,7 +273,7 @@ await email.Received(1).SendAsync(Arg.Is<string>(to => to.EndsWith("@mail.com"))
 ### 6. Как работать с Moq и NSubstitute и что нельзя замокать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Обе библиотеки во время выполнения генерируют прокси-класс (через Castle DynamicProxy), который реализует интерфейс или наследует класс и перехватывает вызовы.
 
@@ -318,7 +318,7 @@ await mailer2.Received(1).SendAsync("ann@mail.com", Arg.Any<string>());
 ### 7. Как правильно тестировать асинхронный код и исключения?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Правила:
 
@@ -364,7 +364,7 @@ public async Task PlaceOrder_EmptyCart_Throws()
 ### 8. Как устроен жизненный цикл тестов и fixtures в xUnit и чем он отличается от NUnit?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **xUnit создаёт новый экземпляр тестового класса на каждый тест.** Конструктор — это setup, `Dispose`/`DisposeAsync` — teardown, а поля класса не «протекают» между тестами. Классический вопрос «что произойдёт?»:
 
@@ -419,7 +419,7 @@ public class OrderRepositoryTests(PostgresFixture db) : IClassFixture<PostgresFi
 ### 9. Что стоит мокать, а что нет?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Есть две школы:
 - **лондонская (mockist)**: unit — это класс, все его зависимости заменяются моками;
@@ -458,7 +458,7 @@ bus.Verify(b => b.Publish(It.Is<OrderPaid>(e => e.OrderId == 1)), Times.Once());
 ### 10. Что такое code coverage и почему 100% покрытия не гарантирует качество?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Code coverage** — доля кода, выполненного во время тестов. Основные метрики:
 - **line coverage** — какие строки выполнились;
@@ -500,7 +500,7 @@ public void Calculate_Works()
 ### 11. Что такое TDD и когда он оправдан?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Test-Driven Development** — техника, в которой тест пишется **до** кода, короткими циклами **Red → Green → Refactor**:
 
@@ -543,7 +543,7 @@ public static string Of(int n) => n % 3 == 0 ? "Fizz" : n.ToString();
 ### 12. Как писать интеграционные тесты ASP.NET Core с помощью `WebApplicationFactory`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `WebApplicationFactory<TEntryPoint>` (пакет `Microsoft.AspNetCore.Mvc.Testing`) поднимает приложение **в памяти** на `TestServer`: настоящие DI, middleware, маршрутизация, model binding, фильтры и сериализация — без сети и реального порта. `CreateClient()` возвращает `HttpClient`, который отправляет запросы прямо в пайплайн.
 
@@ -596,7 +596,7 @@ public class OrdersApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 ### 13. Почему EF Core InMemory — плохой выбор для тестов и что использовать вместо него?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Провайдер `Microsoft.EntityFrameworkCore.InMemory` — не реляционная БД, а хранилище объектов в памяти. Команда EF Core сама **не рекомендует** его для тестирования. Чего он не делает:
 
@@ -635,7 +635,7 @@ db.Database.EnsureCreated();
 ### 14. Как тестировать код, зависящий от текущего времени?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Прямой вызов `DateTime.Now`/`DateTime.UtcNow` делает код недетерминированным: тест «скидка действует до конца месяца» падает 31-го числа, а таймауты и ретраи приходится проверять через реальный `Task.Delay` — медленно и нестабильно.
 
@@ -687,7 +687,7 @@ public void Subscription_expires_exactly_at_end_date()
 ### 15. Что такое flaky-тесты, откуда они берутся и как с ними бороться?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Flaky-тест** на одном и том же коде то проходит, то падает. Вред больше, чем кажется: команда привыкает перезапускать CI, начинает игнорировать красные сборки, и настоящая регрессия проходит незамеченной.
 
@@ -728,7 +728,7 @@ await WaitUntilAsync(() => db.Orders.AnyAsync(o => o.Id == id), TimeSpan.FromSec
 ### 16. Как обеспечить изоляцию и скорость интеграционных тестов с реальной базой данных?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Две противоречащие цели: тесты не должны видеть данные друг друга, но пересоздавать БД на каждый тест слишком дорого. Стратегии изоляции:
 
@@ -774,7 +774,7 @@ public Task ResetAsync() => _respawner.ResetAsync(_connection);   // перед 
 ### 17. Что такое контрактные тесты и когда они нужны?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 В микросервисах e2e-тесты всех сервисов вместе медленные и хрупкие, а тесты одного сервиса не замечают, что поставщик API переименовал поле. **Контрактный тест** проверяет, что потребитель (consumer) и поставщик (provider) одинаково понимают формат взаимодействия, — без одновременного запуска обоих.
 
@@ -816,7 +816,7 @@ await pact.VerifyAsync(async ctx =>
 ### 18. Что такое mutation testing и что он показывает, чего не видно по coverage?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Mutation testing** оценивает **качество тестов**, а не кода. Инструмент (в .NET — **Stryker.NET**) вносит в код маленькие изменения — **мутанты**: `>=` → `>`, `+` → `-`, `&&` → `||`, удаление вызова метода, `true` → `false`, возврат пустой строки — и для каждого мутанта прогоняет тесты:
 - тесты упали — мутант **убит** (killed): тесты заметили изменение поведения;
@@ -852,7 +852,7 @@ public static bool IsAdult(int age) => age >= 18;
 ### 19. Как покрыть тестами legacy-код, в котором тестов нет?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Дилемма legacy-кода (Майкл Физерс): чтобы безопасно менять код, нужны тесты, а чтобы написать тесты, код нужно менять. Подход:
 
@@ -886,7 +886,7 @@ public Task Invoice_report_is_unchanged()
 ### 20. Как бы вы выстроили тестовую архитектуру большого проекта?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Ключевые решения:
 

@@ -51,7 +51,7 @@
 ### 1. What is observability and how does it differ from monitoring?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Monitoring** answers questions known in advance: "is the service up?", "has the error rate grown?". It is a set of dashboards and alerts for problems we **anticipated** (known unknowns).
 
@@ -82,7 +82,7 @@ The key is **correlation**: a metric alert → an exemplar leads to a trace → 
 ### 2. What log levels does .NET have and how do you configure filtering by category?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `LogLevel` in `Microsoft.Extensions.Logging`:
 
@@ -131,7 +131,7 @@ Pitfalls: `Debug`/`Trace` in production quickly eat disk and budget; using `Erro
 ### 3. What is structured logging? What is wrong with `logger.LogInformation($"...")`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **structured log** is an event that has named **properties** in addition to text. The message template contains placeholders, and the values are stored separately:
 
@@ -178,7 +178,7 @@ Placeholders are matched to arguments **by position**, not by name. Names are ju
 ### 4. What is a log scope and how do you add context to every log of a request?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **scope** is a set of properties automatically added to **all** logs inside a block. `BeginScope` returns an `IDisposable`; the context is stored in an `AsyncLocal` and flows across `await`:
 
@@ -217,7 +217,7 @@ Pitfalls:
 ### 5. What must not be written to logs?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Logs are read by many people (developers, support, a SaaS vendor), kept for a long time and copied into backups. Therefore they must not contain:
 
@@ -256,7 +256,7 @@ Defense in layers: log IDs, not values; masking and redaction (`Microsoft.Extens
 ### 6. What are health checks in ASP.NET Core? How does liveness differ from readiness?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **health check** is an endpoint that tells an orchestrator or load balancer whether an instance can work. Response: `Healthy`/`Degraded` → HTTP 200, `Unhealthy` → 503 (by default).
 
@@ -297,7 +297,7 @@ The classic mistake is checking the DB in liveness: the DB goes down → Kuberne
 ### 7. What are metrics and which instruments does System.Diagnostics.Metrics provide?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **metric** is a numeric measurement aggregated over time (request count, latency, queue size). The cost of metrics barely depends on traffic: a million requests is still one counter, which makes them ideal for dashboards and alerts.
 
@@ -354,7 +354,7 @@ Pitfalls: tags with unique values (UserId) blow up the number of time series (qu
 ### 8. What is the LoggerMessage source generator and why do you need it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The regular `LogInformation(string, params object?[])` creates an array on every call, **boxes** value types and parses the template at runtime. On hot paths these are noticeable allocations. The source generator (.NET 6+) produces optimal code at compile time:
 
@@ -400,7 +400,7 @@ Pitfall: arguments are evaluated **before** the call, so an expensive expression
 ### 9. What are sinks and enrichers in Serilog/NLog and how do they plug into ILogger?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Serilog and NLog are popular logging libraries that plug in as a **provider** under the `ILogger` abstraction: application code writes to `ILogger<T>`, and the library decides where and in what format.
 
@@ -447,7 +447,7 @@ Today the built-in `ILogger` + OpenTelemetry export is often enough; Serilog is 
 ### 10. What is distributed tracing? How do Activity, ActivitySource and W3C Trace Context work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **trace** is the path of a single request through all services; it consists of **spans**. A span is an operation with a name, start and end time, a parent, attributes (tags), events and a status. A trace's waterfall diagram immediately shows which operation is slow or failed.
 
@@ -501,7 +501,7 @@ In addition there are `tracestate` (vendor data) and `baggage` (user key-value p
 ### 11. How do you connect logs, metrics and traces (TraceId/SpanId, correlation ID)?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The goal is to jump from any signal to the others: alert → trace → logs of that request.
 
@@ -532,7 +532,7 @@ Practice: return the `traceId` to the client in an error response (`AddProblemDe
 ### 12. What is OpenTelemetry and how do you add it to ASP.NET Core?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **OpenTelemetry (OTel)** is a vendor-neutral CNCF standard for collecting traces, metrics and logs: API, SDK, the **OTLP** protocol, semantic conventions (standard attribute names such as `http.route`) and the **Collector**. Instrument once — send anywhere: Jaeger, Tempo, Prometheus, Datadog, Application Insights.
 
@@ -579,7 +579,7 @@ Pitfalls: a forgotten `AddSource`/`AddMeter` for your own sources (spans "disapp
 ### 13. Which metrics should a service collect (RED, USE, golden signals)? How do Prometheus and Grafana work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Methods for choosing metrics:
 - **RED** — for services/endpoints: **R**ate (requests per second), **E**rrors (error ratio), **D**uration (latency distribution);
@@ -613,7 +613,7 @@ From .NET: OTLP → Collector → Prometheus (remote write or the OTLP receiver 
 ### 14. What is a cardinality explosion and how do you control the cost of metrics and logs?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A metric's **cardinality** is the number of unique combinations of tag values. Each combination is a separate time series with its own memory and storage. `http_requests{route, method, status}`: 50 routes × 5 methods × 10 statuses = 2,500 series (× a histogram with 15 buckets — already 37,500). Add `user_id` with a million values and Prometheus dies from memory while the SaaS vendor's bill skyrockets. That is a **cardinality explosion**.
 
@@ -654,7 +654,7 @@ Rules:
 ### 15. How do you propagate a trace through a message broker? What are head and tail sampling?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Through a broker** the context travels in **message headers**. Instrumented clients (MassTransit, the Azure Service Bus SDK, Confluent.Kafka via contrib packages) do it themselves; for a "bare" client — manually via a propagator:
 
@@ -700,7 +700,7 @@ In practice they are combined: gentle head sampling (or 100% at low traffic) + t
 ### 16. How do you build alerts based on SLOs, error budgets and burn rate?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **SLI** — a quality indicator from the user's point of view: share of successful requests, share of requests faster than 300 ms.
 - **SLO** — a target for the SLI over a window: "99.9% of checkout requests succeed over 30 days".
@@ -748,7 +748,7 @@ Principles: alert on **symptoms** (users are hurting), not causes (CPU at 80% is
 ### 17. Which .NET diagnostic tools for production do you know?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 All of them work through **EventPipe** — a cross-platform event mechanism inside the runtime. A tool connects to the process via the **diagnostic port** (a Unix domain socket in `TMPDIR` or a named pipe on Windows) without ETW, perf or admin rights.
 
@@ -785,7 +785,7 @@ Pitfalls: a dump contains **all data in memory** (tokens, PII) — treat it as a
 ### 18. How do you diagnose high CPU and a memory leak in production step by step?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **High CPU:**
 1. **Metrics**: all instances or one? Since when — does it match a deploy, traffic growth, a cron job?
@@ -821,7 +821,7 @@ Common causes: static collections and homemade caches without limits, `IMemoryCa
 ### 19. How do you diagnose thread pool starvation and slow requests?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Thread pool starvation** — all pool threads are busy (usually **blocked**) and new work items wait in the queue. Symptoms: latency grows to seconds while **CPU is low**; health checks start timing out; after a restart everything is fine, under load — bad again.
 
@@ -860,7 +860,7 @@ Diagnosis:
 ### 20. How do you design an observability stack and run a postmortem after an incident?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Designing the stack** starts with requirements: traffic volume, number of services, retention, compliance (where PII may be stored), budget, team skills.
 

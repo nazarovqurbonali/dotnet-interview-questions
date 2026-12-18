@@ -51,7 +51,7 @@
 ### 1. ORM ва Entity Framework Core чист? Афзалиятҳо ва камбудиҳои он кадомҳоянд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **ORM (Object-Relational Mapping)** — технологияест, ки ҷадвалҳои пойгоҳи маълумоти релятсиониро ба синфҳо ва сатрҳоро ба объектҳо мувофиқ мекунад. Он *object-relational impedance mismatch*-ро ҳамвор мекунад: дар код мо объектҳо, истинодҳо ва коллексияҳо дорем, дар пойгоҳ бошад — ҷадвалҳо, калидҳои берунӣ (foreign keys) ва JOIN.
 
@@ -86,7 +86,7 @@ var orders = await db.Orders
 ### 2. DbContext ва DbSet чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **`DbContext`** — синфи марказии EF Core, ки ҷаласаи кор бо пойгоҳи маълумотро ифода мекунад. Он якчанд нақшро муттаҳид мекунад:
 - **Unit of Work** — тағйиротро ҷамъ мекунад ва бо як даъвати `SaveChanges()` татбиқ мекунад;
@@ -132,7 +132,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 ### 3. Равишҳои Code-First ва Database-First чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Code-First** — манбаи ҳақиқат код аст: шумо синфҳои entity ва конфигуратсияро (Fluent API) менависед, EF Core бошад тавассути мигратсияҳо схемаи пойгоҳро месозад ва тағйир медиҳад.
 
@@ -171,7 +171,7 @@ dotnet ef database update
 ### 4. Мигратсияҳо чистанд ва бо онҳо чӣ тавр кор мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Мигратсия** — тағйири версиядори схемаи пойгоҳ, ки EF онро аз фарқи байни модели ҷорӣ ва охирин акси ҳолат (`ModelSnapshot`) тавлид мекунад. Ҳар мигратсия синфест бо методҳои `Up` (татбиқ кардан) ва `Down` (бекор кардан).
 
@@ -215,7 +215,7 @@ EF мигратсияҳои татбиқшударо дар ҷадвали `__EF
 ### 5. Change tracking чӣ тавр кор мекунад? Ҳолатҳои entity кадомҳоянд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳар entity, ки `DbContext` онро пайгирӣ мекунад, дар яке аз ҳолатҳои `EntityState` қарор дорад:
 
@@ -265,7 +265,7 @@ Console.WriteLine(db.Entry(customer).State); // Deleted
 ### 6. AsNoTracking чӣ кор мекунад ва онро кай истифода бояд бурд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `AsNoTracking()` ба EF Core мегӯяд, ки натиҷаи дархостро дар change tracker сабт накунад: аксҳои қиматҳои аввалӣ сохта намешаванд ва identity resolution иҷро намешавад. Дархост тезтар кор мекунад ва хотираи камтар истеъмол мекунад — махсусан дар интихобҳои калон.
 
@@ -301,7 +301,7 @@ var dtos = await db.Products
 ### 7. Дар EF Core кадом усулҳои боркунии маълумоти алоқаманд мавҷуданд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ба таври пешфарз EF Core navigation property-ҳоро **бор намекунад**: агар онҳоро дархост накунед, коллексия холӣ мемонад ва истинод — `null`. Истисно — entity-ҳои алоқамандест, ки контекст аллакай пайгирӣ мекунад: EF онҳоро худаш мепайвандад (*relationship fix-up*). Се усули боркунӣ ҳаст.
 
@@ -347,7 +347,7 @@ await db.Entry(order).Reference(o => o.Customer).LoadAsync();
 ### 8. DbContext бояд кадом мӯҳлати зиндагӣ дошта бошад ва чаро он thread-safe нест?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `DbContext` ҳамчун **Unit of Work-и кӯтоҳмуддат** тарҳрезӣ шудааст: сохтан → амалиётро иҷро кардан → `SaveChanges` → озод кардан. `AddDbContext` онро ҳамчун **Scoped** ба қайд мегирад — як нусха барои ҳар дархости HTTP.
 
@@ -397,7 +397,7 @@ public class ReportJob(IDbContextFactory<AppDbContext> factory)
 ### 9. Мушкилоти N+1 чист ва онро чӣ тавр ёфтан ва ислоҳ кардан мумкин аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **N+1** — ҳолатест, ки ба ҷои як дархост 1 дархост барои рӯйхат ва боз N дархост — барои ҳар элемент як дархост иҷро мешавад. Дар 10 сабт ин намоён нест, дар 1000 — ҳазор round-trip ба пойгоҳ барои як дархости HTTP.
 
@@ -445,7 +445,7 @@ var allOrders = await db.Orders
 ### 10. IQueryable аз IEnumerable чӣ фарқ дорад ва EF Core LINQ-ро чӣ тавр ба SQL табдил медиҳад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 - **`IEnumerable<T>`** — LINQ to Objects: операторҳо делегатҳоро (`Func<T, bool>`) қабул мекунанд ва **дар хотира** болои маълумоти аллакай боршуда иҷро мешаванд.
 - **`IQueryable<T>`** — операторҳо **expression trees**-ро (`Expression<Func<T, bool>>`) қабул мекунанд; провайдери EF Core дарахтро таҳлил карда, ба SQL табдил медиҳад. Дархост бо таъхир (deferred) иҷро мешавад — ҳангоми `ToList`, `First`, `Count`, `foreach` ва ғайра.
@@ -492,7 +492,7 @@ static class CustomerRules
 ### 11. Cartesian explosion ҳангоми Include чист ва AsSplitQuery чӣ гуна кӯмак мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Аз EF Core 3.0 сар карда, дархост бо `Include` ба таври пешфарз ба **як SQL бо JOIN** табдил меёбад. Агар ду ва зиёда коллексияҳои як сатҳро пайваст кунед, сатрҳо зарб мешаванд:
 
@@ -538,7 +538,7 @@ options.UseSqlServer(cs, sql => sql.UseQuerySplittingBehavior(QuerySplittingBeha
 ### 12. Дар EF Core raw SQL-ро чӣ тавр бехатар иҷро мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Барои ҳолатҳое, ки LINQ фаро намегирад (CTE, window functions, хинтҳо, stored procedures), инҳо мавҷуданд:
 - `FromSql` / `FromSqlInterpolated` — дархосте, ки entity-ҳоро бармегардонад;
@@ -581,7 +581,7 @@ db.Users.FromSqlRaw("SELECT * FROM Users WHERE Email = '" + email + "'");
 ### 13. Транзаксияҳо дар EF Core чӣ тавр кор мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Ба таври пешфарз `SaveChanges` атомарӣ аст**: ҳамаи `INSERT`/`UPDATE`/`DELETE`-и як даъват дар транзаксия иҷро мешаванд — ё ҳама, ё ҳеҷ чиз. Транзаксияи ошкоро вақте лозим аст, ки **якчанд** даъвати `SaveChanges`, raw SQL ё `ExecuteUpdate` бояд якҷоя атомарӣ бошанд:
 
@@ -630,7 +630,7 @@ await strategy.ExecuteAsync(async () =>
 ### 14. Optimistic concurrency (concurrency tokens)-ро чӣ тавр амалӣ мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Мушкилоти lost update:** ду корбар як сабтро мехонанд, ҳарду онро тағйир медиҳанд ва `SaveChanges`-и дуюм тағйироти аввалиро хомӯшона рӯйпӯш мекунад.
 
@@ -688,7 +688,7 @@ catch (DbUpdateConcurrencyException ex)
 ### 15. ExecuteUpdate ва ExecuteDelete чистанд ва домҳои пинҳони онҳо кадомҳоянд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Аз EF Core 7 тағйироти оммавиро бо **як фармони SQL** бе бор кардани entity-ҳо ба хотира иҷро кардан мумкин аст:
 
@@ -738,7 +738,7 @@ do
 ### 16. Compiled queries ва DbContext pooling: чӣ тавр кор мекунанд ва кай воқеан кӯмак мерасонанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳарду усул **сарбории CPU-и худи EF**-ро кам мекунанд, на вақти кори пойгоҳро, бинобар ин танҳо дар роҳҳои «гарм» (hot paths) бо RPS-и баланд самар медиҳанд. Аввал профилинг кунед.
 
@@ -779,7 +779,7 @@ builder.Services.AddDbContextPool<AppDbContext>(o => o.UseNpgsql(cs), poolSize: 
 ### 17. Value Object-ҳоро чӣ тавр моделсозӣ мекунанд: owned types, complex types ва value conversions?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дар DDD **Value Object** (пул, суроға, email) айнияти (identity) худро надорад ва аз рӯи қимат муқоиса мешавад. Дар EF Core барои он се абзор ҳаст.
 
@@ -825,7 +825,7 @@ public record Money(decimal Amount, string Currency);
 ### 18. Soft delete ва multi-tenancy-ро бо global query filters чӣ тавр амалӣ мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Global query filter** — шартест, ки EF ба **ҳар** дархост ба entity худкор илова мекунад, аз ҷумла ба `Include` ва боркунии навигатсияҳо:
 
@@ -870,7 +870,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 ### 19. Interceptors дар EF Core чистанд ва барои чӣ истифода мешаванд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Interceptors** имкон медиҳанд, ки амалиётҳои EF Core-ро пеш ва пас аз иҷро боздошт (intercept) карда, тағйир диҳед. Намудҳои асосӣ:
 
@@ -928,7 +928,7 @@ public sealed class AuditInterceptor(TimeProvider clock) : SaveChangesIntercepto
 ### 20. EF Core ё Dapper: чӣ тавр интихоб кардан мумкин аст ва оё онҳоро якҷоя истифода бурдан мумкин?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Dapper** — micro-ORM: маҷмӯи extension-методҳо болои `IDbConnection`, ки SQL-и шуморо иҷро карда, натиҷаро ба объектҳо мувофиқ мекунад. Суръаташ ба ADO.NET-и холис наздик аст, аммо LINQ, change tracking, мигратсияҳо ва Unit of Work надорад.
 

@@ -51,7 +51,7 @@
 ### 1. What is Git and how do commit, branch and HEAD work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Git** is a distributed version control system: every developer has a full copy of the repository with all of its history, so `commit`, `log`, `diff` and `branch` run locally and instantly, and the server (GitHub, GitLab) is needed only for sharing.
 
@@ -89,7 +89,7 @@ A .NET project gets a `.gitignore` right away (`dotnet new gitignore`): `bin/`, 
 ### 2. What is the difference between git fetch, git pull and git push?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`git fetch`** downloads new commits and branches from the remote (usually `origin`) and updates the **remote-tracking branches** (`origin/main`), but it **does not touch** your local branch or working files. It is always safe.
 
@@ -122,7 +122,7 @@ Pitfalls:
 ### 3. What is a merge conflict and how do you resolve it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **conflict** happens when Git cannot combine changes automatically: both branches changed the same lines of a file, or one branch modified a file that the other deleted. Git stops the merge/rebase and inserts markers into the file:
 
@@ -158,7 +158,7 @@ How to get fewer conflicts: small short-lived branches, regular syncing with `ma
 ### 4. What is git stash for?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `git stash` temporarily moves uncommitted changes (working files and staging) into a separate stack and returns the working copy to the `HEAD` state. Typical scenario: you are in the middle of a feature, need to switch to a hotfix urgently and don't want to commit half-done code.
 
@@ -192,7 +192,7 @@ Pitfalls:
 ### 5. What is Docker? How does an image differ from a container, and a container from a virtual machine?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Docker** is a platform that packages an application with all of its dependencies (runtime, libraries, system packages) into a portable **image** and runs it in an isolated **container**. It solves the "works on my machine" problem: the same environment on a laptop, in CI and in production.
 
@@ -229,7 +229,7 @@ docker stop api && docker rm api
 ### 6. What instructions make up a Dockerfile? What is the difference between CMD and ENTRYPOINT?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **Dockerfile** is a text recipe for building an image: instructions run top to bottom, and those that change the filesystem create a new layer.
 
@@ -269,7 +269,7 @@ The classic trap is **shell form vs exec form**. `ENTRYPOINT dotnet MyApi.dll` r
 ### 7. What is CI/CD and what stages does a typical .NET pipeline have?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **Continuous Integration (CI)** — every push and pull request is built and tested automatically. Developers merge small changes into the shared branch often, and integration errors are found within minutes, not right before a release.
 - **Continuous Delivery** — every successful build is ready to ship; a production release is one button away (with manual approval).
@@ -307,7 +307,7 @@ Principles:
 ### 8. How does merge differ from rebase and when do you use each?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Both commands integrate changes from one branch into another, but they treat history differently.
 
@@ -344,7 +344,7 @@ Nuances: during a rebase the same conflict can pop up on several commits in a ro
 ### 9. What is the difference between git reset and git revert? What does cherry-pick do?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`git reset`** moves the current branch pointer to another commit, i.e. it **rewrites history**. Modes:
 - `--soft` — the commits are "undone", the changes stay staged;
@@ -383,7 +383,7 @@ Pitfalls:
 ### 10. What branching strategies do you know? What makes a good Pull Request?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **GitFlow** — long-lived `main` and `develop` plus `feature/*`, `release/*`, `hotfix/*` branches. It suits products with explicit versions and release cycles (libraries, desktop, on-prem) and supporting several versions at once. Downsides: many branches and merges, long feature branches cause big conflicts, delivery is slow.
 
@@ -418,7 +418,7 @@ return await legacyCheckout.ProcessAsync(cart);
 ### 11. How do Docker layers work and how do you write an efficient multi-stage Dockerfile for ASP.NET Core?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Every instruction that changes the filesystem (`RUN`, `COPY`, `ADD`) creates a **layer**; an image is a stack of read-only layers that are shared between images. During a build Docker **caches layers**: if an instruction and its input files haven't changed, the layer comes from the cache. But once one layer is invalidated, **all following layers are rebuilt**. That is why instruction order is critical: put rarely changing things first.
 
@@ -462,7 +462,7 @@ An alternative without a Dockerfile is `dotnet publish /t:PublishContainer`: the
 ### 12. What are volumes, networks and Docker Compose?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Volumes** store data outside the container's writable layer, so data survives container removal:
 - **named volume** (`pgdata:/var/lib/postgresql/data`) — managed by Docker, the best choice for databases;
@@ -514,7 +514,7 @@ Nuance: `depends_on` without `condition: service_healthy` waits only for the con
 ### 13. What does a CI pipeline for .NET look like on GitHub Actions?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 <!-- {% raw %} -->
 ```yaml
@@ -581,7 +581,7 @@ In GitLab CI the same thing is described with `stages` and jobs in `.gitlab-ci.y
 ### 14. How do you manage configuration and secrets across environments?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **build once, deploy many** principle (12-factor): the same artifact goes to dev, staging and prod, and only the configuration coming from the environment differs.
 
@@ -630,7 +630,7 @@ Typical mistakes: secrets in `appsettings.json` in git (they stay in history eve
 ### 15. What deployment strategies do you know and how do you combine them with DB migrations?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **Recreate** — stop the old version, start the new one (downtime).
 - **Rolling update** — instances are replaced gradually (Kubernetes default, `maxSurge`/`maxUnavailable`). No downtime, but by default `maxSurge: 25%` temporarily adds extra pods (`maxSurge: 0` avoids that at the cost of reduced capacity), and **both versions run simultaneously** for a while.
@@ -659,7 +659,7 @@ Renaming a column or adding `NOT NULL` without a default in one step breaks the 
 ### 16. What does a .NET developer need to know about Kubernetes?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Kubernetes** is a container orchestrator: you declaratively describe the desired state, and controllers continuously drive the cluster toward it (restarting what crashed, scaling, rolling out updates).
 
@@ -703,7 +703,7 @@ resources:
 ### 17. How do you prepare a .NET app to run in a container: graceful shutdown, memory, CPU?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Graceful shutdown.** When a pod is deleted, Kubernetes sends `SIGTERM`, waits `terminationGracePeriodSeconds` (30 s by default), then kills the process with `SIGKILL`. The Generic Host intercepts `SIGTERM`: `IHostApplicationLifetime.ApplicationStopping` fires, Kestrel stops accepting new connections and waits for in-flight requests, and every `IHostedService` gets `StopAsync`. All of this is bounded by `HostOptions.ShutdownTimeout` (5 s through .NET 7, 30 s since .NET 8). The grace period also covers the `preStop` hook, so `preStop` + `ShutdownTimeout` must fit into it with headroom (below: 5 + 25 < 40 s). In a `BackgroundService` always honor the `stoppingToken`.
 
@@ -742,7 +742,7 @@ Also: logs go to stdout (JSON), not files; the process is PID 1 via an exec-form
 ### 18. How do you shrink and harden the Docker image of a .NET app?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Choosing the base image (sizes are approximate, uncompressed):
 
@@ -794,7 +794,7 @@ Trade-offs: Native AOT gives fast startup and a small size but requires trimming
 ### 19. What is observability and how do you adopt OpenTelemetry in .NET?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Observability** is the ability to understand what is happening inside a system from its external signals, without writing new code for every new question. Three main signals:
 - **Logs** — discrete events. In .NET — `ILogger` with **structured** logging (message templates, not string interpolation).
@@ -843,7 +843,7 @@ Production nuances:
 ### 20. What is .NET Aspire and what problems does it solve?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **.NET Aspire** (just **Aspire** in recent versions) is an opinionated stack for building distributed cloud-native applications. The main thing it simplifies is **running and wiring up locally** several services and their dependencies. It consists of:
 

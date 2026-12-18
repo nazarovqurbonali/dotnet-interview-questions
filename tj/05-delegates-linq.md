@@ -51,7 +51,7 @@
 ### 1. Делегат чист ва барои чӣ лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Делегат** — ин истиноди аз ҷиҳати тип бехатар (type-safe) ба метод аст. Эълони делегат **типи** нав месозад — синфе, ки аз `System.MulticastDelegate` мерос гирифта, методи `Invoke` бо сигнатураи лозимӣ дорад. Намунаи (instance) делегат методро (`Method`) ва объектеро, ки метод дар он даъват мешавад (`Target`; барои методи статикӣ — `null`), нигоҳ медорад.
 
@@ -88,7 +88,7 @@ public delegate int Operation(int a, int b);
 ### 2. Фарқи `Func`, `Action` ва `Predicate` дар чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Инҳо делегатҳои дарунсохти generic аз фазои номи `System` мебошанд, ки шуморо аз эълони типҳои делегати худ озод мекунанд:
 
@@ -127,7 +127,7 @@ list.Where(isEven.Invoke);     // ин тавр мумкин аст: гурӯҳ�
 ### 3. Ифодаҳои лямбда ва методҳои беном чистанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Ифодаи лямбда** — шакли кӯтоҳи навиштани функсияи беном аст, ки онро ба **делегат** ё ба **дарахти ифода** (`Expression<TDelegate>`) табдил додан мумкин аст.
 
@@ -161,7 +161,7 @@ button.Click += (_, _) => Console.WriteLine("!");  // C# 9: параметрҳо
 ### 4. LINQ чист? Query syntax аз method syntax чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **LINQ (Language Integrated Query)** — маҷмӯи методҳои васеъкунанда (extension methods) (`System.Linq.Enumerable` барои `IEnumerable<T>` ва `System.Linq.Queryable` барои `IQueryable<T>`) ва синтаксиси забон барои дархостҳои декларативӣ ба коллексияҳо, пойгоҳҳои маълумот, XML ва дигар манбаъҳо мебошад.
 
@@ -201,7 +201,7 @@ record Person(string Name, int Age);
 ### 5. `Select` аз `SelectMany` чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 - **`Select`** — проексияи «як ба як»: ҳар элемент маҳз ба як натиҷа табдил меёбад. Аз `N` элемент `N` натиҷа ҳосил мешавад.
 - **`SelectMany`** — проексияи «як ба бисёр» бо **ҳамворкунӣ (flatten)**: ҳар элемент ба пайдарпайӣ табдил меёбад ва ҳамаи ин пайдарпайиҳо ба як пайдарпайӣ пайваст мешаванд.
@@ -250,7 +250,7 @@ var q = from o in orders
 ### 6. Фарқи `First`, `FirstOrDefault`, `Single` ва `SingleOrDefault` дар чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 | Метод | 0 элемент | 1 элемент | > 1 элемент |
 |---|---|---|---|
@@ -289,7 +289,7 @@ var user = users.SingleOrDefault(u => u.Email == email); // email аз рӯи қ
 ### 7. Иҷрои таъхирӣ (deferred execution) дар LINQ чист? Ин код чиро чоп мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Аксари операторҳои LINQ (`Where`, `Select`, `OrderBy`, `Take`...) **дар лаҳзаи даъват иҷро намешаванд**: онҳо объекти итераторро бармегардонанд, ки танҳо дархостро тавсиф мекунад. Кори воқеӣ ҳангоми **шумориши** (enumeration) натиҷа иҷро мешавад — `foreach`, `ToList()`, `ToArray()`, `Count()`, `First()`, `Sum()` ва ғайра. Чунин операторҳоро операторҳои иҷрои фаврӣ (immediate execution) меноманд.
 
@@ -329,7 +329,7 @@ Console.WriteLine(snapshot.Count);           // 3 — snapshot тағйир на
 ### 8. Multicast-делегат чист ва даъвати он чиро бармегардонад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳар делегат дар C# аз `MulticastDelegate` мерос мегирад ва метавонад **рӯйхати даъватҳо (invocation list)**-ро аз якчанд метод нигоҳ дорад. Операторҳои `+=`/`-=` `Delegate.Combine`/`Delegate.Remove`-ро даъват мекунанд ва ҳар дафъа **намунаи нав месозанд** — делегатҳо тағйирнопазиранд.
 
@@ -365,7 +365,7 @@ foreach (Func<int> handler in f.GetInvocationList())
 ### 9. Рӯйдод (`event`) аз майдони оддии делегат чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `event` — ин **инкапсулятсияи делегат** аст, ки паттерни «нашркунанда — обуначӣ» (publisher–subscriber)-ро амалӣ мекунад. Бо майдони оммавии делегат коди берунӣ ҳар коре карда метавонад; бо рӯйдод — танҳо обуна шудан ва обунаро бекор кардан.
 
@@ -406,7 +406,7 @@ public class Button
 ### 10. Closure (замкунӣ) чист? Сикли классикии `for` бо лямбдаҳо чиро чоп мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Closure (замкунӣ)** — лямбда ё методи беном якҷоя бо тағйирёбандаҳои берунаи забтшуда мебошад. Компилятор тағйирёбандаҳои забтшударо аз стек ба майдонҳои синфи тавлидшуда (**display class**, масалан `<>c__DisplayClass0_0`) мегузаронад ва бадани лямбда методи ҳамин синф мегардад. **Тағйирёбанда забт мешавад, на арзиши он**: лямбда арзишеро мебинад, ки тағйирёбанда дар лаҳзаи даъват дорад.
 
@@ -449,7 +449,7 @@ for (int i = 0; i < 3; i++)
 ### 11. Чаро шумориши чандкаратаи `IEnumerable<T>` хатарнок аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `IEnumerable<T>` коллексия нест, балки **ваъдаи додани элементҳо** аст. Дар паси он метавонад рӯйхат бошад — ё дархости LINQ, генератор бо `yield`, хондани файл ё дархости SQL. Ҳар шумориш (`foreach`, `Count()`, `Any()`, `ToList()`) **тамоми занҷирро аз нав иҷро мекунад**.
 
@@ -492,7 +492,7 @@ IDE-ҳо (Rider, ReSharper) ва анализаторҳо огоҳ мекуна�
 ### 12. `GroupBy`, `ToLookup` ва `Join` чӣ тавр кор мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **`GroupBy`** элементҳоро аз рӯи калид гурӯҳбандӣ мекунад ва `IEnumerable<IGrouping<TKey, TElement>>` бармегардонад: ҳар гурӯҳ — калид (`Key`) ва пайдарпайии элементҳо аст. Иҷро **таъхирӣ** аст, аммо non-streaming: ҳангоми муроҷиати аввал тамоми манбаъ хонда мешавад. Гурӯҳҳо бо тартиби пайдоиши аввалини калидҳояшон меоянд.
 
@@ -538,7 +538,7 @@ var left = from c in customers
 ### 13. `IEnumerable<T>` аз `IQueryable<T>` чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 | | `IEnumerable<T>` | `IQueryable<T>` |
 |---|---|---|
@@ -575,7 +575,7 @@ var bad = GetOrders().Where(o => o.Total > 100).Take(10).ToList(); // SELECT-и 
 ### 14. Оператори LINQ-и худро чӣ тавр навиштан мумкин аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Оператори худӣ — **методи васеъкунанда** барои `IEnumerable<T>` аст, ки одатан бо `yield return` амалӣ карда мешавад, то иҷрои таъхирӣ ва streaming нигоҳ дошта шавад.
 
@@ -626,7 +626,7 @@ public static class EnumerableExtensions
 ### 15. Итераторҳо (`yield return`) дар дохил чӣ гуна сохта шудаанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Компилятор методи дорои `yield return`-ро ба **мошини ҳолатҳо (state machine)** табдил медиҳад — синфи пинҳонӣ, ки ҳамзамон `IEnumerable<T>` ва `IEnumerator<T>`-ро амалӣ мекунад. Тағйирёбандаҳои маҳаллӣ ва параметрҳо майдонҳои он мегарданд ва бадани метод ба `MoveNext()` бо `switch` аз рӯи майдони `state` аз нав навишта мешавад: ҳар `yield return` — ин нигоҳ доштани `Current`, гузаштан ба ҳолати навбатӣ ва `return true` аст.
 
@@ -671,7 +671,7 @@ LINQ дар BCL дигар хел сохта шудааст: операторҳ�
 ### 16. Дарахтҳои ифода (expression trees) чистанд ва дар куҷо истифода мешаванд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Дарахти ифода** — тасвири код ҳамчун **маълумот** аст: дарахти объектҳои `Expression` (`BinaryExpression`, `MemberExpression`, `MethodCallExpression`...), ки онро таҳлил кардан, тағйир додан, ба забони дигар тарҷума кардан ё дар вақти иҷро ба делегат компилятсия кардан мумкин аст.
 
@@ -712,7 +712,7 @@ static Expression<Func<T, bool>> PropertyEquals<T>(string name, object value)
 ### 17. Лямбдаҳо ва closure-ҳо чӣ қадар хароҷот доранд ва онҳоро чӣ тавр кам кардан мумкин аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Нарх аз он вобаста аст, ки лямбда чиро забт мекунад:
 
@@ -751,7 +751,7 @@ public User? Find(List<User> users, int id)
 ### 18. Рӯйдодҳо чӣ гуна ба нашти хотира оварда мерасонанд ва чӣ тавр аз он пешгирӣ кардан мумкин аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Обунаи `publisher.Event += subscriber.Handler` дар нашркунанда делегатро нигоҳ медорад, делегат бошад **истиноди қавӣ ба обуначӣ** (`Target`)-ро нигоҳ медорад. То даме ки нашркунанда зинда аст, обуначӣ барои GC дастнорас аст, ҳатто агар дар ягон ҷои дигар истифода нашавад. Нашт вақте ба вуҷуд меояд, ки **нашркунанда аз обуначӣ дарозтар зиндагӣ мекунад**: рӯйдодҳои статикӣ, singleton-сервисҳо дар DI, кэшҳои дарозумр, `AppDomain.CurrentDomain.UnhandledException`, таймерҳо.
 
@@ -800,7 +800,7 @@ public sealed class PriceWidget : IDisposable   // зуд-зуд сохта ва
 ### 19. Бо коркардкунандаҳои асинхронии рӯйдодҳо чӣ тавр дуруст кор бояд кард?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Аз рӯи созишнома делегати рӯйдод `void` бармегардонад, бинобар ин коркардкунандаи асинхронӣ ногузир **`async void`** мегардад:
 
@@ -853,7 +853,7 @@ private async Task RaiseOrderCreatedAsync(OrderCreated args)
 ### 20. LINQ кадом мушкилоти самаранокӣ дорад ва кай бояд аз он даст кашид?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Нархи LINQ: аллокатсияи итераторҳо, делегатҳо ва closure-ҳо; даъватҳои интерфейсии `MoveNext`/`Current` ва даъвати делегат барои ҳар элемент; оптимизатсияҳое, ки JIT барои сикли оддӣ аз рӯи массив мекунад, дар ин ҷо дастнорасанд. Аммо аксар вақт мушкил на дар худи LINQ, балки дар **мураккабии алгоритмӣ** аст, ки он пинҳон мекунад:
 

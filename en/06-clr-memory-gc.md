@@ -51,7 +51,7 @@
 ### 1. What is the CLR and what happens when a C# program starts?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **CLR (Common Language Runtime)** is the .NET execution environment (in modern .NET it is CoreCLR): a virtual machine that runs managed code and provides it with services:
 - JIT compilation of IL into machine code;
@@ -81,7 +81,7 @@ Thanks to the intermediate IL, the same `.dll` runs on Windows, Linux and macOS,
 ### 2. What are IL and JIT compilation?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **IL (Intermediate Language, also CIL/MSIL)** is platform-independent bytecode for a **stack-based** virtual machine: instructions push values onto the evaluation stack and pop them off. Alongside IL, the assembly stores **metadata** — a description of all types, methods, fields and attributes; reflection, IntelliSense and serializers rely on it.
 
@@ -120,7 +120,7 @@ You can inspect IL in ILSpy, dotPeek or sharplab.io, and the resulting machine c
 ### 3. What are an assembly, CTS and CLS?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **assembly** is the unit of deployment, versioning and reuse in .NET: a `.dll` or `.exe` file that contains:
 - **IL code**;
@@ -159,7 +159,7 @@ Typical CLS violations: unsigned types (`uint`, `ulong`) in public signatures, n
 ### 4. What are the stack and the heap? Where are value and reference types stored?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **stack** is a limited-size memory area belonging to a specific thread (typically 1 to 8 MB depending on the OS and settings). It holds call frames: local variables, parameters, return address. Allocation and deallocation are just a stack pointer move on method entry and exit; the GC does not clean the stack but scans it for roots.
 
@@ -197,7 +197,7 @@ The right emphasis in an interview: the storage location is an implementation de
 ### 5. How does the Garbage Collector decide that an object can be removed?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The .NET GC is a **tracing** collector, not one based on reference counting. An object is considered alive if it is **reachable** through a chain of references from **GC roots**. Everything else is garbage.
 
@@ -238,7 +238,7 @@ A nuance: in a Release build an object can be collected **before the method ends
 ### 6. What are GC generations and why do we need them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The managed heap is divided into **generations**. This is based on the **generational hypothesis**: most objects die young (temporary strings, DTOs of a single request), while objects that survived several collections will most likely live long (caches, singletons).
 
@@ -276,7 +276,7 @@ Large objects (85,000 bytes and more) go straight to the LOH, which is collected
 ### 7. What is `IDisposable` and how does `using` work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The GC manages only **managed memory**, and does so non-deterministically. But an application also uses **unmanaged resources**: file descriptors, sockets, database connections, mutexes, native memory. They must be released **as soon as** they are no longer needed — that is what the `IDisposable` interface with its single `Dispose()` method is for.
 
@@ -323,7 +323,7 @@ Rules:
 ### 8. What are tiered compilation, ReadyToRun and Native AOT?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Tiered compilation** (enabled by default since .NET Core 3.0) resolves the "fast startup or fast code" conflict:
 - **Tier 0** — the method is compiled quickly, with almost no optimizations;
@@ -352,7 +352,7 @@ The practical choice: a regular web service — JIT (the default); cold start ma
 ### 9. What are the Large Object Heap and the Pinned Object Heap?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **Large Object Heap (LOH)** is a separate area for objects of **85,000 bytes or more** (in practice almost always arrays: `byte[]`, the internal arrays of large `List<T>` and `Dictionary` instances, long strings). Its specifics:
 - the LOH logically belongs to **gen 2** and is collected only during a full GC;
@@ -392,7 +392,7 @@ Short-term pinning via `fixed` is cheap and still fine; the POH is meant specifi
 ### 10. How does Workstation GC differ from Server GC? What is Background GC?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | | Workstation GC | Server GC |
 |---|---|---|
@@ -429,7 +429,7 @@ How to choose: Server GC — for loaded multi-core servers where throughput matt
 ### 11. How do finalizers work and why should you avoid them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **finalizer** (`~MyClass()`, compiled into an override of `Object.Finalize`) is a method called before an object's memory is reclaimed. It is a **safety net** for releasing unmanaged resources when someone forgot to call `Dispose()`.
 
@@ -469,7 +469,7 @@ That is why finalizers are almost never written in application code: unmanaged r
 ### 12. How do you implement the Dispose pattern and `IAsyncDisposable` correctly?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **full Dispose pattern** is needed for non-sealed classes whose descendants may add their own resources:
 
@@ -531,7 +531,7 @@ A class implementing both interfaces, per Microsoft's guidelines, adds `protecte
 ### 13. What is `SafeHandle` and why do we need it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`SafeHandle`** is an abstract class from `System.Runtime.InteropServices`, a wrapper around a native handle (`IntPtr`: a file, socket, mutex, memory block). It is the recommended way to own an unmanaged resource instead of writing your own finalizer.
 
@@ -573,7 +573,7 @@ The rule: a class that owns a `SafeHandle` is a regular managed `IDisposable`; o
 ### 14. What are `Span<T>` and `Memory<T>` and how do they differ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`Span<T>`** is a `ref struct` representing a **contiguous region of memory**: part of an array, a `stackalloc` buffer, a string (`ReadOnlySpan<char>`) or native memory. It does not copy data — it is a "window" (reference + length), so slicing (`Slice`, `[..]`) does not allocate.
 
@@ -614,7 +614,7 @@ The rule of thumb: synchronous processing — `Span<T>`/`ReadOnlySpan<T>`; stora
 ### 15. How does the GC work internally: collection phases, card table, write barrier?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A CoreCLR garbage collection goes through phases:
 1. **Suspension** — threads stop at a **safepoint**, where the JIT knows exactly which registers and stack slots hold references.
@@ -651,7 +651,7 @@ Consequences for code:
 ### 16. How do you tune the GC in production and in containers?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Start with **measurements**, not flags: `dotnet-counters monitor -n MyApi --counters System.Runtime` shows `% Time in GC`, generation sizes, the number of gen 0/1/2 collections and the allocation rate. The main levers:
 
@@ -690,7 +690,7 @@ A typical production story: no CPU limit is set, and Server GC sees all the node
 ### 17. How do you find and fix a memory leak in a .NET application?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 In managed code a "leak" means objects that **remain reachable** although they are no longer needed. Typical causes:
 - static collections and caches without size limits or eviction (`static Dictionary`, `MemoryCache` without `SizeLimit` and expiration);
@@ -736,7 +736,7 @@ If the Working Set grows but the managed heap does not, the problem is in **nati
 ### 18. How do you reduce allocations in hot code?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Every allocation is future work for the GC: the more bytes per second an application allocates, the more frequent the collections and the higher the latency. First **measure** (BenchmarkDotNet with `[MemoryDiagnoser]`, `dotnet-counters` → Allocation Rate, `dotnet-trace`), then optimize the **hot paths**.
 
@@ -791,7 +791,7 @@ Pitfalls: a too-large `stackalloc` → `StackOverflowException`, which can't be 
 ### 19. What are weak references and `ConditionalWeakTable`? When should you use them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **weak reference** lets you refer to an object **without preventing the GC from collecting it**. If the object is collected, the reference becomes empty.
 
@@ -833,7 +833,7 @@ It is used for "attached properties" on other people's objects (compilers, seria
 ### 20. How are objects and structs laid out in memory and how does layout affect performance?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **object of a reference type** in a 64-bit process consists of:
 - the **object header** (8 bytes: sync block index, hash code, lock flags), located **before** the address the reference points to;

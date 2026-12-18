@@ -51,7 +51,7 @@
 ### 1. What is gRPC and how does it differ from REST?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **gRPC** is an RPC framework from Google: the client calls a method of a remote service as if it were a local method of a generated class. It is built on:
 - **HTTP/2** — a single TCP connection, multiplexing of many requests (streams), binary framing, header compression (HPACK), streaming in both directions;
@@ -85,7 +85,7 @@ In ASP.NET Core gRPC is a first-class citizen: the `Grpc.AspNetCore` package, `a
 ### 2. What are Protocol Buffers and a .proto contract? How is code generated in .NET?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Protobuf** is a binary serialization format. A message on the wire contains no field names — only **field numbers** (tags) and types, so it is compact and fast to parse. The schema is described in `.proto`:
 
@@ -154,7 +154,7 @@ proto3 pitfalls:
 ### 3. What are the four call types in gRPC?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 ```protobuf
 rpc GetOrder (GetOrderRequest) returns (OrderReply);              // 1. unary
@@ -205,7 +205,7 @@ Important details:
 ### 4. What is the difference between polling, long polling, Server-Sent Events and WebSockets?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The goal is to deliver a server event to the client as quickly as possible.
 
@@ -237,7 +237,7 @@ Pitfalls: on HTTP/1.1 the browser limits ~6 connections per domain — several t
 ### 5. What is SignalR and what is a hub?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **ASP.NET Core SignalR** is a library for real-time bidirectional communication between server and clients (JS/TS, .NET, Java, Swift). It hides transport selection, reconnection, serialization (JSON or MessagePack) and provides an RPC model in both directions: the client calls server methods, the server calls client methods.
 
@@ -299,7 +299,7 @@ Important:
 ### 6. Which transports does SignalR use and how does fallback work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 SignalR supports three transports in priority order:
 1. **WebSockets** — full duplex, the best option;
@@ -348,7 +348,7 @@ Pitfalls:
 ### 7. How do you send a message to a specific user, a group, or from a controller (IHubContext)?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The `Clients` property in a hub lets you choose recipients:
 
@@ -404,7 +404,7 @@ Pitfalls: `IHubContext` has no notion of a "caller" — no `Caller`/`Others`; se
 ### 8. How do deadlines and cancellation work in gRPC?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **deadline** is an absolute point in time until which the client is willing to wait for a response. It is sent to the server in the `grpc-timeout` header. By default there is **no deadline** — a call may hang forever, so in production you should always set one.
 
@@ -455,7 +455,7 @@ Pitfalls:
 ### 9. How does error handling work in gRPC: status codes, RpcException, rich error model?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A gRPC response always ends with a **status** in the HTTP/2 trailers (`grpc-status`, `grpc-message`); the HTTP status is usually 200. Main codes:
 
@@ -522,7 +522,7 @@ Pitfalls: don't use `Internal`/`Unknown` for business errors — in metrics they
 ### 10. What are gRPC interceptors and how do you configure authentication?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **interceptor** is the gRPC counterpart of middleware: it intercepts calls on the server or client and sees the **deserialized message**, the method name and `ServerCallContext`. ASP.NET Core middleware works one level lower — with an HTTP request whose body is binary Protobuf.
 
@@ -581,7 +581,7 @@ Pitfalls: call credentials are sent **only over TLS** by default (for http you n
 ### 11. How do you call a gRPC service from a browser: gRPC-Web and JSON transcoding?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Browser JS does not let you control HTTP/2 frames or read trailers, so "real" gRPC from a browser is impossible. Two solutions:
 
@@ -634,7 +634,7 @@ Pitfalls: with transcoding, JSON field names come from proto field names (lowerC
 ### 12. How does authentication work in SignalR and why is the token passed in the query string?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 SignalR uses standard ASP.NET Core authentication: cookies (for apps on the same domain) or bearer tokens. The hub and its methods are protected with `[Authorize]`, the user is available in `Context.User`.
 
@@ -683,7 +683,7 @@ Pitfalls:
 ### 13. What happens when a SignalR connection drops? Keep-alive, reconnection and message limits
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Keep-alive.** The server sends a ping every `KeepAliveInterval` (15 s by default). If the client receives nothing within `serverTimeoutInMilliseconds` (30 s by default), it considers the connection dead. The server likewise waits for client messages for `ClientTimeoutInterval` (30 s). Rule: client timeout ≈ 2 × server keep-alive.
 
@@ -725,7 +725,7 @@ After reconnecting there is **a new `ConnectionId`**, group membership is lost, 
 ### 14. How do you implement Server-Sent Events and raw WebSockets in ASP.NET Core?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **SSE in .NET 10** — the built-in `TypedResults.ServerSentEvents` result, which accepts `IAsyncEnumerable<T>` or `IAsyncEnumerable<SseItem<T>>` (a type from `System.Net.ServerSentEvents`):
 
@@ -801,7 +801,7 @@ Raw WebSocket pitfalls: a message may arrive **in several fragments** (`EndOfMes
 ### 15. Why is gRPC hard to load balance and how do you fix it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 gRPC uses **long-lived HTTP/2 connections** and multiplexes all calls over one connection. An **L4 load balancer** (Kubernetes `ClusterIP` Service, NLB) balances **connections**, not requests: the client opened one connection to pod-1 — and all its millions of requests go there. New pods after scaling out get no load until connections are re-established.
 
@@ -842,7 +842,7 @@ Additionally:
 ### 16. How do you version protobuf contracts without breaking clients?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Protobuf is designed for evolution: an old client **ignores unknown fields** (and preserves them when forwarding), a new client sees the default value for missing fields. The main rule — **a field's identity = its number**.
 
@@ -887,7 +887,7 @@ message OrderReply {
 ### 17. How do you scale SignalR across multiple servers?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Each server knows **only its own** connections. If user A is connected to server 1 but the event is processed on server 2, `Clients.User("A")` on server 2 finds nobody. You need two things.
 
@@ -929,7 +929,7 @@ Scaling pitfalls:
 ### 18. What is backpressure in streaming and how do you implement it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Backpressure** is a mechanism by which a slow consumer slows down the producer, instead of data piling up in memory indefinitely. Without it, one slow client (mobile network) leads to growing buffers and OutOfMemory on the server.
 
@@ -970,7 +970,7 @@ Overflow strategies:
 ### 19. How do you optimize gRPC performance in .NET?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **1. Reuse the channel.** `GrpcChannel` is expensive (connection, TLS handshake). Create one per address and reuse it, or use the **gRPC client factory** (`AddGrpcClient<T>`), where clients are lightweight and connections are pooled. Creating a channel per call is a classic mistake.
 
@@ -1009,7 +1009,7 @@ Pitfalls: `EnableDetailedErrors` and Debug-level logging in production; `async v
 ### 20. Design a real-time notification system for 1 million concurrent connections
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Start with requirements: traffic type (personal notifications or broadcast), acceptable latency (seconds?), guarantees (at-least-once, is history needed), devices (browser, mobile — which have push), peak event RPS.
 

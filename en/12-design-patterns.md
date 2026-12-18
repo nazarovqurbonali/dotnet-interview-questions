@@ -50,7 +50,7 @@
 ### 1. What are design patterns, and what categories are the GoF patterns divided into?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **design pattern** is a typical, proven solution to a recurring design problem in a particular context. It is not ready-made code or a library but a scheme of how classes interact, which you adapt to your task. Its main value is a **shared vocabulary**: "wrap the repository in a caching decorator" is instantly clear to the whole team.
 
@@ -80,7 +80,7 @@ Important to understand:
 ### 2. What is a Singleton, how do you make it thread-safe, and why is it called an anti-pattern?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **Singleton** guarantees that a class has **exactly one instance** and provides a global access point to it.
 
@@ -126,7 +126,7 @@ The naive version `if (_instance == null) _instance = new AppConfig();` can crea
 ### 3. How does Factory Method differ from Abstract Factory?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Both patterns separate the code that **uses** objects from the code that **decides which concrete class to create**.
 
@@ -176,7 +176,7 @@ In practice, .NET code more often uses a **simple factory** (not GoF: a static m
 ### 4. What is a Builder, and when is it better than a constructor?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **Builder** separates the **step-by-step construction** of a complex object from its final representation. It is useful when:
 - an object has many parameters and some are optional: a "telescoping" constructor like `new Report(true, null, 5, "x", false)` is unreadable;
@@ -227,7 +227,7 @@ When a Builder is **not needed**: in C# many cases are covered by object initial
 ### 5. What is a Prototype? What does code using `with` on a record print?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Prototype** creates new objects by **copying an existing one** (the prototype) instead of calling a constructor. It is useful when an object is expensive to build from scratch or you need many similar objects with small differences.
 
@@ -268,7 +268,7 @@ Ways to deep-copy:
 ### 6. What is Strategy, and how does it help get rid of large `switch` statements?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Strategy** moves a family of interchangeable algorithms into separate classes with a common interface; the client picks the algorithm at runtime and does not know its implementation details. It is a direct application of the **Open/Closed principle**: a new algorithm is a new class, with no changes to existing code.
 
@@ -328,7 +328,7 @@ Pitfall: do not turn every `if` into a strategy. If there are two or three optio
 ### 7. How do Adapter and Facade differ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Both patterns are structural "wrappers", but with different goals.
 
@@ -402,7 +402,7 @@ Pitfall: a Facade easily grows into a God object — keep it thin and free of bu
 ### 8. How is Observer implemented in .NET, and why can event subscriptions cause memory leaks?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Observer**: a publisher (subject) notifies subscribers (observers) about changes without knowing their concrete types. It is a one-to-many relationship with loose coupling.
 
@@ -457,7 +457,7 @@ Other nuances: handlers are invoked **synchronously and sequentially** — a slo
 ### 9. What is Template Method, and how does it differ from Strategy?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Template Method** defines the **skeleton of an algorithm in a base class** and delegates individual steps to subclasses through `abstract`/`virtual` methods (hooks). The order of steps is fixed, and a subclass cannot change it.
 
@@ -505,7 +505,7 @@ Trade-off: Template Method removes duplication of common code but creates a rigi
 ### 10. What is a Decorator, how does it differ from a Proxy, and how do you register a decorator in DI?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **Decorator** adds behavior to an object by wrapping it in an object **with the same interface**. Decorators can be chained, and the client does not know it is talking to a wrapper. This is how cross-cutting concerns (caching, logging, retries, metrics) are added without modifying the original class and without an explosion of subclasses like `CachedLoggedRepository` (OCP, SRP).
 
@@ -555,7 +555,7 @@ Decorators in .NET: `BufferedStream`, `GZipStream`, `CryptoStream` wrap a `Strea
 ### 11. What is Composite, and where is it used in backend code?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Composite** composes objects into **tree structures** and lets the client treat an individual object (a leaf) and a group of objects (a container) uniformly through a common interface.
 
@@ -609,7 +609,7 @@ Pitfalls:
 ### 12. What are Command and Mediator, and how do they relate to MediatR?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Command** encapsulates a **request as an object**: what to do and with which parameters. Such an object can be passed around, queued, logged, retried or undone; the sender is decoupled from the executor.
 
@@ -658,7 +658,7 @@ Cons and criticism:
 ### 13. How is Chain of Responsibility implemented in ASP.NET Core middleware and in MediatR?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Chain of Responsibility** passes a request along a chain of handlers. Each one decides whether to handle the request, pass it on, or **break the chain** (short-circuit). The sender does not know which link will end up handling the request.
 
@@ -713,7 +713,7 @@ Trade-off: the chain is flexible and extensible, but the flow of execution is im
 ### 14. What is the Options pattern, and how do `IOptions`, `IOptionsSnapshot` and `IOptionsMonitor` differ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **Options pattern** means working with configuration through **strongly typed classes** instead of strings like `configuration["Smtp:Host"]`. Each group of related settings gets its own class, and a service depends only on the settings it needs (Interface Segregation for configuration).
 
@@ -767,7 +767,7 @@ Named options: `services.Configure<StorageOptions>("images", section)` and `moni
 ### 15. How should you model an entity's lifecycle: `enum` + `switch`, the State pattern, or a state machine?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Example: an order `New → Paid → Shipped → Delivered`, plus `Cancelled` (only before shipping).
 
@@ -831,7 +831,7 @@ In every option: transitions only through the aggregate's methods (no public `St
 ### 16. Do you need Repository and Unit of Work on top of EF Core?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **Repository** abstracts a collection of domain objects and hides data access (`GetById`, `Add`, `Remove`). A **Unit of Work** tracks changes in a business transaction and saves them **atomically** in one call.
 
@@ -875,7 +875,7 @@ Pragmatically: in simple CRUD services and vertical slices, use `DbContext` dire
 ### 17. What is the Specification pattern, and what problem does it solve?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **Specification** encapsulates a **business rule for selection or validation** in a separate object that can be reused, combined (`And`, `Or`, `Not`) and tested. The problem it solves: the same condition ("active premium customer") is duplicated across queries, validation and services, and the repository accumulates methods like `GetActivePremiumCustomersWithOrdersSince(...)`.
 
@@ -923,7 +923,7 @@ Trade-off: the pattern removes duplicated rules and the "explosion" of repositor
 ### 18. Result pattern or exceptions: which should you choose for business-logic errors?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 With the **Result pattern**, a method returns an object that explicitly holds **either a successful value or an error**, instead of throwing an exception:
 
@@ -983,7 +983,7 @@ return result.IsSuccess
 ### 19. Which anti-patterns do you know? Why are Service Locator and God object harmful?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **anti-pattern** is a common solution that looks good but systematically leads to problems.
 

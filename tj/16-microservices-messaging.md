@@ -51,7 +51,7 @@
 ### 1. Микросервисҳо чистанд ва аз монолит чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Монолит** — як барнома: як деплой, одатан як БД. **Микросервисҳо** — системае аз сервисҳои хурди **мустақилона деплойшаванда**; ҳар яке барои як имконияти бизнесӣ ҷавобгар аст, **соҳиби маълумоти худ аст** ва бо дигарон тавассути шабака муошират мекунад.
 
@@ -83,7 +83,7 @@
 ### 2. Сервисҳо бо ҳамдигар чӣ тавр муошират мекунанд: синхронӣ (REST, gRPC) ва асинхронӣ?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Муоширати **синхронӣ** (дархост-ҷавоб) — даъваткунанда ҷавобро интизор мешавад:
 - **REST (HTTP + JSON)** — универсалӣ, debug кардан осон, барои API-ҳои оммавӣ мувофиқ.
@@ -116,7 +116,7 @@ Trade-off-и асосӣ — **temporal coupling** (вобастагӣ аз рӯ�
 ### 3. Брокери паём чист ва барои чӣ лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Брокери паём** — сервери миёнарав, ки паёмҳоро аз **producer** (фиристанда) қабул мекунад, онҳоро боэътимод нигоҳ медорад ва ба **consumer**-ҳо (гирандагон) мерасонад. Мисолҳо: RabbitMQ, Apache Kafka, Azure Service Bus, Amazon SQS/SNS.
 
@@ -155,7 +155,7 @@ await endpoint.Send(new ChargeCard(orderId, total));
 ### 4. API Gateway чист ва барои чӣ лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **API Gateway** — нуқтаи ягонаи вуруд барои мизоҷони берунӣ дар назди маҷмӯи микросервисҳо. Мизоҷ як суроғаро медонад ва gateway дархостҳоро ба сервисҳои лозимӣ равона карда, вазифаҳои умумиро (cross-cutting concerns) аз дӯши онҳо мегирад:
 - **маршрутизатсия** (`/api/orders/*` → orders-service) ва тақсими сарборӣ;
@@ -199,7 +199,7 @@ app.Run();
 ### 5. Service discovery чист ва сервисҳо ҳамдигарро чӣ тавр меёбанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дар абр ва контейнерҳо суроғаҳои нусхаҳо доимо тағйир меёбанд: pod-ҳо аз нав сохта мешаванд, миқёс мегиранд, IP-ҳои нав мегиранд. Суроғаҳоро дар конфиг навиштан мумкин нест — **service discovery** лозим аст: механизме, ки аз рӯи номи мантиқӣ (`catalog`) суроғаҳои ҷории нусхаҳои солимро меёбад.
 
@@ -236,7 +236,7 @@ builder.Services.AddHttpClient<CatalogClient>(c =>
 ### 6. Кэшкунӣ чист ва IMemoryCache чӣ тавр кор мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Кэш** — анбори зуди нусхаҳои маълумот, то ки ба манбаи суст (БД, API-и берунӣ) такроран муроҷиат накунем. Он таъхир ва сарбориро кам мекунад, вале бо нархи **куҳна шудани маълумот** ва мураккабии беэътиборкунӣ. Он чизеро кэш мекунанд, ки зуд-зуд хонда мешавад ва кам тағйир меёбад: маълумотномаҳо, танзимот, каталог.
 
@@ -287,7 +287,7 @@ Console.WriteLine(cache.Get<List<int>>("nums")!.Count);   // 2 — худи кэ
 ### 7. IDistributedCache ва Redis чистанд ва аз IMemoryCache чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **`IDistributedCache`** — абстраксияи кэши **берунии умумӣ**, ки ҳамаи нусхаҳои барнома ба он муроҷиат мекунанд. Татбиқҳо: Redis (`Microsoft.Extensions.Caching.StackExchangeRedis`), SQL Server, PostgreSQL, барои тестҳо — in-memory.
 
@@ -344,7 +344,7 @@ public async Task<ProductDto?> GetAsync(int id, CancellationToken ct)
 ### 8. Cache-aside чист, TTL-ро чӣ тавр интихоб мекунанд ва кэшро чӣ тавр беэътибор мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Паттернҳои кэшкунӣ:
 - **Cache-aside (lazy loading)** — маъмултарин: аз кэш мехонем; ҳангоми miss аз БД бор карда, натиҷаро ба кэш мегузорем; ҳангоми тағйир ба БД менависем ва калидро **нест мекунем**.
@@ -384,7 +384,7 @@ public async Task UpdatePriceAsync(int id, decimal price, CancellationToken ct)
 ### 9. RabbitMQ чӣ тавр сохта шудааст: exchanges, queues, bindings?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 RabbitMQ — брокери классикӣ дар протоколи AMQP 0-9-1. Producer **бевосита ба навбат наменависад**: он паёмро ба **exchange** бо **routing key** нашр мекунад ва exchange аз рӯи **bindings** ҳал мекунад, ки онро ба кадом навбатҳо гузорад. Consumer аз **навбат** мехонад.
 
@@ -429,7 +429,7 @@ await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 20, global: false);
 ### 10. Kafka чӣ тавр сохта шудааст ва аз RabbitMQ чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Kafka** — **журнали тақсимшудаи рӯйдодҳо** (append-only log). Паёмҳо баъди хондан нест намешаванд, балки мувофиқи **retention** (аз рӯи вақт ё андоза) ё compaction нигоҳ дошта мешаванд.
 
@@ -480,7 +480,7 @@ while (!ct.IsCancellationRequested)
 ### 11. Кадом кафолатҳои расонидан мавҷуданд ва consumer-ро чӣ тавр идемпотентӣ мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 - **At-most-once** — 0 ё 1 бор: ack/commit **пеш аз** коркард. Афтидан ҳангоми коркард — паём гум мешавад. Барои телеметрия қобили қабул аст.
 - **At-least-once** — 1 ё бештар: ack **баъди** коркард. Афтидан баъди коркард, вале пеш аз ack — расонидани такрорӣ, яъне **дубликатҳо**. Стандарти de facto.
@@ -525,7 +525,7 @@ public async Task Consume(ConsumeContext<PaymentCompleted> context)
 ### 12. Кадом паттернҳои устувориро медонед ва онҳоро дар .NET чӣ тавр амалӣ мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дар системаи тақсимшуда нокомиҳо муқаррарӣ ҳастанд, бинобар ин даъватҳоро бо паттернҳои устуворӣ муҳофизат мекунанд:
 - **Timeout** — абадан интизор нашудан: timeout барои ҳар кӯшиш ва барои тамоми даъват. Бе timeout ҷараёнҳо ва пайвастҳо ҷамъ мешаванд ва як сервиси суст ҳамаи даъваткунандагонашро «меафтонад».
@@ -565,7 +565,7 @@ Standard handler — pipeline аст: rate limiter → total timeout → retry �
 ### 13. Паттернҳои Outbox ва Inbox чистанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Мушкили **dual write**: сервис бояд фармоишро дар БД нигоҳ дорад **ва** рӯйдоди `OrderCreated`-ро ба брокер нашр кунад. Инҳо ду системаи гуногун бе транзаксияи умумӣ ҳастанд:
 - дар БД нигоҳ доштем ва пеш аз нашр афтодем — рӯйдод гум шуд, сервисҳои дигар дар бораи фармоиш намедонанд;
@@ -607,7 +607,7 @@ await db.SaveChangesAsync();   // як транзаксия: ё ҳам фарм�
 ### 14. MassTransit чист ва он дар болои брокер чӣ медиҳад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **MassTransit** — фреймворки маъмул барои мубодилаи паёмҳо дар .NET, абстраксия дар болои транспортҳо (RabbitMQ, Azure Service Bus, Amazon SQS, Kafka тавассути Riders, in-memory барои тестҳо). Ба ҷои кори дастӣ бо каналҳо, exchanges ва сериализатсия — паёмҳо ва consumer-ҳои типизатсияшуда.
 
@@ -668,7 +668,7 @@ public sealed class OrderPlacedConsumer(ILogger<OrderPlacedConsumer> log) : ICon
 ### 15. Сарҳадҳои микросервисҳоро чӣ тавр муайян мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Сервис бояд ба **имконияти бизнесӣ** (business capability) ё **bounded context**-и DDD мувофиқ бошад, на ба қабати техникӣ («сервиси валидатсия») ва на ба як объекти алоҳида (CRUD-сервисҳо `CustomerService`, `ProductService` — хатои маъмул, ки ба даъватҳои синхронии «сергап» мебарад).
 
@@ -700,7 +700,7 @@ public sealed class OrderPlacedConsumer(ILogger<OrderPlacedConsumer> log) : ICon
 ### 16. Чаро дар микросервисҳо аз транзаксияҳои тақсимшуда (2PC) канорагирӣ мекунанд ва eventual consistency чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **2PC (two-phase commit)**: координатор аз ҳамаи иштирокчиён мепурсад «омодаед?» (prepare: иштирокчиён захираҳоро қулф мекунанд ва овоз медиҳанд), баъд commit ё rollback мефиристад. Дар .NET ин `TransactionScope` бо эскалатсия ба транзаксияи тақсимшуда тавассути MSDTC аст — дар .NET Core он муддати дароз набуд ва аз .NET 7 танҳо дар Windows дастгирӣ мешавад.
 
@@ -733,7 +733,7 @@ public sealed class OrderPlacedConsumer(ILogger<OrderPlacedConsumer> log) : ICon
 ### 17. Сага чист? Хореография аз оркестратсия чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Сага** — усули иҷрои транзаксияи бизнесӣ, ки якчанд сервисро дар бар мегирад, ҳамчун **пайдарпайии транзаксияҳои локалӣ**. Ҳар қадам дар БД-и худ commit мешавад ва барои қадами навбатӣ рӯйдод ё фармон нашр мекунад. Агар қадам ноком шавад, барои қадамҳои аллакай иҷрошуда **транзаксияҳои ҷубронкунанда** оғоз мешаванд — бекоркунии семантикӣ («резервро бекор кардан», «пулро баргардонидан»), на rollback.
 
@@ -786,7 +786,7 @@ public sealed class OrderStateMachine : MassTransitStateMachine<OrderState>
 ### 18. Тартиби паёмҳоро чӣ тавр таъмин мекунанд ва бо poison messages чӣ бояд кард?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Тартибро** брокерҳо танҳо дар доираи танг кафолат медиҳанд:
 - **Kafka** — дар дохили партитсия. Калиди партитсия = идентификатори агрегат (`orderId`): рӯйдодҳои як фармоиш тартибнок мемонанд, фармоишҳои гуногун бошанд параллел коркард мешаванд. Тартибро retry-ҳои producer бе идемпотентӣ (`EnableIdempotence` дар Confluent.Kafka/librdkafka бо пешфарз хомӯш аст) ва коркарди параллел дар дохили consumer вайрон мекунанд.
@@ -816,7 +816,7 @@ public sealed class OrderStateMachine : MassTransitStateMachine<OrderState>
 ### 19. Cache stampede чист ва бо он чӣ тавр мубориза мебаранд? HybridCache чӣ медиҳад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Cache stampede** (thundering herd, dog-piling): калиди маъмул ба охир расид (ё кэш баъди restart-и Redis холӣ шуд); садҳо дархости ҳамзамон miss мегиранд ва **якбора ба БД** барои ҳамон маълумот мераванд. БД аз ҳад сарборӣ мешавад, ҷавобҳо суст мешаванд, кэш боз ҳам сусттар пур мешавад — нокомии каскадӣ мумкин аст.
 
@@ -862,7 +862,7 @@ public async Task<ProductDto> GetAsync(int id, CancellationToken ct) =>
 ### 20. Distributed tracing ва correlation ID дар микросервисҳо чӣ тавр кор мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дархости корбар аз gateway, якчанд сервис, брокер ва БД мегузарад. Бе идентификатори сартосарӣ логҳоро пайваст кардан ва ҷои нокомӣ ё «дармондан»-ро ёфтан ғайриимкон аст.
 

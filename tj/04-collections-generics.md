@@ -51,7 +51,7 @@
 ### 1. Массив аз `List<T>` чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Массив (`T[]`)** — блоки муттасили хотира бо дарозии собит: дарозӣ ҳангоми сохтан муайян мешавад ва дигар тағйир намеёбад. Худи массив навъи истинодӣ (reference type) аст, вале элементҳои value type бевосита дар дохили он нигоҳ дошта мешаванд, бе объектҳои алоҳида.
 
@@ -94,7 +94,7 @@ struct Point { public int X; }
 ### 2. Дар .NET кадом коллексияҳои асосӣ ҳастанд ва мураккабии амалиётҳои онҳо чӣ гуна аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 | Коллексия | Сохтор | Амалиётҳои асосӣ |
 |---|---|---|
@@ -136,7 +136,7 @@ Console.WriteLine(stack.Pop());       // second
 ### 3. Generics чист ва барои чӣ лозиманд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Generics** (.NET 2.0) — навъҳо ва методҳо бо параметрҳои навъ: `List<T>`, `Dictionary<TKey,TValue>`, `T Max<T>(T a, T b)`. Онҳо се мушкили коллексияҳои ғайри-generic, монанди `ArrayList`-ро, ки ҳама чизро ҳамчун `object` нигоҳ медоштанд, ҳал мекунанд:
 
@@ -177,7 +177,7 @@ Max("a", "b");    // T ҳамчун string муайян шуд
 ### 4. Иерархияи интерфейсҳои коллексияҳо чӣ гуна сохта шудааст ва методҳо кадом навъро бояд қабул кунанд ва баргардонанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 ```text
 IEnumerable<T>              // танҳо итератсия (foreach); метавонад lazy бошад
@@ -225,7 +225,7 @@ void Print(IEnumerable<int> items)
 ### 5. `IEnumerable<T>` аз `IQueryable<T>` чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳарду интерфейс пайдарпайиро тасвир мекунанд ва **иҷрои таъхирёфта**-ро дастгирӣ мекунанд, вале гуногун кор мекунанд:
 
@@ -265,7 +265,7 @@ var slow = db.Users.AsEnumerable().Where(u => u.Age > 18).ToList();
 ### 6. Агар коллексияро ҳангоми `foreach` тағйир диҳем, чӣ мешавад? Элементҳоро чӣ тавр дуруст хориҷ кардан лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `foreach` аз рӯи `List<T>` энумератор-структураро истифода мебарад, ки ҳангоми сохта шудан майдони `_version`-и рӯйхатро дар хотир нигоҳ медорад. Ҳар гуна тағйир — `Add`, `Remove`, `Insert`, `Clear` ва ҳатто **навиштан тавассути индексатор** `list[i] = x` — `_version`-ро зиёд мекунад ва `MoveNext()`-и навбатӣ `InvalidOperationException: Collection was modified` мепартояд.
 
@@ -305,7 +305,7 @@ foreach (var x in list.ToList())           // ✅ гузариш аз рӯи н�
 ### 7. Бо `Dictionary<TKey,TValue>` ва `HashSet<T>` чӣ тавр дуруст кор кардан лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **`Dictionary<TKey,TValue>`** ҷуфтҳои «калид — қимат»-ро бо калидҳои беназир нигоҳ медорад ва қиматро аз рӯи калид ба ҳисоби миёна дар **O(1)** меёбад. **`HashSet<T>`** — ҳамон ҷадвали ҳэш, вале бе қиматҳо: маҷмӯи элементҳои беназир бо `Contains`-и зуд.
 
@@ -357,7 +357,7 @@ Console.WriteLine(seen.Add(42));             // False — такрорӣ ило�
 ### 8. `List<T>` чӣ тавр калон мешавад? Capacity чист ва код чиро чоп мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 ```csharp
 var list = new List<int>();
@@ -391,7 +391,7 @@ Console.WriteLine(list.Capacity);    // 8 — Clear массивро озод н
 ### 9. `Dictionary<TKey,TValue>` аз дарун чӣ гуна сохта шудааст? Коллизияҳо чӣ тавр ҳал мешаванд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дар дохил ду массиви дарозиашон якхела (адади содда) ҳаст: `int[] _buckets` ва `Entry[] _entries`, ки дар он `Entry` структураи `{ uint hashCode; int next; TKey key; TValue value; }` мебошад.
 
@@ -432,7 +432,7 @@ while (i >= 0)
 ### 10. Шартномаи `Equals` ва `GetHashCode` чист? Агар калидеро, ки дар коллексия ҷойгир аст, тағйир диҳем, чӣ мешавад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Шартнома:**
 1. Агар `a.Equals(b)` бошад, пас `a.GetHashCode() == b.GetHashCode()`. Баръакс талаб карда намешавад — коллизияҳо иҷозат дода мешаванд.
@@ -478,7 +478,7 @@ class Point
 ### 11. `SortedDictionary`, `SortedList`, `SortedSet` ва `PriorityQueue` аз ҳам чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 | Коллексия | Сохтор | Мураккабӣ | Кай истифода бурдан |
 |---|---|---|---|
@@ -526,7 +526,7 @@ static IEnumerable<int> TopK(IEnumerable<int> source, int k)
 ### 12. `yield return` чӣ тавр кор мекунад ва домҳои пинҳонии он кадоманд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Компилятор методро бо `yield return` (итератор) ба класси пинҳонӣ — **автомати ҳолатҳо (state machine)** табдил медиҳад, ки `IEnumerable<T>` ва `IEnumerator<T>`-ро татбиқ мекунад. Тағйирёбандаҳои маҳаллӣ ба майдонҳо табдил меёбанд, `MoveNext()` бошад `switch`-ро аз рӯи рақами ҳолат дар бар мегирад: ҳар даъват кодро то `yield return`-и навбатӣ иҷро мекунад ва «ях мекунад».
 
@@ -579,7 +579,7 @@ foreach (var n in seq.Take(1))
 ### 13. Ба generics кадом маҳдудиятҳо (constraints) гузоштан мумкин аст ва барои чӣ?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Маҳдудиятҳо ба компилятор мегӯянд, ки барои `T` кадом амалиётҳо дастрасанд, ва намегузоранд, ки навъи номувофиқ гузошта шавад:
 
@@ -635,7 +635,7 @@ public class InMemoryRepository<T> where T : Entity, new()
 ### 14. Ковариантӣ ва контравариантӣ (`in`/`out`) чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Variance (вариантнокӣ) муайян мекунад, ки оё `I<Derived>`-ро дар ҷое, ки `I<Base>` интизор аст, истифода бурдан мумкин аст ё баръакс:
 
@@ -679,7 +679,7 @@ array[0] = 42;                                   // 💥 ArrayTypeMismatchExcept
 ### 15. CLR generics-ро чӣ тавр татбиқ мекунад? Reification дар .NET аз type erasure дар Java чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Java — type erasure:** маълумот дар бораи параметрҳои навъ ҳангоми компилятсия пок карда мешавад. Ҳангоми иҷро `List<String>` ва `List<Integer>` ҳамон як `List`-и объектҳо мебошанд; примитивҳоро ҳамчун аргумент истифода бурдан мумкин нест (танҳо `Integer`-и бастабандишуда), `new T()`, `T[]` навиштан ё `instanceof List<String>`-ро санҷидан мумкин нест.
 
@@ -720,7 +720,7 @@ static class TypeCache<T>
 ### 16. Коллексияҳои concurrent чӣ гуна сохта шудаанд ва домҳои онҳо кадоманд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `System.Collections.Concurrent`: `ConcurrentDictionary`, `ConcurrentQueue`, `ConcurrentStack`, `ConcurrentBag`, `BlockingCollection`; барои producer/consumer-и асинхронӣ `System.Threading.Channels` ҳаст.
 
@@ -757,7 +757,7 @@ public Task<Config> GetConfigAsync(string tenant) =>
 ### 17. Коллексияҳои read-only, immutable ва frozen чӣ фарқ доранд? Кай кадомашро истифода бурдан лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Read-only** (`IReadOnlyList<T>`, `ReadOnlyCollection<T>`, `AsReadOnly()`) — **намуд (view)**-и коллексияи тағйирпазир. Хонанда онро тағйир дода наметавонад, вале соҳиб метавонад, ва хонанда тағйиротро мебинад. `IReadOnlyList<T>` танҳо маҳдудияти компилятор аст: объектро ба `List<T>` баргардонда табдил додан мумкин аст.
 
@@ -802,7 +802,7 @@ FrozenDictionary<string, int> codes = new Dictionary<string, int>
 ### 18. Ҳангоми кор бо коллексияҳо аллокатсияҳоро чӣ тавр кам кардан мумкин аст: `ArrayPool<T>`, `Span<T>`, `CollectionsMarshal`?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Буферҳои муваққатӣ барои ҳар дархост (`byte[]` барои I/O, `char[]` барои форматкунӣ) ба GC сарборӣ медиҳанд, массивҳои аз 85 000 байт калонтар бошанд ба LOH меафтанд ва ҷамъоварии Gen 2-ро ба вуҷуд меоранд.
 
@@ -865,7 +865,7 @@ Span<int> span = CollectionsMarshal.AsSpan(list);  // span болои масси
 ### 19. Дар кор бо коллексияҳо boxing ва аллокатсияҳои зиёдатӣ дар куҷо пинҳон мешаванд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **1. Boxing-и энумератор.** Дар `List<T>`, `Dictionary` ва `HashSet` энумераторҳо структураҳо мебошанд ва `foreach` аз рӯи навъи мушаххас ҳеҷ аллокатсия намекунад. Аммо тавассути интерфейси `IEnumerable<T>` энумератор ба heap бастабандӣ мешавад, `MoveNext`/`Current` бошанд ба даъватҳои интерфейсии бе inline табдил меёбанд:
 
@@ -904,7 +904,7 @@ public readonly record struct GoodKey(int A, int B);     // IEquatable<T> аз �
 ### 20. LRU-кэшро бо амалиётҳои O(1) чӣ тавр татбиқ кардан мумкин аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 LRU (Least Recently Used) ҳангоми пур шудан элементеро берун мекунад, ки ба он муддати аз ҳама дароз муроҷиат нашудааст. `Get` ва `Put` бояд дар O(1) кор кунанд.
 

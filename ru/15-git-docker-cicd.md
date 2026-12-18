@@ -51,7 +51,7 @@
 ### 1. Что такое Git и как устроены commit, branch и HEAD?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Git** — распределённая система контроля версий: у каждого разработчика есть полная копия репозитория со всей историей, поэтому `commit`, `log`, `diff`, `branch` работают локально и мгновенно, а сервер (GitHub, GitLab) нужен только для обмена.
 
@@ -89,7 +89,7 @@ git merge feature/orders          # fast-forward или merge commit
 ### 2. Чем отличаются git fetch, git pull и git push?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`git fetch`** скачивает новые коммиты и ветки с remote (обычно `origin`) и обновляет **remote-tracking ветки** (`origin/main`), но **не трогает** вашу локальную ветку и рабочие файлы. Это всегда безопасно.
 
@@ -122,7 +122,7 @@ git push -u origin feature/orders     # -u: запомнить upstream для �
 ### 3. Что такое merge conflict и как его разрешить?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Конфликт** возникает, когда Git не может объединить изменения автоматически: обе ветки изменили одни и те же строки файла, или одна ветка изменила файл, а другая его удалила. Git останавливает merge/rebase и вставляет в файл маркеры:
 
@@ -158,7 +158,7 @@ var timeout = TimeSpan.FromSeconds(60);
 ### 4. Для чего нужен git stash?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `git stash` временно убирает незакоммиченные изменения (рабочие файлы и staging) в отдельный стек и возвращает рабочую копию к состоянию `HEAD`. Типичный сценарий: вы на середине фичи, а нужно срочно переключиться на hotfix, при этом коммитить полуготовый код не хочется.
 
@@ -192,7 +192,7 @@ git stash drop stash@{0}                     # удалить запись
 ### 5. Что такое Docker? Чем образ отличается от контейнера, а контейнер — от виртуальной машины?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Docker** — платформа, которая упаковывает приложение вместе со всеми зависимостями (runtime, библиотеки, системные пакеты) в переносимый **образ** и запускает его в изолированном **контейнере**. Это решает проблему «на моей машине работает»: одно и то же окружение на ноутбуке, в CI и в проде.
 
@@ -229,7 +229,7 @@ docker stop api && docker rm api
 ### 6. Из каких инструкций состоит Dockerfile? Чем отличаются CMD и ENTRYPOINT?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Dockerfile** — текстовый рецепт сборки образа: инструкции выполняются сверху вниз, и те, что меняют файловую систему, создают новый слой.
 
@@ -269,7 +269,7 @@ ENTRYPOINT ["dotnet", "MyApi.dll"]
 ### 7. Что такое CI/CD и из каких этапов состоит типичный pipeline для .NET?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **Continuous Integration (CI)** — каждый push и pull request автоматически собирается и тестируется. Разработчики часто вливают небольшие изменения в общую ветку, и ошибки интеграции находятся за минуты, а не перед релизом.
 - **Continuous Delivery** — каждая успешная сборка готова к выпуску; выкатка в прод — одной кнопкой (с ручным подтверждением).
@@ -307,7 +307,7 @@ ENTRYPOINT ["dotnet", "MyApi.dll"]
 ### 8. Чем merge отличается от rebase и когда что использовать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Обе команды интегрируют изменения одной ветки в другую, но по-разному обращаются с историей.
 
@@ -344,7 +344,7 @@ git rebase -i HEAD~3            # interactive: squash / fixup / reword / drop п
 ### 9. Чем отличаются git reset и git revert? Что делает cherry-pick?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`git reset`** передвигает указатель текущей ветки на другой коммит, то есть **переписывает историю**. Режимы:
 - `--soft` — коммиты «отменены», изменения остаются в staging;
@@ -383,7 +383,7 @@ git reset --hard HEAD@{2}      # вернуться к состоянию «дв
 ### 10. Какие стратегии ветвления вы знаете? Каким должен быть хороший Pull Request?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **GitFlow** — долгоживущие `main` и `develop` плюс ветки `feature/*`, `release/*`, `hotfix/*`. Подходит продуктам с явными версиями и релизными циклами (библиотеки, desktop, on-prem) и поддержке нескольких версий одновременно. Минусы: много веток и мержей, долгие feature-ветки дают большие конфликты, доставка медленная.
 
@@ -418,7 +418,7 @@ return await legacyCheckout.ProcessAsync(cart);
 ### 11. Как работают слои Docker и как написать эффективный multi-stage Dockerfile для ASP.NET Core?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Каждая инструкция, меняющая файловую систему (`RUN`, `COPY`, `ADD`), создаёт **слой**; образ — это стек read-only слоёв, которые переиспользуются между образами. При сборке Docker **кэширует слои**: если инструкция и её входные файлы не изменились, слой берётся из кэша. Но как только один слой инвалидирован, **все последующие пересобираются**. Поэтому порядок инструкций критичен: сначала то, что меняется редко.
 
@@ -462,7 +462,7 @@ ENTRYPOINT ["dotnet", "MyApi.dll"]
 ### 12. Что такое volumes, networks и Docker Compose?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Volumes** хранят данные вне writable-слоя контейнера, поэтому данные переживают его удаление:
 - **named volume** (`pgdata:/var/lib/postgresql/data`) — управляется Docker, лучший выбор для БД;
@@ -514,7 +514,7 @@ volumes:
 ### 13. Как выглядит CI pipeline для .NET на GitHub Actions?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 <!-- {% raw %} -->
 ```yaml
@@ -581,7 +581,7 @@ jobs:
 ### 14. Как управлять конфигурацией и секретами в разных окружениях?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Принцип **build once, deploy many** (12-factor): один и тот же артефакт идёт в dev, staging и prod, а различается только конфигурация, приходящая из окружения.
 
@@ -630,7 +630,7 @@ if (builder.Environment.IsProduction())
 ### 15. Какие стратегии деплоя вы знаете и как совместить их с миграциями БД?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **Recreate** — остановить старую версию, запустить новую; есть простой.
 - **Rolling update** — инстансы заменяются постепенно (по умолчанию в Kubernetes, `maxSurge`/`maxUnavailable`). Без простоя, но по умолчанию `maxSurge: 25%` временно добавляет лишние поды (`maxSurge: 0` этого избегает ценой временно сниженной ёмкости), и какое-то время **одновременно работают обе версии**.
@@ -659,7 +659,7 @@ if (builder.Environment.IsProduction())
 ### 16. Что .NET-разработчику нужно знать о Kubernetes?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Kubernetes** — оркестратор контейнеров: вы декларативно описываете желаемое состояние, а контроллеры постоянно приводят к нему кластер (перезапускают упавшее, масштабируют, выкатывают обновления).
 
@@ -703,7 +703,7 @@ resources:
 ### 17. Как подготовить .NET-приложение к работе в контейнере: graceful shutdown, память, CPU?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Graceful shutdown.** При удалении пода Kubernetes отправляет `SIGTERM`, ждёт `terminationGracePeriodSeconds` (по умолчанию 30 с) и затем убивает процесс `SIGKILL`. Generic Host перехватывает `SIGTERM`: срабатывает `IHostApplicationLifetime.ApplicationStopping`, Kestrel перестаёт принимать новые соединения и дожидается текущих запросов, у `IHostedService` вызывается `StopAsync`. Всё это ограничено `HostOptions.ShutdownTimeout` (5 с до .NET 7 включительно, 30 с начиная с .NET 8). Grace period включает и `preStop`-хук, поэтому `preStop` + `ShutdownTimeout` должны укладываться в него с запасом (ниже: 5 + 25 < 40 с). В `BackgroundService` обязательно уважайте `stoppingToken`.
 
@@ -742,7 +742,7 @@ spec:
 ### 18. Как уменьшить и обезопасить Docker-образ .NET-приложения?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Выбор базового образа (размеры ориентировочные, без сжатия):
 
@@ -794,7 +794,7 @@ ENTRYPOINT ["./MyApi"]
 ### 19. Что такое observability и как внедрить OpenTelemetry в .NET?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Observability** — способность понять, что происходит внутри системы, по её внешним сигналам, не дописывая код под каждый новый вопрос. Три основных сигнала:
 - **Logs** — дискретные события. В .NET — `ILogger` со **структурированным** логированием (message template, а не интерполяция строк).
@@ -843,7 +843,7 @@ Production-нюансы:
 ### 20. Что такое .NET Aspire и какие задачи он решает?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **.NET Aspire** (в последних версиях — просто **Aspire**) — opinionated-стек для разработки распределённых cloud-native приложений. Главное, что он упрощает, — **локальный запуск и связывание** нескольких сервисов и их зависимостей. Состав:
 

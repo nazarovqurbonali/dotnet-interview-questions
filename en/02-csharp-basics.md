@@ -51,7 +51,7 @@
 ### 1. How do value types differ from reference types?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Value types** store their data directly in the variable: `int`, `double`, `bool`, `char`, `decimal`, `DateTime`, `Guid`, `enum`, any `struct`, `ValueTuple`, `Nullable<T>`. They all derive from `System.ValueType`. On assignment and when passed to a method, **the whole value** is copied. They cannot be `null` (except `Nullable<T>`), and the default value is "all zeros".
 
@@ -89,7 +89,7 @@ class PointClass { public int X; }
 ### 2. Where are value and reference types stored: stack or heap?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **stack** is per-thread memory: method call frames, local variables, parameters. Allocation is just moving the stack pointer, and memory is released automatically when the method returns. Its size is limited (around 1 MB).
 
@@ -135,7 +135,7 @@ class Order
 ### 3. What are boxing and unboxing? Why are they dangerous?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Boxing** is converting a value type to `object` or to an interface it implements. The runtime allocates an object on the heap and copies the value into it. **Unboxing** is the explicit cast back: a type check plus copying the value out of the heap.
 
@@ -181,7 +181,7 @@ How to avoid it: generics, generic constraints (`where T : IComparable<T>`) inst
 ### 4. Why is `string` immutable, and when do you need `StringBuilder`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `string` is a reference type, but it is **immutable**: any "modification" (`Replace`, `ToUpper`, `+`, `Trim`) creates a **new** string, while the original stays the same.
 
@@ -228,7 +228,7 @@ string joined = string.Join(",", ids);
 ### 5. How does `const` differ from `readonly` and `static readonly`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`const`** is a compile-time constant:
 
@@ -274,7 +274,7 @@ public class Settings
 ### 6. What access modifiers does C# have, and what are the defaults?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | Modifier | Accessible from |
 |---|---|
@@ -321,7 +321,7 @@ The principle is **minimal necessary visibility**: the less you expose, the more
 ### 7. How do `try/catch/finally` work? How does `throw` differ from `throw ex`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `try` contains code that may throw; `catch` blocks handle the exception — from **specific to general** (putting `catch (Exception)` before a more specific one is a compile error); `finally` **always** runs: on success, on an exception, on `return` from `try`. It does not run only when the process terminates abnormally: `Environment.FailFast`, `StackOverflowException`, the process being killed. `using` is syntactic sugar over `try/finally` that calls `Dispose()`.
 
@@ -375,7 +375,7 @@ finally
 ### 8. Nullable value types and nullable reference types: what is the difference?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Nullable value types** — `int?` is `Nullable<int>`: a struct with `HasValue` and `Value` properties. It is a **real runtime type**. Accessing `.Value` when it is `null` throws `InvalidOperationException`; `GetValueOrDefault()` or `??` is safer. Arithmetic is "lifted" (lifted operators): `null + 1` gives `null`, and the comparison `null > 0` is `false`.
 
@@ -423,7 +423,7 @@ static void Register(string email)   // non-nullable: the compiler warns when nu
 ### 9. How do `ref`, `out` and `in` differ? How are reference types passed?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 By default **all arguments are passed by value**: for value types the value is copied, for reference types **the reference is copied**. A method can modify the object the reference points to, but assigning a new object to the parameter does not affect the caller's variable.
 
@@ -470,7 +470,7 @@ static void ReassignByRef(ref List<int> items) => items = new List<int>();
 ### 10. `struct`, `class` or `record`: when to choose which?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | | `class` | `struct` | `record` / `record struct` |
 |---|---|---|---|
@@ -514,7 +514,7 @@ public readonly record struct Money(decimal Amount, string Currency);
 ### 11. `==`, `Equals`, `ReferenceEquals` and `GetHashCode`: what is the difference and what is the contract?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **`ReferenceEquals(a, b)`** — always compares references (for value types it is always `false` because of boxing).
 - **`==`** — an operator chosen **at compile time** based on static types. For reference types it compares references by default, but it can be overloaded: `string` and `record` compare by value. For user-defined structs `==` does not exist until you overload it.
@@ -557,7 +557,7 @@ For structs, implement `IEquatable<T>` — it avoids boxing during comparison in
 ### 12. What are `static` members, static classes and static constructors? What are their pitfalls?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`static` members** belong to the type, not to an instance: one value per type in the process, shared by all threads. The exception is generic types: each closed type (`Cache<int>`, `Cache<string>`) has **its own** static fields.
 
@@ -618,7 +618,7 @@ public class AppConfig
 ### 13. What pattern matching features does modern C# have?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Pattern matching lets you check the shape of a value and extract data from it in one step. Evolution:
 
@@ -665,7 +665,7 @@ The compiler checks the **exhaustiveness** of a `switch` expression (warning CS8
 ### 14. `double`, `float` or `decimal`? What does `0.1 + 0.2 == 0.3` print, and what is `checked`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **`float`** (32 bits, ~6–9 significant digits) and **`double`** (64 bits, ~15–17 digits) are **binary** IEEE 754 floating point. They are fast (hardware support) but cannot represent many decimal fractions exactly: `0.1` in binary is an infinite fraction, hence rounding errors.
 - **`decimal`** is 128 bits, **decimal** floating point, 28–29 significant digits. It stores decimal fractions exactly, but is several times slower (software implementation) and has a smaller range.
@@ -706,7 +706,7 @@ Console.WriteLine(checked(max + 1));           // OverflowException
 ### 15. Which new features of C# 12, 13 and 14 do you use, and what are their pitfalls?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **C# 12 (.NET 8):** **primary constructors** for classes and structs; **collection expressions** `[1, 2, 3]` and the spread `..`; `ref readonly` parameters, default lambda parameters, `using` aliases for any type (`using Point = (int X, int Y);`), inline arrays.
 
@@ -768,7 +768,7 @@ public class Product
 ### 16. What are `Span<T>` and `Memory<T>`? Why are they needed and what are their limitations?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`Span<T>`** is a `ref struct`, a type-safe "window" over a contiguous region of memory: an array or part of it, `stackalloc` memory, unmanaged memory, a string (`ReadOnlySpan<char>`). Slicing (`Slice`, `s[..4]`) is an `O(1)` operation **without copying or allocations**. `ReadOnlySpan<T>` is the same but read-only.
 
@@ -825,7 +825,7 @@ static async Task<int> ReadChunkAsync(Stream stream, Memory<byte> memory) =>
 ### 17. What does code with a mutable struct print? Defensive copies, `readonly struct` and `in`.
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A classic puzzle:
 
@@ -894,7 +894,7 @@ public readonly struct Money(decimal amount, string currency)
 ### 18. Exceptions in production: cost, filters, `ExceptionDispatchInfo`, exceptions vs Result.
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Cost.** Throwing an exception is expensive: capturing the stack trace and unwinding the stack in two passes — first searching for a handler (running `when` filters along the way), then unwinding while running `finally` blocks. That is microseconds versus nanoseconds for a plain `return`. In .NET 9 exception handling was rewritten in managed code (as in NativeAOT) and became 2–4 times faster, but the rule stands: **do not use exceptions for expected situations** in hot code — use the Try pattern (`TryParse`, `TryGetValue`) and Result types instead.
 
@@ -947,7 +947,7 @@ captured?.Throw();
 ### 19. How do you compare strings correctly? Interning, culture and allocation-free string handling.
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Interning.** String literals are interned: identical literals are one object in the process-wide pool. Strings created at runtime are not interned (you can do it manually via `string.Intern`, but such strings live until the process ends). This is safe only because strings are immutable.
 
@@ -988,7 +988,7 @@ var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 ### 20. What does the compiler lower `foreach`, `using`, `lock`, string interpolation and records into?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Many C# constructs are syntactic sugar that the compiler "lowers" into simpler code. Knowing the result lets you explain allocations and non-obvious behavior:
 

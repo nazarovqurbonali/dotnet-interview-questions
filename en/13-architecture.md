@@ -50,7 +50,7 @@
 ### 1. What are Separation of Concerns, coupling and cohesion?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Separation of Concerns (SoC)** is the principle of splitting a program into parts, each responsible for a single "concern": HTTP handling, business rules, data access, logging. SoC underlies every architectural style: layers, modules, microservices.
 
@@ -86,7 +86,7 @@ A common mistake is to confuse SoC with "putting things in folders". If you have
 ### 2. What is a layered (N-layer) architecture and how is a layer different from a tier?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **layered architecture** splits an application into horizontal layers with clear responsibilities. The classic version has three layers:
 
@@ -129,7 +129,7 @@ The BLL → DAL dependency problem is what Clean/Onion architecture solves (see 
 ### 3. Where should business logic live? What is wrong with this controller?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 ```csharp
 [HttpPost("{id}/pay")]
@@ -180,7 +180,7 @@ public async Task<IActionResult> Pay(int id, PayRequest request, CancellationTok
 ### 4. Why do we need DTOs, and why shouldn't an API return EF entities?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **DTO (Data Transfer Object)** is a plain object without behavior that describes the **API contract**: what comes in and goes out over the wire. An EF entity describes the **storage model**. They change for different reasons, so they are kept separate.
 
@@ -223,7 +223,7 @@ The opposite mistake is creating separate DTOs for every layer "just in case" wh
 ### 5. Monolith or microservices: what is the difference and what should a new project start with?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **monolith** is a single deployable application: one process, usually one database. **Microservices** are a set of independently deployable services, each with its own responsibility and **its own database**, communicating over the network (HTTP/gRPC, a message broker).
 
@@ -255,7 +255,7 @@ Signs it is time to extract a service: part of the system needs its own scaling 
 ### 6. How does Clean Architecture differ from the classic three-layer architecture?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 In the classic three-layer architecture dependencies point **top-down**: UI → BLL → DAL. Business logic depends on data access, and therefore on EF Core and the database schema.
 
@@ -310,7 +310,7 @@ What you get: the domain and use cases are tested without a database; infrastruc
 ### 7. Clean, Onion and Hexagonal: what are ports, adapters and the dependency rule?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 All three styles are variations of one idea: **business core in the center, infrastructure outside, dependencies pointing inward**.
 
@@ -366,7 +366,7 @@ Typical mistakes: the repository interface sits next to its implementation in In
 ### 8. How is an Entity different from a Value Object? What does this code print?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **Entity** is an object with an **identity** that persists throughout its whole life even if all its attributes change: a customer changed their last name and address — it is still the same `Customer` with the same Id. Equality is by identifier; it is usually mutable and has a lifecycle.
 
@@ -409,7 +409,7 @@ In EF Core, VOs are mapped as **owned types** (`OwnsOne`) or, starting with EF C
 ### 9. Anemic vs Rich domain model: what is the difference and why is the anemic model called an anti-pattern?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **anemic model** means entities hold only data (public `get; set;`), and all logic lives in services (`OrderService`). A **rich domain model** means the entity itself encapsulates behavior and protects its **invariants**.
 
@@ -465,7 +465,7 @@ Practical notes on rich models in .NET: EF Core works with `private set`, a priv
 ### 10. What are an aggregate and an aggregate root? How do you define aggregate boundaries?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **aggregate** is a cluster of related entities and value objects that changes **as a single unit** and enforces its own invariants. The **aggregate root** is the only entity of the aggregate accessible from outside; all changes go through it.
 
@@ -510,7 +510,7 @@ A typical mistake is "aggregate = the whole model" (a `Customer` with all orders
 ### 11. What is CQRS? Does it require two databases?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **CQRS (Command Query Responsibility Segregation)** splits the model into **commands** (change state and return a minimum — e.g. an Id) and **queries** (read data and change nothing). It is Bertrand Meyer's **CQS** principle lifted from the method level to the architecture level.
 
@@ -551,7 +551,7 @@ When you **don't** need it: simple CRUD where read and write models are the same
 ### 12. MediatR: what does it give you, what are its downsides, and do you need it at all?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **MediatR** is a library implementing the in-process Mediator pattern: `mediator.Send(request)` finds the single `IRequestHandler<TRequest, TResponse>`, and `Publish(notification)` calls all `INotificationHandler<T>` subscribers.
 
@@ -605,7 +605,7 @@ Bottom line: MediatR is a convenience tool, not an architecture. Neither Clean A
 ### 13. What is Vertical Slice Architecture and how does it differ from Clean Architecture?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Vertical Slice Architecture** (Jimmy Bogard) organizes code **by features (use cases)** rather than by technical layers. Each slice is a complete query or command: endpoint, validation, logic, data access, DTOs — in one folder or even one file.
 
@@ -661,7 +661,7 @@ Downsides and risks: duplication between slices (truly shared logic must be move
 ### 14. What are a Bounded Context and the Ubiquitous Language? How do you find context boundaries?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **Ubiquitous Language** is a shared vocabulary of developers and domain experts used **everywhere**: in conversations, requirements, tests and **in code**. If the business says "request a refund", the code should have `order.RequestRefund()`, not `UpdateStatus(5)`.
 
@@ -691,7 +691,7 @@ A typical mistake is splitting the system by entities ("Users service", "Product
 ### 15. How do you implement domain events? How do domain events differ from integration events?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **domain event** is a fact that happened in the domain, in the past tense: `OrderPaid`, `CustomerRelocated`. It is used **inside** a bounded context to react to changes without tightly coupling aggregates: "when an order is paid, award bonus points".
 
@@ -740,7 +740,7 @@ You cannot atomically write to the database and publish to the broker — this i
 ### 16. Modular monolith: how do you build one in .NET and when should you extract microservices?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **modular monolith** is a single deployable application divided into **modules by business capability** (bounded contexts) with strict boundaries: Orders, Catalog, Payments. It is a compromise between the simplicity of a monolith and the autonomy of microservices.
 
@@ -778,7 +778,7 @@ Risks: without automated enforcement boundaries erode — one "shortcut" through
 ### 17. What is Event Sourcing and when should you avoid it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Event Sourcing** is a storage approach in which the source of truth is **not the current state but the sequence of events**: `AccountOpened`, `MoneyDeposited(100)`, `MoneyWithdrawn(30)`. State is obtained by "replaying" the events (rehydration). Events are only appended (append-only) and never modified.
 
@@ -835,7 +835,7 @@ A common confusion: Event Sourcing is about **storing** state, while event-drive
 ### 18. How do you evolve a legacy system? What is the Strangler Fig pattern?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The **Strangler Fig** (Martin Fowler) is a gradual replacement of a legacy system: the new system "grows around" the old one and takes over functionality piece by piece until the old one can be switched off. The alternative — a **big bang rewrite** — often fails: years without business value while the old system keeps changing.
 
@@ -879,7 +879,7 @@ The hardest part is **data**: during the migration a shared database often remai
 ### 19. How do you choose an architecture and record decisions? What is an ADR, and when are Clean/DDD/CQRS/microservices overkill?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **ADR (Architecture Decision Record)** is a short document about one significant architectural decision: the context, the options considered, the decision and its **consequences**. It is stored in the repository next to the code (`docs/adr/0012-modular-monolith.md`), goes through code review and is never rewritten after the fact: when a decision is revisited, a new ADR is created with the status "Supersedes ADR-0012".
 

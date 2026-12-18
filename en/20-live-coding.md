@@ -53,7 +53,7 @@ All solutions are complete programs for .NET 9/10 (C# 13+) with the default impl
 ### 1. Reverse a string and check whether it is a palindrome
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** For reversing, `string.Create` + `Span<char>.Reverse()` gives a single allocation. For the palindrome check you don't need to build a new string at all: use **two pointers** from both ends, skip non-alphanumeric characters and compare case-insensitively.
 
@@ -107,7 +107,7 @@ static bool IsPalindrome(string s)
 ### 2. FizzBuzz with a twist: configurable rules
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** Classic FizzBuzz is solved with `if/else`, but interviewers immediately add a "twist": "now 7 → Jazz, and 21 → FizzJazz". A chain of `if`s explodes combinatorially, so the rules are moved into **data**: a list of `(divisor, word)` pairs; the words of all matching rules are concatenated in order. A new rule means a new element in the list, not new code (Open/Closed).
 
@@ -150,7 +150,7 @@ static IEnumerable<string> FizzBuzz(int from, int to, IReadOnlyList<(int Divisor
 ### 3. Two Sum: find two numbers that add up to target
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** The brute force with two loops is O(n²). The optimal solution is one pass with a **hash map** `value → index`: for each element we look for `target - nums[i]` among the already seen ones. If it is there, the answer is found; otherwise we remember the current element.
 
@@ -192,7 +192,7 @@ static (int First, int Second)? TwoSum(int[] nums, int target)
 ### 4. Count the frequency of each character in a string
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** One pass with `Dictionary<char, int>`. On .NET 9+ the same is expressed by the one-liner `CountBy`. If the alphabet is known and small (only `a–z`), an `int[26]` array is faster and allocates nothing.
 
@@ -240,7 +240,7 @@ static Dictionary<char, int> CountChars(string s)
 ### 5. Remove duplicates while preserving order
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** Go through the sequence and keep a `HashSet<T>` of already seen elements: `HashSet.Add` returns `false` if the element is already there — a single operation for "check and add". With `yield` the method is lazy and works on infinite sequences. Argument validation is moved out of the iterator so that it fires immediately.
 
@@ -284,7 +284,7 @@ static IEnumerable<T> RemoveDuplicates<T>(IEnumerable<T> source, IEqualityCompar
 ### 6. Find the first non-repeating character
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** Two passes: the first counts frequencies, the second finds the first character with frequency 1 in the **original order of the string** (not in the order of the dictionary!).
 
@@ -325,7 +325,7 @@ static char? FirstUnique(string s)
 ### 7. Validate balanced brackets
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** A **stack**: push opening brackets; on a closing bracket pop and check that it matches. At the end the stack must be empty. Other characters are ignored.
 
@@ -383,7 +383,7 @@ static bool IsBalanced(string s)
 ### 8. Group anagrams
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** Anagrams have the same multiset of letters, so you need a **canonical key**: the sorted characters of the word (`"eat"`, `"tea"` → `"aet"`). Words are grouped in a dictionary `key → list`.
 
@@ -430,7 +430,7 @@ static List<List<string>> GroupAnagrams(IEnumerable<string> words)
 ### 9. Binary search: lower bound, upper bound, number of occurrences
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** Interviewers rarely ask "find an element" — usually it's "find the **first** index ≥ x" (lower bound) or "count the occurrences". The most reliable template is a half-open interval `[lo, hi)` with the invariant "the answer is within `[lo, hi]`": then there are no `±1` errors and no infinite loops.
 
@@ -487,7 +487,7 @@ static int UpperBound(int[] a, int target)
 ### 10. Merge overlapping intervals
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** **Sort by start**, then one pass: if the current interval starts no later than the end of the last merged one, extend the last one (`End = max(...)`); otherwise add a new one.
 
@@ -536,7 +536,7 @@ static List<(int Start, int End)> Merge(IEnumerable<(int Start, int End)> interv
 ### 11. Top-K most frequent elements
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** Count frequencies with a dictionary, then keep a **min-heap of size K** (`PriorityQueue<TElement, TPriority>`, priority = frequency): when the heap grows beyond K, remove the minimum. At the end the heap contains the K most frequent. This is better than sorting all keys when K ≪ number of unique elements.
 
@@ -585,7 +585,7 @@ static int[] TopKFrequent(int[] nums, int k)
 ### 12. Write your own LINQ operators: `WhereNotNull` and `Batch`
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** An extension method in a static class with an iterator (`yield return`). Key detail: **eager argument validation** — if you throw `ArgumentNullException` inside the iterator itself, the error will appear only on the first `MoveNext`, far from the call site. Therefore the public method validates and returns a private iterator.
 
@@ -664,7 +664,7 @@ public static class EnumerableExtensions
 ### 13. Implement an LRU cache with O(1) operations
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** A combination of two structures: `Dictionary<TKey, LinkedListNode<…>>` for O(1) lookup and a doubly linked list `LinkedList<…>` for O(1) ordering by last access. The head of the list is the most recently used, the tail is the candidate for eviction. The node stores the key too, so that the dictionary entry can be removed on eviction.
 
@@ -746,7 +746,7 @@ public sealed class LruCache<TKey, TValue> where TKey : notnull
 ### 14. Find and fix the bugs in async code
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Task.** "Here is the code from a code review. What's wrong?"
 
@@ -829,7 +829,7 @@ public sealed class OrderService(HttpClient http) // configured via IHttpClientF
 ### 15. Thread-safe rate limiter (token bucket)
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** The bucket holds up to `capacity` tokens and is refilled at a constant rate. A request takes a token or is rejected. Instead of a timer, the refill is computed **lazily** on each call from the elapsed time (`TimeProvider.GetTimestamp()` — monotonic, unaffected by system clock changes, mockable in tests). The state (`tokens`, `lastRefill`) consists of two related fields, so it is protected by a `lock` — the critical section is tiny.
 
@@ -905,7 +905,7 @@ In production — `System.Threading.RateLimiting` (`TokenBucketRateLimiter`, `Pa
 ### 16. Producer-consumer with `Channel<T>` and bounded capacity
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** `Channel.CreateBounded` is an async queue with **backpressure**: when the buffer is full, `WriteAsync` waits (`FullMode = Wait`) instead of growing memory without limit. The producer must **always** complete the writer (`TryComplete`, with the error if there was one) — otherwise the consumers' `ReadAllAsync` never ends. Several consumers read in parallel from one reader.
 
@@ -967,7 +967,7 @@ In ASP.NET Core this is typically a `BackgroundService` reading a channel that i
 ### 17. In-memory cache with TTL and cache stampede protection
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** **Cache stampede**: the key expires, and 1000 concurrent requests simultaneously go to the database. Protection — the value is computed **once per key**, the rest wait for the same `Task`. Trick: `ConcurrentDictionary.GetOrAdd` may call the factory several times in a race, but only one value is stored; so we store a cheap `Lazy<Task<T>>`, and the expensive work starts only when `.Value` is accessed — and only for the stored instance. Expired and failed entries are removed with `TryRemove(KeyValuePair)` — only if the dictionary still holds **exactly this** entry.
 
@@ -1051,7 +1051,7 @@ In production: `HybridCache` (.NET 9+) — built-in stampede protection, L1+L2 (
 ### 18. Parallel processing with limited concurrency and cancellation
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** Task: process 1000 URLs, but no more than N simultaneously, preserving the order of results, with cancellation and fail-fast. Two idiomatic options: **`Parallel.ForEachAsync`** (.NET 6+) — limits `MaxDegreeOfParallelism` itself, cancels the remaining work on the first exception; **`SemaphoreSlim` + `Task.WhenAll`** — more control (e.g. you need all results/errors). Results are written by index into a pre-allocated array — no lock needed, every index is written by one task.
 
@@ -1147,7 +1147,7 @@ static void InterlockedMax(ref int target, int value)
 ### 19. Refactor the "bad" code: SOLID and testability
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Task.** "This code works in production. What would you change and why?"
 
@@ -1281,7 +1281,7 @@ The SMTP implementation of `IReportSender` (MailKit, a queue, an email service) 
 ### 20. Retry with exponential backoff, jitter and idempotency
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Approach.** Retry only **transient** errors (timeout, 5xx, 429), not 4xx. The delay grows exponentially (`base · 2^attempt`) with a cap, and **full jitter** (a random value in `[0, delay]`) spreads clients out in time, so they don't hammer a recovering service synchronously (thundering herd). The main thing is **idempotency**: a timeout doesn't mean the operation didn't happen. So the client generates an `Idempotency-Key` **once per logical operation** (outside the retry loop) and sends it on every attempt; the server stores `key → result` and doesn't repeat the side effect.
 

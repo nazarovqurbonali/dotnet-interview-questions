@@ -51,7 +51,7 @@
 ### 1. Чем массив отличается от `List<T>`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Массив (`T[]`)** — непрерывный блок памяти фиксированной длины: длина задаётся при создании и больше не меняется. Сам массив — ссылочный тип, но элементы value types хранятся прямо в нём, без отдельных объектов.
 
@@ -94,7 +94,7 @@ struct Point { public int X; }
 ### 2. Какие основные коллекции есть в .NET и какова сложность их операций?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | Коллекция | Устройство | Основные операции |
 |---|---|---|
@@ -136,7 +136,7 @@ Console.WriteLine(stack.Pop());       // second
 ### 3. Что такое generics и зачем они нужны?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Generics** (обобщения, .NET 2.0) — типы и методы с параметрами типа: `List<T>`, `Dictionary<TKey,TValue>`, `T Max<T>(T a, T b)`. Они решают три проблемы необобщённых коллекций вроде `ArrayList`, которые хранили всё как `object`:
 
@@ -177,7 +177,7 @@ Max("a", "b");    // T выведен как string
 ### 4. Как устроена иерархия интерфейсов коллекций и какой тип принимать и возвращать из методов?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 ```text
 IEnumerable<T>              // только перебор (foreach); может быть ленивым
@@ -225,7 +225,7 @@ void Print(IEnumerable<int> items)
 ### 5. Чем `IEnumerable<T>` отличается от `IQueryable<T>`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Оба интерфейса описывают последовательность и поддерживают **отложенное выполнение**, но работают по-разному:
 
@@ -265,7 +265,7 @@ var slow = db.Users.AsEnumerable().Where(u => u.Age > 18).ToList();
 ### 6. Что произойдёт, если изменить коллекцию во время `foreach`? Как правильно удалять элементы?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `foreach` по `List<T>` использует структуру-энумератор, которая при создании запоминает поле `_version` списка. Любое изменение — `Add`, `Remove`, `Insert`, `Clear` и даже **запись через индексатор** `list[i] = x` — увеличивает `_version`, и следующий `MoveNext()` бросает `InvalidOperationException: Collection was modified`.
 
@@ -305,7 +305,7 @@ foreach (var x in list.ToList())           // ✅ перебор копии (ц�
 ### 7. Как правильно работать с `Dictionary<TKey,TValue>` и `HashSet<T>`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`Dictionary<TKey,TValue>`** хранит пары «ключ — значение» с уникальными ключами и находит значение по ключу в среднем за **O(1)**. **`HashSet<T>`** — та же хэш-таблица, но без значений: множество уникальных элементов с быстрым `Contains`.
 
@@ -357,7 +357,7 @@ Console.WriteLine(seen.Add(42));             // False — дубликат не 
 ### 8. Как растёт `List<T>`? Что такое Capacity и что выведет код?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 ```csharp
 var list = new List<int>();
@@ -391,7 +391,7 @@ Console.WriteLine(list.Capacity);    // 8 — Clear не освобождает 
 ### 9. Как устроен `Dictionary<TKey,TValue>` внутри? Как разрешаются коллизии?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Внутри — два массива одинаковой длины (простое число): `int[] _buckets` и `Entry[] _entries`, где `Entry` — структура `{ uint hashCode; int next; TKey key; TValue value; }`.
 
@@ -432,7 +432,7 @@ while (i >= 0)
 ### 10. Какой контракт у `Equals` и `GetHashCode`? Что будет, если изменить ключ, который лежит в коллекции?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Контракт:**
 1. Если `a.Equals(b)`, то `a.GetHashCode() == b.GetHashCode()`. Обратное не требуется — коллизии допустимы.
@@ -478,7 +478,7 @@ class Point
 ### 11. Чем отличаются `SortedDictionary`, `SortedList`, `SortedSet` и `PriorityQueue`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | Коллекция | Устройство | Сложность | Когда использовать |
 |---|---|---|---|
@@ -526,7 +526,7 @@ static IEnumerable<int> TopK(IEnumerable<int> source, int k)
 ### 12. Как работает `yield return` и какие у него подводные камни?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Метод с `yield return` (итератор) компилятор превращает в скрытый класс — **конечный автомат**, реализующий `IEnumerable<T>` и `IEnumerator<T>`. Локальные переменные становятся полями, а `MoveNext()` содержит `switch` по номеру состояния: каждый вызов выполняет код до следующего `yield return` и «замораживается».
 
@@ -579,7 +579,7 @@ foreach (var n in seq.Take(1))
 ### 13. Какие ограничения (constraints) можно накладывать на generics и зачем?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Ограничения сообщают компилятору, какие операции доступны для `T`, и не дают подставить неподходящий тип:
 
@@ -635,7 +635,7 @@ public class InMemoryRepository<T> where T : Entity, new()
 ### 14. Что такое ковариантность и контравариантность (`in`/`out`)?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Вариантность определяет, можно ли использовать `I<Derived>` там, где ожидается `I<Base>`, или наоборот:
 
@@ -679,7 +679,7 @@ array[0] = 42;                                   // 💥 ArrayTypeMismatchExcept
 ### 15. Как CLR реализует generics? Чем reification в .NET отличается от type erasure в Java?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Java — type erasure:** информация о параметрах типа стирается при компиляции. В рантайме `List<String>` и `List<Integer>` — один и тот же `List` объектов; примитивы нельзя использовать как аргументы (только упакованный `Integer`), нельзя написать `new T()`, `T[]` или проверить `instanceof List<String>`.
 
@@ -720,7 +720,7 @@ static class TypeCache<T>
 ### 16. Как устроены concurrent-коллекции и какие у них ловушки?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `System.Collections.Concurrent`: `ConcurrentDictionary`, `ConcurrentQueue`, `ConcurrentStack`, `ConcurrentBag`, `BlockingCollection`; для асинхронного producer/consumer есть `System.Threading.Channels`.
 
@@ -757,7 +757,7 @@ public Task<Config> GetConfigAsync(string tenant) =>
 ### 17. Чем отличаются read-only, immutable и frozen коллекции? Когда что использовать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Read-only** (`IReadOnlyList<T>`, `ReadOnlyCollection<T>`, `AsReadOnly()`) — **представление** изменяемой коллекции. Читатель не может её менять, но владелец может, и читатель увидит изменения. `IReadOnlyList<T>` — лишь ограничение компилятора: объект можно привести обратно к `List<T>`.
 
@@ -802,7 +802,7 @@ FrozenDictionary<string, int> codes = new Dictionary<string, int>
 ### 18. Как сократить аллокации при работе с коллекциями: `ArrayPool<T>`, `Span<T>`, `CollectionsMarshal`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Временные буферы на каждый запрос (`byte[]` для I/O, `char[]` для форматирования) нагружают GC, а массивы от 85 000 байт попадают в LOH и провоцируют сборки Gen 2.
 
@@ -865,7 +865,7 @@ Span<int> span = CollectionsMarshal.AsSpan(list);  // span поверх внут
 ### 19. Где в работе с коллекциями прячутся boxing и лишние аллокации?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **1. Упаковка энумератора.** У `List<T>`, `Dictionary` и `HashSet` энумераторы — структуры, и `foreach` по конкретному типу ничего не аллоцирует. Но через интерфейс `IEnumerable<T>` энумератор упаковывается в кучу, а `MoveNext`/`Current` становятся интерфейсными вызовами без инлайнинга:
 
@@ -904,7 +904,7 @@ public readonly record struct GoodKey(int A, int B);     // IEquatable<T> «из
 ### 20. Как реализовать LRU-кэш с операциями за O(1)?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 LRU (Least Recently Used) при переполнении вытесняет элемент, к которому дольше всего не обращались. `Get` и `Put` должны работать за O(1).
 

@@ -51,7 +51,7 @@
 ### 1. Git чист ва commit, branch ва HEAD чӣ тавр кор мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Git** — системаи тақсимшудаи назорати версияҳо: ҳар як таҳиягар нусхаи пурраи репозиторийро бо тамоми таърихаш дорад, бинобар ин `commit`, `log`, `diff`, `branch` локалӣ ва фавран кор мекунанд, сервер (GitHub, GitLab) бошад танҳо барои мубодила лозим аст.
 
@@ -89,7 +89,7 @@ git merge feature/orders          # fast-forward ё merge commit
 ### 2. git fetch, git pull ва git push чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **`git fetch`** commit-ҳо ва branch-ҳои навро аз remote (одатан `origin`) зеркашӣ мекунад ва **remote-tracking branch**-ҳоро (`origin/main`) нав мекунад, аммо ба branch-и локалӣ ва файлҳои кории шумо **даст намерасонад**. Ин ҳамеша бехатар аст.
 
@@ -122,7 +122,7 @@ git push -u origin feature/orders     # -u: upstream-ро барои branch да
 ### 3. Merge conflict чист ва онро чӣ тавр ҳал мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Конфликт** вақте рух медиҳад, ки Git тағйиротро худкор муттаҳид карда наметавонад: ҳарду branch ҳамон сатрҳои файлро тағйир додаанд, ё як branch файлро тағйир дода, дигаре онро нест кардааст. Git merge/rebase-ро қатъ мекунад ва ба файл аломатҳо (markers) мегузорад:
 
@@ -158,7 +158,7 @@ var timeout = TimeSpan.FromSeconds(60);
 ### 4. git stash барои чӣ лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `git stash` тағйироти commit-нашударо (файлҳои корӣ ва staging) муваққатан ба стеки алоҳида мегузорад ва нусхаи кориро ба ҳолати `HEAD` бармегардонад. Сенарияи маъмул: шумо дар нимаи кор бо feature ҳастед, аммо бояд фавран ба hotfix гузаред ва commit кардани коди нимтайёрро намехоҳед.
 
@@ -192,7 +192,7 @@ git stash drop stash@{0}                     # сабтро нест карда�
 ### 5. Docker чист? Image аз контейнер ва контейнер аз мошини виртуалӣ чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Docker** — платформаест, ки барномаро бо тамоми вобастагиҳояш (runtime, китобхонаҳо, пакетҳои системавӣ) ба **image**-и интиқолпазир бастабандӣ мекунад ва онро дар **контейнер**-и ҷудошуда иҷро мекунад. Ин мушкили «дар компютери ман кор мекунад»-ро ҳал мекунад: муҳити якхела дар ноутбук, дар CI ва дар prod.
 
@@ -229,7 +229,7 @@ docker stop api && docker rm api
 ### 6. Dockerfile аз кадом дастурҳо иборат аст? CMD ва ENTRYPOINT чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Dockerfile** — дастури матнии сохтани image: дастурҳо аз боло ба поён иҷро мешаванд ва онҳое, ки системаи файлиро тағйир медиҳанд, қабати нав месозанд.
 
@@ -269,7 +269,7 @@ ENTRYPOINT ["dotnet", "MyApi.dll"]
 ### 7. CI/CD чист ва pipeline-и маъмулии .NET аз кадом марҳилаҳо иборат аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 - **Continuous Integration (CI)** — ҳар push ва pull request худкор build ва тест карда мешавад. Таҳиягарон тағйироти хурдро зуд-зуд ба branch-и умумӣ муттаҳид мекунанд ва хатогиҳои ҳамгироӣ дар зарфи чанд дақиқа ёфт мешаванд, на пеш аз релиз.
 - **Continuous Delivery** — ҳар build-и муваффақ барои баровардан омода аст; баровардан ба prod — бо як тугма (бо тасдиқи дастӣ).
@@ -307,7 +307,7 @@ Pipeline-и маъмулӣ барои .NET:
 ### 8. Merge аз rebase чӣ фарқ дорад ва кай кадомашро истифода бояд кард?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳарду фармон тағйироти як branch-ро ба branch-и дигар ҳамгиро мекунанд, аммо бо таърих гуногун муносибат мекунанд.
 
@@ -344,7 +344,7 @@ git rebase -i HEAD~3            # interactive: squash / fixup / reword / drop п
 ### 9. git reset ва git revert чӣ фарқ доранд? cherry-pick чӣ кор мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **`git reset`** ишоракунандаи branch-и ҷориро ба commit-и дигар мегузаронад, яъне **таърихро аз нав менависад**. Реҷаҳо:
 - `--soft` — commit-ҳо «бекор» мешаванд, тағйирот дар staging мемонад;
@@ -383,7 +383,7 @@ git reset --hard HEAD@{2}      # ба ҳолати «ду ҳаракат пеш�
 ### 10. Кадом стратегияҳои branching-ро медонед? Pull Request-и хуб бояд чӣ гуна бошад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **GitFlow** — `main` ва `develop`-и дарозумр ва branch-ҳои `feature/*`, `release/*`, `hotfix/*`. Барои маҳсулоте мувофиқ аст, ки версияҳо ва давраҳои релизи возеҳ доранд (китобхонаҳо, desktop, on-prem) ва якчанд версияро ҳамзамон дастгирӣ мекунанд. Камбудиҳо: branch-ҳо ва merge-ҳои зиёд, feature-branch-ҳои дароз конфликтҳои калон медиҳанд, расонидан суст аст.
 
@@ -418,7 +418,7 @@ return await legacyCheckout.ProcessAsync(cart);
 ### 11. Қабатҳои Docker чӣ тавр кор мекунанд ва барои ASP.NET Core Dockerfile-и самараноки multi-stage чӣ тавр навишта мешавад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳар дастуре, ки системаи файлиро тағйир медиҳад (`RUN`, `COPY`, `ADD`), **қабат** месозад; image — стеки қабатҳои read-only аст, ки байни image-ҳо такроран истифода мешаванд. Ҳангоми сохтан Docker **қабатҳоро кэш мекунад**: агар дастур ва файлҳои вурудии он тағйир наёфта бошанд, қабат аз кэш гирифта мешавад. Аммо ҳамин ки як қабат беэътибор шуд, **ҳамаи қабатҳои баъдӣ аз нав сохта мешаванд**. Бинобар ин тартиби дастурҳо хеле муҳим аст: аввал он чизе, ки кам тағйир меёбад.
 
@@ -462,7 +462,7 @@ ENTRYPOINT ["dotnet", "MyApi.dll"]
 ### 12. Volumes, networks ва Docker Compose чистанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Volumes** маълумотро берун аз қабати writable-и контейнер нигоҳ медоранд, бинобар ин маълумот баъди нест кардани контейнер боқӣ мемонад:
 - **named volume** (`pgdata:/var/lib/postgresql/data`) — аз ҷониби Docker идора мешавад, интихоби беҳтарин барои БД;
@@ -514,7 +514,7 @@ volumes:
 ### 13. CI pipeline барои .NET дар GitHub Actions чӣ гуна менамояд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 <!-- {% raw %} -->
 ```yaml
@@ -581,7 +581,7 @@ jobs:
 ### 14. Танзимот ва секретҳоро дар муҳитҳои гуногун чӣ тавр идора бояд кард?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Принсипи **build once, deploy many** (12-factor): ҳамон як артефакт ба dev, staging ва prod меравад ва танҳо танзимоте, ки аз муҳит меояд, фарқ мекунад.
 
@@ -630,7 +630,7 @@ if (builder.Environment.IsProduction())
 ### 15. Кадом стратегияҳои деплойро медонед ва онҳоро бо мигратсияҳои БД чӣ тавр якҷоя мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 - **Recreate** — версияи кӯҳнаро қатъ карда, навашро оғоз кардан (downtime).
 - **Rolling update** — нусхаҳо (instances) тадриҷан иваз мешаванд (пешфарз дар Kubernetes, `maxSurge`/`maxUnavailable`). Бе таваққуф, аммо бо пешфарз `maxSurge: 25%` муваққатан pod-ҳои иловагӣ илова мекунад (`maxSurge: 0` инро пешгирӣ мекунад, вале иқтидор муваққатан кам мешавад) ва муддате **ҳарду версия ҳамзамон кор мекунанд**.
@@ -659,7 +659,7 @@ if (builder.Environment.IsProduction())
 ### 16. Таҳиягари .NET дар бораи Kubernetes чиро бояд донад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Kubernetes** — оркестратори контейнерҳо: шумо ҳолати дилхоҳро декларативӣ тавсиф мекунед ва контроллерҳо кластерро доимо ба он мерасонанд (афтидаҳоро аз нав оғоз мекунанд, миқёс медиҳанд, навсозиҳоро мебароранд).
 
@@ -703,7 +703,7 @@ resources:
 ### 17. Барномаи .NET-ро барои кор дар контейнер чӣ тавр омода бояд кард: graceful shutdown, хотира, CPU?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Graceful shutdown.** Ҳангоми нест кардани pod Kubernetes `SIGTERM` мефиристад, `terminationGracePeriodSeconds` (бо пешфарз 30 с) интизор мешавад ва баъд протсессро бо `SIGKILL` мекушад. Generic Host `SIGTERM`-ро мегирад: `IHostApplicationLifetime.ApplicationStopping` кор мекунад, Kestrel қабули пайвастҳои навро қатъ мекунад ва дархостҳои ҷориро интизор мешавад, барои ҳар `IHostedService` `StopAsync` даъват мешавад. Ҳамаи ин бо `HostOptions.ShutdownTimeout` (то .NET 7 — 5 с, аз .NET 8 инҷониб — 30 с) маҳдуд аст. Grace period hook-и `preStop`-ро низ дар бар мегирад, бинобар ин `preStop` + `ShutdownTimeout` бояд бо захира дар он ҷой гиранд (дар поён: 5 + 25 < 40 с). Дар `BackgroundService` ҳатман `stoppingToken`-ро риоя кунед.
 
@@ -742,7 +742,7 @@ spec:
 ### 18. Docker image-и барномаи .NET-ро чӣ тавр хурдтар ва бехатартар кардан мумкин аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Интихоби image-и асосӣ (андозаҳо тахминӣ, бе фишурдан):
 
@@ -794,7 +794,7 @@ Trade-off-ҳо: Native AOT оғози зуд ва андозаи хурд мед
 ### 19. Observability чист ва OpenTelemetry-ро дар .NET чӣ тавр ҷорӣ мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Observability** (мушоҳидапазирӣ) — қобилияти фаҳмидани он, ки дар дохили система чӣ рух медиҳад, аз рӯи сигналҳои берунии он, бе навиштани коди нав барои ҳар саволи нав. Се сигнали асосӣ:
 - **Logs** — рӯйдодҳои дискретӣ. Дар .NET — `ILogger` бо логгузории **сохторӣ** (message template, на интерполятсияи сатрҳо).
@@ -843,7 +843,7 @@ activity?.SetTag("order.id", orderId);
 ### 20. .NET Aspire чист ва кадом масъалаҳоро ҳал мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **.NET Aspire** (дар версияҳои охирин — танҳо **Aspire**) — стеки opinionated барои таҳияи барномаҳои тақсимшудаи cloud-native. Чизи асосие, ки он осон мекунад, — **оғози локалӣ ва пайваст кардани** якчанд сервис ва вобастагиҳои онҳо. Таркиб:
 

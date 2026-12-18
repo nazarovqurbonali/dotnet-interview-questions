@@ -51,7 +51,7 @@
 ### 1. Что такое микросервисы и чем они отличаются от монолита?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Монолит** — одно приложение: один деплой, обычно одна БД. **Микросервисы** — система из небольших **независимо развёртываемых** сервисов; каждый отвечает за одну бизнес-возможность, **владеет своими данными** и общается с другими по сети.
 
@@ -83,7 +83,7 @@
 ### 2. Как сервисы общаются между собой: синхронно (REST, gRPC) и асинхронно?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Синхронное** взаимодействие (запрос-ответ) — вызывающий ждёт ответа:
 - **REST (HTTP + JSON)** — универсально, легко отлаживать, подходит для публичных API.
@@ -116,7 +116,7 @@ message ReserveReply   { bool success = 1; }
 ### 3. Что такое брокер сообщений и зачем он нужен?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Брокер сообщений** — промежуточный сервер, который принимает сообщения от **producer** (отправителя), надёжно хранит их и доставляет **consumer**'ам (получателям). Примеры: RabbitMQ, Apache Kafka, Azure Service Bus, Amazon SQS/SNS.
 
@@ -155,7 +155,7 @@ await endpoint.Send(new ChargeCard(orderId, total));
 ### 4. Что такое API Gateway и зачем он нужен?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **API Gateway** — единая точка входа для внешних клиентов перед набором микросервисов. Клиент знает один адрес, а gateway маршрутизирует запросы к нужным сервисам и снимает с них сквозные задачи (cross-cutting concerns):
 - **маршрутизация** (`/api/orders/*` → orders-service) и балансировка;
@@ -199,7 +199,7 @@ app.Run();
 ### 5. Что такое service discovery и как сервисы находят друг друга?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 В облаке и контейнерах адреса экземпляров постоянно меняются: поды пересоздаются, масштабируются, получают новые IP. Прописать адреса в конфиге нельзя — нужен **service discovery**: механизм, который по логическому имени (`catalog`) находит актуальные адреса живых экземпляров.
 
@@ -236,7 +236,7 @@ builder.Services.AddHttpClient<CatalogClient>(c =>
 ### 6. Что такое кэширование и как работает IMemoryCache?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Кэш** — быстрое хранилище копий данных, чтобы не обращаться повторно к медленному источнику (БД, внешнему API). Он снижает латентность и нагрузку, но ценой **устаревания данных** и сложности инвалидации. Кэшируют то, что часто читается и редко меняется: справочники, настройки, каталог.
 
@@ -287,7 +287,7 @@ Console.WriteLine(cache.Get<List<int>>("nums")!.Count);   // 2 — измени�
 ### 7. Что такое IDistributedCache и Redis и чем они отличаются от IMemoryCache?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`IDistributedCache`** — абстракция **внешнего общего** кэша, к которому обращаются все экземпляры приложения. Реализации: Redis (`Microsoft.Extensions.Caching.StackExchangeRedis`), SQL Server, PostgreSQL, для тестов — in-memory.
 
@@ -344,7 +344,7 @@ public async Task<ProductDto?> GetAsync(int id, CancellationToken ct)
 ### 8. Что такое cache-aside и как выбирать TTL и инвалидировать кэш?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Основные паттерны работы с кэшем:
 - **Cache-aside (lazy loading)** — самый распространённый: приложение читает из кэша, при промахе идёт в БД и кладёт результат в кэш; при изменении — пишет в БД и **удаляет** ключ.
@@ -384,7 +384,7 @@ public async Task UpdatePriceAsync(int id, decimal price, CancellationToken ct)
 ### 9. Как устроен RabbitMQ: exchanges, queues, bindings?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 RabbitMQ — классический брокер на протоколе AMQP 0-9-1. Producer **не пишет напрямую в очередь**: он публикует сообщение в **exchange** с **routing key**, а exchange по **bindings** решает, в какие очереди его положить. Consumer читает из **очереди**.
 
@@ -429,7 +429,7 @@ await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 20, global: false);
 ### 10. Как устроена Kafka и чем она отличается от RabbitMQ?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Kafka** — распределённый **журнал событий** (append-only log). Сообщения не удаляются после чтения, а хранятся согласно **retention** (по времени или размеру) или compaction.
 
@@ -480,7 +480,7 @@ while (!ct.IsCancellationRequested)
 ### 11. Какие бывают гарантии доставки и как сделать consumer идемпотентным?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **At-most-once** — 0 или 1 раз: ack/коммит **до** обработки. Падение во время обработки — сообщение потеряно. Допустимо для телеметрии.
 - **At-least-once** — 1 или больше раз: ack **после** обработки. Падение после обработки, но до ack — повторная доставка, то есть **дубли**. Стандарт де-факто.
@@ -525,7 +525,7 @@ public async Task Consume(ConsumeContext<PaymentCompleted> context)
 ### 12. Какие паттерны устойчивости вы знаете и как реализовать их в .NET?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 В распределённой системе сбои — норма, поэтому вызовы защищают паттернами устойчивости:
 - **Timeout** — не ждать вечно: таймаут на попытку и на весь вызов. Без таймаутов копятся потоки и соединения, и один медленный сервис «роняет» всех, кто его вызывает.
@@ -565,7 +565,7 @@ Standard handler — это конвейер: rate limiter → total timeout →
 ### 13. Что такое паттерны Outbox и Inbox?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Проблема **dual write**: сервис должен сохранить заказ в БД **и** опубликовать событие `OrderCreated` в брокер. Это две разные системы без общей транзакции:
 - сохранили в БД и упали до публикации — событие потеряно, другие сервисы не узнают о заказе;
@@ -607,7 +607,7 @@ await db.SaveChangesAsync();   // одна транзакция: либо и з�
 ### 14. Что такое MassTransit и что он даёт поверх брокера?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **MassTransit** — популярный фреймворк для обмена сообщениями в .NET, абстракция над транспортами (RabbitMQ, Azure Service Bus, Amazon SQS, Kafka через Riders, in-memory для тестов). Вместо ручной работы с каналами, exchanges и сериализацией — типизированные сообщения и consumer'ы.
 
@@ -668,7 +668,7 @@ public sealed class OrderPlacedConsumer(ILogger<OrderPlacedConsumer> log) : ICon
 ### 15. Как определить границы микросервисов?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Сервис должен соответствовать **бизнес-возможности** или **bounded context** из DDD, а не техническому слою («сервис валидации») и не отдельной сущности (CRUD-сервисы `CustomerService`, `ProductService` — частая ошибка, ведущая к «болтливым» синхронным вызовам).
 
@@ -700,7 +700,7 @@ public sealed class OrderPlacedConsumer(ILogger<OrderPlacedConsumer> log) : ICon
 ### 16. Почему в микросервисах избегают распределённых транзакций (2PC) и что такое eventual consistency?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **2PC (two-phase commit)**: координатор спрашивает всех участников «готовы?» (prepare: участники блокируют ресурсы и голосуют), затем рассылает commit или rollback. В .NET это `TransactionScope` с эскалацией до распределённой транзакции через MSDTC — в .NET Core её долго не было, а с .NET 7 она поддерживается только на Windows.
 
@@ -733,7 +733,7 @@ public sealed class OrderPlacedConsumer(ILogger<OrderPlacedConsumer> log) : ICon
 ### 17. Что такое сага? Чем хореография отличается от оркестрации?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Сага** — способ выполнить бизнес-транзакцию, затрагивающую несколько сервисов, как **последовательность локальных транзакций**. Каждый шаг коммитится в своей БД и публикует событие или команду для следующего. Если шаг не удался, для уже выполненных шагов запускаются **компенсирующие транзакции** — семантический откат («снять резерв», «вернуть деньги»), а не rollback.
 
@@ -786,7 +786,7 @@ public sealed class OrderStateMachine : MassTransitStateMachine<OrderState>
 ### 18. Как обеспечить порядок сообщений и что делать с poison messages?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Порядок** брокеры гарантируют лишь в узких рамках:
 - **Kafka** — внутри партиции. Ключ партиции = идентификатор агрегата (`orderId`): события одного заказа упорядочены, а разные заказы обрабатываются параллельно. Но порядок ломают ретраи producer'а без идемпотентности (в Confluent.Kafka/librdkafka `EnableIdempotence` по умолчанию выключен) и параллельная обработка внутри consumer'а.
@@ -816,7 +816,7 @@ public sealed class OrderStateMachine : MassTransitStateMachine<OrderState>
 ### 19. Что такое cache stampede и как с ним бороться? Что даёт HybridCache?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Cache stampede** (thundering herd, dog-piling): популярный ключ истёк (или кэш опустел после рестарта Redis), сотни одновременных запросов получают промах и **все разом идут в БД** за одними и теми же данными. БД перегружается, ответы замедляются, кэш заполняется ещё дольше — возможен каскадный отказ.
 
@@ -862,7 +862,7 @@ public async Task<ProductDto> GetAsync(int id, CancellationToken ct) =>
 ### 20. Как работают distributed tracing и correlation ID в микросервисах?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Один пользовательский запрос проходит через gateway, несколько сервисов, брокер и БД. Без сквозного идентификатора невозможно связать логи и понять, где запрос упал или «застрял».
 

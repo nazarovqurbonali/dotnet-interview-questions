@@ -51,7 +51,7 @@
 ### 1. What types of JOIN are there and how do they differ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **`INNER JOIN`** — only rows that have a match in both tables.
 - **`LEFT (OUTER) JOIN`** — all rows of the left table; if there is no match on the right, the right table's columns are filled with `NULL`.
@@ -103,7 +103,7 @@ The second trap is row "multiplication": if a customer has three orders, they ap
 ### 2. In what order is a SELECT processed? How does WHERE differ from HAVING?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A query is written in one order but logically processed in another:
 
@@ -149,7 +149,7 @@ Practical advice: filter everything you can in `WHERE` — fewer rows reach the 
 ### 3. What are primary and foreign keys? What other constraints are there?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - A **primary key (PRIMARY KEY)** uniquely identifies a row: values are unique and `NOT NULL`, there is one per table (it may be composite). In SQL Server it creates a clustered index by default.
 - A **foreign key (FOREIGN KEY)** references a key of another table. The database guarantees **referential integrity**: you can't insert an order with a non-existent `CustomerId` or delete a customer who has orders (unless `ON DELETE CASCADE` / `SET NULL` is specified).
@@ -190,7 +190,7 @@ Traps:
 ### 4. What is normalization? Explain 1NF, 2NF, 3NF. When is denormalization needed?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Normalization** is organizing tables so that every fact is stored **in one place**. The goal is to eliminate redundancy and anomalies: update anomalies (you changed a customer's address in one row but forgot another), insert and delete anomalies.
 
@@ -225,7 +225,7 @@ After:  Customers(Id, Name, City)
 ### 5. What is an index and how does it speed up lookups?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **index** is a separate data structure that lets you find rows by a column value without reading the whole table. Without an index, the database performs a **full scan** — O(n); with an index, it searches a tree in O(log n).
 
@@ -265,7 +265,7 @@ Other index types: hash (equality only), GIN (full-text search, `jsonb`, arrays 
 ### 6. What are a transaction and ACID?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **transaction** is a group of operations executed as a single unit: either all changes are committed (`COMMIT`) or all are undone (`ROLLBACK`). The classic example is a money transfer: the debit and the credit must happen together.
 
@@ -305,7 +305,7 @@ Traps:
 ### 7. What will this query return? NULL behavior in SQL
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `NULL` is not a value but "unknown". SQL uses **three-valued logic**: TRUE, FALSE and UNKNOWN. Any comparison with `NULL` (`=`, `<>`, `>`) yields UNKNOWN, and `WHERE` lets through only TRUE.
 
@@ -350,7 +350,7 @@ Other rules:
 ### 8. How does a clustered index differ from a nonclustered one?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **clustered index** defines the **physical storage order** of rows: the leaf pages of the B-tree *are* the table rows. That's why a table has only **one**. In SQL Server the clustered index is created on the primary key by default; a table without one is called a **heap**.
 
@@ -388,7 +388,7 @@ The clustered key should be **narrow, unique, immutable and ever-increasing** (`
 ### 9. How do composite and covering indexes work? What is a SARGable predicate?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **composite index** `(A, B, C)` is sorted by `A` first, then by `B` within it, then by `C` (like a phone book: last name, then first name). Hence the **leftmost prefix rule**: the index is effective for conditions on `A`, `A + B`, `A + B + C`, but not on `B` or `C` alone.
 
@@ -436,7 +436,7 @@ A trap from the .NET world: an `nvarchar` parameter against a `varchar` column i
 ### 10. How do you read a query execution plan?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **execution plan** shows how the optimizer decided to execute a query: in which order to read tables, which indexes and join algorithms to use. The optimizer is **cost-based**: it estimates row counts from **statistics** (histograms of value distribution) and picks the plan it considers cheapest.
 
@@ -480,7 +480,7 @@ Start with the most "expensive" nodes and compare the plan before and after a ch
 ### 11. What transaction isolation levels are there and which anomalies do they prevent?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Concurrency anomalies:
 - **Dirty read** — reading another transaction's uncommitted changes (which may still be rolled back).
@@ -522,7 +522,7 @@ Trade-off: the higher the level, the fewer anomalies, but the more locking or ro
 ### 12. What are window functions and how do they differ from GROUP BY?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **window function** computes a value over a set of rows (a "window") related to the current row, but unlike `GROUP BY` it **doesn't collapse rows**: every row stays in the result and gets an extra column.
 
@@ -571,7 +571,7 @@ Nuances:
 ### 13. What are a CTE and a recursive CTE?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **CTE (Common Table Expression)** is a named subquery declared with `WITH` and available in the query that follows it. Its main benefit is **readability**: a complex query is broken into clear steps, and one CTE can be referenced several times.
 
@@ -622,7 +622,7 @@ Nuances and performance:
 ### 14. What is the N+1 problem and how do you solve it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **N+1** is when an application makes **one query** for a list of entities and then **one more query** for each of the N entities to fetch related data. Each query is fast, but 1 + 100 database calls mean 100 extra network round-trips and load on the server. It most often appears in ORMs with lazy loading.
 
@@ -668,7 +668,7 @@ The opposite extreme is **cartesian explosion**: `Include` of several collection
 ### 15. Optimistic vs pessimistic locking: how to implement them and which to choose?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Both strategies prevent **lost updates**: two users read the same record, both change it, and the second overwrites the first.
 
@@ -717,7 +717,7 @@ The cost of a wrong choice: pessimistic means waits and deadlocks; optimistic un
 ### 16. How do deadlocks occur in a database and how do you deal with them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **deadlock** is when two or more transactions wait for each other in a cycle. They will never finish on their own, so the database searches the wait-for graph for cycles and **aborts a victim transaction** (SQL Server — error 1205, PostgreSQL — `40P01 deadlock_detected`), while the others continue.
 
@@ -759,7 +759,7 @@ Diagnostics: in SQL Server — the `xml_deadlock_report` event in the `system_he
 ### 17. How does MVCC work? How do PostgreSQL and SQL Server differ in concurrency control?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **MVCC (Multi-Version Concurrency Control)**: instead of read locks, the database keeps **several versions** of a row, and each transaction sees a consistent **snapshot** taken at transaction or statement start. The main win: **readers don't block writers, and writers don't block readers**; only writers of the same row conflict.
 
@@ -801,7 +801,7 @@ Enabling RCSI removes most reader–writer blocking but changes semantics: reads
 ### 18. Partitioning, replication and sharding: what is the difference and when to use each?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Partitioning** splits a large table into parts **within a single server** by a key: range (`RANGE`, e.g. by month), list (`LIST`, by region) or hash (`HASH`). To the application it is still one table.
 - pros: **partition pruning** — a query filtering on the key reads only the relevant partitions; instant removal of old data (`DROP`/`DETACH PARTITION` instead of a giant `DELETE`);
@@ -834,7 +834,7 @@ The scaling order in practice: optimize queries and indexes → caching → vert
 ### 19. SQL or NoSQL: how do you choose?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The choice is driven by **the data model, access patterns and consistency requirements**, not by fashion.
 
@@ -865,7 +865,7 @@ In practice, PostgreSQL with `jsonb` covers many "document" scenarios without gi
 ### 20. A query suddenly became slow in production. What do you do?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Go from symptom to cause, not "add an index at random":
 

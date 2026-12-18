@@ -51,7 +51,7 @@
 ### 1. Что такое observability и чем она отличается от мониторинга?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Мониторинг** отвечает на заранее известные вопросы: «жив ли сервис?», «не выросла ли доля ошибок?». Это набор дашбордов и алертов для проблем, которые мы **предвидели** (known unknowns).
 
@@ -82,7 +82,7 @@
 ### 2. Какие уровни логирования есть в .NET и как настроить фильтрацию по категориям?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `LogLevel` в `Microsoft.Extensions.Logging`:
 
@@ -131,7 +131,7 @@
 ### 3. Что такое структурированное логирование? Что не так с `logger.LogInformation($"...")`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Структурированный лог** — событие, у которого кроме текста есть именованные **свойства**. Шаблон сообщения (message template) содержит плейсхолдеры, а значения сохраняются отдельно:
 
@@ -178,7 +178,7 @@ logger.LogInformation("Order {OrderId} placed by {User}", user, orderId);
 ### 4. Что такое log scope и как добавить контекст ко всем логам запроса?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Scope** — набор свойств, которые автоматически добавляются ко **всем** логам внутри блока. `BeginScope` возвращает `IDisposable`; контекст хранится в `AsyncLocal` и проходит через `await`:
 
@@ -217,7 +217,7 @@ ASP.NET Core уже добавляет scope с `RequestId` и `RequestPath`, а
 ### 5. Что нельзя писать в логи?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Логи читают многие (разработчики, поддержка, SaaS-провайдер), хранят долго и копируют в бэкапы. Поэтому в них нельзя:
 
@@ -256,7 +256,7 @@ logger.LogInformation("User {UserId} registered via {Provider}", user.Id, reques
 ### 6. Что такое health checks в ASP.NET Core? Чем liveness отличается от readiness?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Health check** — endpoint, который отвечает оркестратору или балансировщику, может ли экземпляр работать. Ответ: `Healthy`/`Degraded` → HTTP 200, `Unhealthy` → 503 (по умолчанию).
 
@@ -297,7 +297,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 ### 7. Что такое метрики и какие инструменты есть в System.Diagnostics.Metrics?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Метрика** — числовое измерение, агрегируемое во времени (количество запросов, латентность, размер очереди). Стоимость метрик почти не зависит от трафика: миллион запросов — это всё тот же один счётчик, поэтому они идеальны для дашбордов и алертов.
 
@@ -354,7 +354,7 @@ public sealed class OrderMetrics
 ### 8. Что такое LoggerMessage source generator и зачем он нужен?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Обычные `LogInformation(string, params object?[])` на каждый вызов создают массив, **упаковывают** value-типы и разбирают шаблон в runtime. На горячих путях это заметные аллокации. Source generator (.NET 6+) генерирует оптимальный код на этапе компиляции:
 
@@ -400,7 +400,7 @@ logger.PaymentFailed(ex, order.Id);
 ### 9. Что такое sinks и enrichers в Serilog/NLog и как они встраиваются в ILogger?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Serilog и NLog — популярные библиотеки логирования, которые подключаются как **провайдер** под абстракцию `ILogger`: код приложения пишет в `ILogger<T>`, а библиотека решает, куда и в каком формате.
 
@@ -447,7 +447,7 @@ app.UseSerilogRequestLogging();  // одна сводная строка на з
 ### 10. Что такое distributed tracing? Как работают Activity, ActivitySource и W3C Trace Context?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Трейс** — путь одного запроса через все сервисы; состоит из **spans**. Span — операция с именем, временем начала и конца, родителем, атрибутами (тэгами), событиями и статусом. Waterfall-диаграмма трейса сразу показывает, какая операция медленная или упала.
 
@@ -501,7 +501,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 ### 11. Как связать логи, метрики и трейсы между собой (TraceId/SpanId, correlation ID)?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Цель — от любого сигнала перейти к остальным: алерт → трейс → логи этого запроса.
 
@@ -532,7 +532,7 @@ builder.Logging.AddJsonConsole(o => o.IncludeScopes = true);
 ### 12. Что такое OpenTelemetry и как подключить его в ASP.NET Core?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **OpenTelemetry (OTel)** — вендор-нейтральный стандарт CNCF для сбора трейсов, метрик и логов: API, SDK, протокол **OTLP**, semantic conventions (стандартные имена атрибутов, например `http.route`) и **Collector**. Инструментировали один раз — отправляете куда угодно: Jaeger, Tempo, Prometheus, Datadog, Application Insights.
 
@@ -579,7 +579,7 @@ docker run --rm -it -p 18888:18888 -p 4317:18889 mcr.microsoft.com/dotnet/aspire
 ### 13. Какие метрики собирать для сервиса (RED, USE, golden signals)? Как работают Prometheus и Grafana?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Методики выбора метрик:
 - **RED** — для сервисов/endpoints: **R**ate (запросов в секунду), **E**rrors (доля ошибок), **D**uration (распределение латентности);
@@ -613,7 +613,7 @@ histogram_quantile(0.99,
 ### 14. Что такое cardinality explosion и как контролировать стоимость метрик и логов?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Кардинальность** метрики — число уникальных комбинаций значений тэгов. Каждая комбинация — отдельный временной ряд со своей памятью и хранением. `http_requests{route, method, status}`: 50 маршрутов × 5 методов × 10 статусов = 2 500 рядов (× гистограмма с 15 бакетами — уже 37 500). Добавьте `user_id` с миллионом значений — и Prometheus умирает по памяти, а счёт SaaS-провайдера взлетает. Это **cardinality explosion**.
 
@@ -654,7 +654,7 @@ counter.Add(1, new("http.route", "/orders/{id}"), new("payment.method", "card"))
 ### 15. Как протянуть трейс через брокер сообщений? Что такое head и tail sampling?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Через брокер** контекст передаётся в **заголовках сообщения**. Инструментированные клиенты (MassTransit, Azure Service Bus SDK, Confluent.Kafka через contrib-пакеты) делают это сами; для «голого» клиента — вручную через propagator:
 
@@ -700,7 +700,7 @@ using var consume = Source.StartActivity(
 ### 16. Как строить алерты на основе SLO, error budget и burn rate?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **SLI** — индикатор качества с точки зрения пользователя: доля успешных запросов, доля запросов быстрее 300 мс.
 - **SLO** — цель для SLI за окно: «99.9% запросов checkout успешны за 30 дней».
@@ -748,7 +748,7 @@ using var consume = Source.StartActivity(
 ### 17. Какие инструменты диагностики .NET в production вы знаете?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Все они работают через **EventPipe** — кроссплатформенный механизм событий внутри runtime. Инструмент подключается к процессу через **diagnostic port** (Unix domain socket в `TMPDIR` или named pipe в Windows) без ETW, perf и прав администратора.
 
@@ -785,7 +785,7 @@ dotnet-gcdump collect -p 1234
 ### 18. Как пошагово диагностировать высокий CPU и утечку памяти в production?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Высокий CPU:**
 1. **Метрики**: все экземпляры или один? С какого момента — совпадает с деплоем, ростом трафика, cron-задачей?
@@ -821,7 +821,7 @@ dotnet-dump analyze /tmp/orders.dmp
 ### 19. Как диагностировать thread pool starvation и медленные запросы?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Thread pool starvation** — все потоки пула заняты (обычно **заблокированы**), и новые work items ждут в очереди. Симптомы: латентность растёт до секунд, при этом **CPU низкий**; health checks начинают таймаутить; после рестарта всё хорошо, под нагрузкой — снова плохо.
 
@@ -860,7 +860,7 @@ public async Task<IActionResult> Get(CancellationToken ct) =>
 ### 20. Как спроектировать observability-стек и как проводить postmortem после инцидента?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Проектирование стека** начинается с требований: объём трафика, число сервисов, срок хранения, compliance (где можно хранить PII), бюджет, компетенции команды.
 

@@ -51,7 +51,7 @@
 ### 1. What is an ORM and Entity Framework Core? What are its pros and cons?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **ORM (Object-Relational Mapping)** is a technology that maps relational database tables to classes and rows to objects. It smooths over the *object-relational impedance mismatch*: in code we have objects, references and collections, while the database has tables, foreign keys and JOINs.
 
@@ -86,7 +86,7 @@ var orders = await db.Orders
 ### 2. What are DbContext and DbSet?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`DbContext`** is the central EF Core class that represents a session with the database. It combines several roles:
 - **Unit of Work** — accumulates changes and applies them with a single `SaveChanges()` call;
@@ -132,7 +132,7 @@ Important details:
 ### 3. What is the difference between Code-First and Database-First?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Code-First** — the source of truth is the code: you write entity classes and configuration (Fluent API), and EF Core creates and evolves the database schema through migrations.
 
@@ -171,7 +171,7 @@ Nuances:
 ### 4. What are migrations and how do you work with them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **migration** is a versioned database schema change that EF generates from the difference between the current model and the latest snapshot (`ModelSnapshot`). Each migration is a class with `Up` (apply) and `Down` (revert) methods.
 
@@ -215,7 +215,7 @@ Pitfalls:
 ### 5. How does change tracking work? What entity states exist?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Every entity tracked by a `DbContext` is in one of the `EntityState` states:
 
@@ -265,7 +265,7 @@ Nuances: `Update(entity)` walks the **whole graph**: entities with a key set bec
 ### 6. What does AsNoTracking do and when should you use it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `AsNoTracking()` tells EF Core not to register query results in the change tracker: no snapshots of original values are created and no identity resolution is performed. The query runs faster and uses less memory — especially on large result sets.
 
@@ -301,7 +301,7 @@ Pitfalls:
 ### 7. What ways of loading related data does EF Core offer?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 By default EF Core **does not load** navigation properties: if you do not ask for them, a collection will be empty and a reference will be `null`. The exception is related entities that the context is already tracking: EF links them automatically (*relationship fix-up*). There are three loading strategies.
 
@@ -347,7 +347,7 @@ For APIs a **projection** (`Select`) into a DTO is usually best: it loads exactl
 ### 8. What lifetime should a DbContext have and why is it not thread-safe?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `DbContext` is designed as a **short-lived Unit of Work**: create → perform the operation → `SaveChanges` → dispose. `AddDbContext` registers it as **Scoped** — one instance per HTTP request.
 
@@ -397,7 +397,7 @@ Note: a long-lived context does not keep the connection open — EF opens and cl
 ### 9. What is the N+1 problem and how do you find and fix it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **N+1** is when, instead of a single query, the code runs 1 query for a list and then N more queries — one per element. With 10 records it goes unnoticed; with 1,000 it means a thousand round-trips to the database per HTTP request.
 
@@ -445,7 +445,7 @@ How to detect it:
 ### 10. How does IQueryable differ from IEnumerable and how does EF Core translate LINQ to SQL?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **`IEnumerable<T>`** — LINQ to Objects: operators take delegates (`Func<T, bool>`) and run **in memory** over already loaded data.
 - **`IQueryable<T>`** — operators take **expression trees** (`Expression<Func<T, bool>>`); the EF Core provider analyzes the tree and translates it to SQL. Execution is deferred — it happens on `ToList`, `First`, `Count`, `foreach`, etc.
@@ -492,7 +492,7 @@ Useful tools: `query.ToQueryString()` shows the SQL without executing the query;
 ### 11. What is cartesian explosion with Include and how does AsSplitQuery help?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Since EF Core 3.0, a query with `Include` becomes **a single SQL statement with JOINs** by default. If you include two or more collections at the same level, the rows multiply:
 
@@ -538,7 +538,7 @@ Often the best alternative is a projection of only the needed fields or a filter
 ### 12. How do you execute raw SQL safely in EF Core?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 For cases LINQ does not cover (CTEs, window functions, hints, stored procedures), there are:
 - `FromSql` / `FromSqlInterpolated` — a query returning entities;
@@ -581,7 +581,7 @@ More nuances:
 ### 13. How do transactions work in EF Core?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`SaveChanges` is atomic by default**: all `INSERT`/`UPDATE`/`DELETE` statements of one call run in a transaction — all or nothing. An explicit transaction is needed when **several** `SaveChanges` calls, raw SQL or `ExecuteUpdate` must be atomic together:
 
@@ -630,7 +630,7 @@ More details:
 ### 14. How do you implement optimistic concurrency (concurrency tokens)?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **The lost update problem:** two users read the same record, both modify it, and the second `SaveChanges` silently overwrites the first user's changes.
 
@@ -688,7 +688,7 @@ The alternative is pessimistic locking (`SELECT ... FOR UPDATE`, `UPDLOCK`) via 
 ### 15. What are ExecuteUpdate and ExecuteDelete and what are their pitfalls?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Since EF Core 7, a bulk change can be executed with **a single SQL command** without loading entities into memory:
 
@@ -738,7 +738,7 @@ In EF Core 10, `ExecuteUpdateAsync` also accepts a regular (non-expression) lamb
 ### 16. Compiled queries and DbContext pooling: how do they work and when do they really help?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Both techniques reduce **the CPU overhead of EF itself**, not database time, so they only pay off on hot paths with high RPS. Profile first.
 
@@ -779,7 +779,7 @@ In a typical API the main gains come from projections, `AsNoTracking`, indexes a
 ### 17. How do you model Value Objects: owned types, complex types and value conversions?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 In DDD, a **Value Object** (money, address, email) has no identity of its own and is compared by value. EF Core offers three tools for it.
 
@@ -825,7 +825,7 @@ Pitfalls:
 ### 18. How do you implement soft delete and multi-tenancy with global query filters?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **global query filter** is a condition that EF automatically adds to **every** query for an entity, including `Include` and navigation loading:
 
@@ -870,7 +870,7 @@ For multi-tenancy, a filter is a convenience, not a security boundary: for criti
 ### 19. What are EF Core interceptors and what are they used for?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Interceptors** let you intercept EF Core operations before and after they execute and modify them. The main types:
 
@@ -928,7 +928,7 @@ Compared to overriding `SaveChanges` in the context, interceptors are reusable, 
 ### 20. EF Core or Dapper: how do you choose and can you combine them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Dapper** is a micro-ORM: a set of extension methods on `IDbConnection` that runs your SQL and maps the results to objects. Its speed is close to raw ADO.NET, but there is no LINQ, change tracking, migrations or Unit of Work.
 

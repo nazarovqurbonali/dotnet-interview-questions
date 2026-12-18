@@ -51,7 +51,7 @@
 ### 1. Чаро тестҳои автоматӣ менависанд ва пирамидаи тестгузаронӣ чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Тестҳои автоматӣ — ин мушаххасоти иҷрошавандаи рафтори система мебошанд. Онҳо инҳоро медиҳанд:
 
@@ -87,7 +87,7 @@
 ### 2. Фарқи тестҳои unit, интегратсионӣ ва end-to-end дар чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 | | Unit | Интегратсионӣ | End-to-end |
 |---|---|---|---|
@@ -127,7 +127,7 @@ public void Total_with_discount_is_10_percent_lower_for_orders_above_1000()
 ### 3. Паттерни Arrange-Act-Assert чист ва тестҳоро чӣ тавр дуруст ном мегузоранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **AAA** тестро ба се қисм тақсим мекунад:
 - **Arrange** — омодасозӣ: сохтани SUT (system under test), вобастагиҳо ва маълумоти воридотӣ;
@@ -174,7 +174,7 @@ public void Withdraw_AmountExceedsBalance_ThrowsInvalidOperationException()
 ### 4. Фарқи атрибутҳои `Fact` ва `Theory` дар xUnit дар чист? Дар NUnit ҳаминро чӣ тавр мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 - **`[Fact]`** — тест бе параметрҳо: изҳороте, ки ҳамеша дуруст аст.
 - **`[Theory]`** — тести параметрдор: як мантиқ, маҷмӯаҳои зиёди маълумот. Ҳар маҷмӯа дар ҳисобот ҳамчун тест-кейси алоҳида нишон дода мешавад.
@@ -232,7 +232,7 @@ public class CheckoutRulesTests
 ### 5. Test doubles чистанд: фарқи dummy, stub, fake, mock ва spy дар чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Test double** (истилоҳи Ҷерард Месарош) — номи умумии объектест, ки дар тест вобастагии воқеиро иваз мекунад.
 
@@ -273,7 +273,7 @@ await email.Received(1).SendAsync(Arg.Is<string>(to => to.EndsWith("@mail.com"))
 ### 6. Бо Moq ва NSubstitute чӣ тавр кор мекунанд ва чиро mock кардан мумкин нест?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳар ду китобхона дар вақти иҷро класси proxy тавлид мекунанд (тавассути Castle DynamicProxy), ки интерфейсро амалӣ мекунад ё аз класс мерос мегирад ва даъватҳоро дастгир мекунад (intercept).
 
@@ -318,7 +318,7 @@ await mailer2.Received(1).SendAsync("ann@mail.com", Arg.Any<string>());
 ### 7. Коди асинхронӣ ва истисноҳоро чӣ тавр дуруст тест мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Қоидаҳо:
 
@@ -364,7 +364,7 @@ public async Task PlaceOrder_EmptyCart_Throws()
 ### 8. Давраи ҳаёти тестҳо ва fixtures дар xUnit чӣ гуна аст ва аз NUnit чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **xUnit барои ҳар тест нусхаи нави класси тестиро месозад.** Конструктор — ин setup, `Dispose`/`DisposeAsync` — teardown аст ва майдонҳои класс байни тестҳо «нашт» намекунанд. Саволи классикии «чӣ мешавад?»:
 
@@ -419,7 +419,7 @@ public class OrderRepositoryTests(PostgresFixture db) : IClassFixture<PostgresFi
 ### 9. Чиро mock кардан лозим аст ва чиро не?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ду мактаб вуҷуд дорад:
 - **лондонӣ (mockist)**: unit — ин класс аст, ҳамаи вобастагиҳои он бо mock-ҳо иваз карда мешаванд;
@@ -458,7 +458,7 @@ bus.Verify(b => b.Publish(It.Is<OrderPaid>(e => e.OrderId == 1)), Times.Once());
 ### 10. Code coverage чист ва чаро 100% фарогирӣ сифатро кафолат намедиҳад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Code coverage** (фарогирии код) — ҳиссаи коде, ки ҳангоми тестҳо иҷро шудааст. Метрикаҳои асосӣ:
 - **line coverage** — кадом сатрҳо иҷро шуданд;
@@ -500,7 +500,7 @@ public void Calculate_Works()
 ### 11. TDD чист ва кай худро сафед мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Test-Driven Development** — усулест, ки дар он тест **пеш аз** код, бо давраҳои кӯтоҳи **Red → Green → Refactor** навишта мешавад:
 
@@ -543,7 +543,7 @@ TDD махсусан дар куҷо хуб аст: мантиқи домен, �
 ### 12. Тестҳои интегратсионии ASP.NET Core-ро бо ёрии `WebApplicationFactory` чӣ тавр менависанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `WebApplicationFactory<TEntryPoint>` (бастаи `Microsoft.AspNetCore.Mvc.Testing`) барномаро **дар хотира** дар `TestServer` оғоз мекунад: DI, middleware, масиргузорӣ (routing), model binding, филтрҳо ва сериализатсияи воқеӣ — бе шабака ва порти воқеӣ. `CreateClient()` `HttpClient`-еро бармегардонад, ки дархостҳоро бевосита ба pipeline мефиристад.
 
@@ -596,7 +596,7 @@ public class OrdersApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 ### 13. Чаро EF Core InMemory барои тестҳо интихоби бад аст ва ба ҷои он чиро истифода бояд бурд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Провайдери `Microsoft.EntityFrameworkCore.InMemory` пойгоҳи маълумоти релятсионӣ нест, балки анбори объектҳо дар хотира аст. Худи дастаи EF Core онро барои тестгузаронӣ **тавсия намедиҳад**. Он чиро иҷро намекунад:
 
@@ -635,7 +635,7 @@ db.Database.EnsureCreated();
 ### 14. Кодеро, ки ба вақти ҷорӣ вобаста аст, чӣ тавр тест мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Даъвати бевоситаи `DateTime.Now`/`DateTime.UtcNow` кодро ғайридетерминистӣ мегардонад: тести «тахфиф то охири моҳ амал мекунад» рӯзи 31-ум меафтад, timeout-ҳо ва retry-ҳоро бошад, бояд тавассути `Task.Delay`-и воқеӣ санҷид — суст ва ноустувор.
 
@@ -687,7 +687,7 @@ public void Subscription_expires_exactly_at_end_date()
 ### 15. Тестҳои flaky чистанд, аз куҷо пайдо мешаванд ва бо онҳо чӣ тавр мубориза мебаранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Тести flaky** дар ҳамон як код гоҳ мегузарад, гоҳ меафтад. Зарари он аз он чи ба назар мерасад, бештар аст: даста ба аз нав оғоз кардани CI одат мекунад, build-ҳои сурхро нодида мегирад ва регрессияи воқеӣ аз назар дур мемонад.
 
@@ -728,7 +728,7 @@ await WaitUntilAsync(() => db.Orders.AnyAsync(o => o.Id == id), TimeSpan.FromSec
 ### 16. Изолятсия ва суръати тестҳои интегратсиониро бо пойгоҳи маълумоти воқеӣ чӣ тавр таъмин мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ду ҳадафи ба ҳам зид: тестҳо набояд маълумоти якдигарро бинанд, вале барои ҳар тест аз нав сохтани пойгоҳи маълумот хеле гарон аст. Стратегияҳои изолятсия:
 
@@ -774,7 +774,7 @@ public Task ResetAsync() => _respawner.ResetAsync(_connection);   // пеш аз
 ### 17. Тестҳои контрактӣ чистанд ва кай лозиманд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дар микросервисҳо тестҳои e2e-и ҳамаи сервисҳо якҷоя суст ва нозуканд, тестҳои як сервис бошанд, пай намебаранд, ки таъминкунандаи API номи майдонро иваз кардааст. **Тести контрактӣ** месанҷад, ки истеъмолкунанда (consumer) ва таъминкунанда (provider) формати ҳамкориро якхела мефаҳманд — бе оғози ҳамзамони ҳар ду.
 
@@ -816,7 +816,7 @@ await pact.VerifyAsync(async ctx =>
 ### 18. Mutation testing чист ва он чиро нишон медиҳад, ки аз рӯи coverage намоён нест?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Mutation testing** **сифати тестҳоро** арзёбӣ мекунад, на сифати кодро. Абзор (дар .NET — **Stryker.NET**) ба код тағйироти хурд ворид мекунад — **мутантҳо**: `>=` → `>`, `+` → `-`, `&&` → `||`, нест кардани даъвати метод, `true` → `false`, баргардонидани сатри холӣ — ва барои ҳар мутант тестҳоро иҷро мекунад:
 - тестҳо афтоданд — мутант **кушта шуд** (killed): тестҳо тағйири рафторро пай бурданд;
@@ -852,7 +852,7 @@ public static bool IsAdult(int age) => age >= 18;
 ### 19. Legacy-кодеро, ки тест надорад, чӣ тавр бо тестҳо фаро мегиранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дилеммаи legacy-код (Майкл Физерс): барои бехатар тағйир додани код тестҳо лозиманд, барои навиштани тестҳо бошад, кодро тағйир додан лозим аст. Равиш:
 
@@ -886,7 +886,7 @@ public Task Invoice_report_is_unchanged()
 ### 20. Архитектураи тестҳоро дар лоиҳаи калон чӣ тавр месохтед?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Қарорҳои асосӣ:
 

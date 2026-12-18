@@ -52,7 +52,7 @@
 ### 1. Tell me about yourself
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** this is not a request to recite your biography but a test of whether you can "sell" yourself briefly and in a structured way. A good answer is **1.5–2 minutes** following **present → past → future**: who you are now, what experience brought you here, why this position interests you.
 
@@ -79,7 +79,7 @@
 ### 2. Why do you want to work for us, and why .NET?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** motivation and evidence that you **prepared** — studied the product, the stack, the company's engineering blog. "I need a job" or "you pay well" signals low engagement. For "why .NET" you need a deliberate technical answer, not "it just happened".
 
@@ -106,7 +106,7 @@
 ### 3. Tell me about a bug you are proud of fixing
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** a **systematic approach to debugging** — how you reproduced it, narrowed the scope, tested hypotheses, not "I stared at it for a long time and found it". Plus what you did so it wouldn't happen again. Use **STAR**: Situation, Task, Action, Result.
 
@@ -133,7 +133,7 @@
 ### 4. How do you learn new technologies?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you can learn **independently and systematically**, not only when told to. Name concrete sources and show the cycle "read → tried → applied at work". In IT the stack changes every couple of years, so this is a key junior skill.
 
@@ -162,7 +162,7 @@
 ### 5. What do you do when you don't know how to solve a task? When do you ask for help?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** balance. It's bad when a junior **sits silently for three days**, and bad when they ask every 10 minutes without trying. A good answer is a **time-box**: try on your own for a limited time, then come with a specific question and what you've already checked.
 
@@ -189,7 +189,7 @@
 ### 6. How do you react to criticism in code review?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you separate **the code from yourself**, see review as a way to learn, but can politely argue when you disagree. Show that you draw conclusions and don't repeat the same issues.
 
@@ -216,7 +216,7 @@
 ### 7. Tell me about a mistake you made and what it taught you
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** **honesty and accountability**. Everyone makes mistakes; the question is whether you admit it, report it quickly, fix the consequences and change the process. Pick a real mistake with clear consequences, but not a disaster caused by negligence.
 
@@ -247,7 +247,7 @@
 ### 8. Tell me about a conflict with a colleague. How did you resolve it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you resolve conflicts **directly, calmly and on the merits**, looking for a shared interest rather than a win. Ideally the conflict was about work (approaches, priorities) and the outcome improved the process. Don't pick a story where you look perfect and the colleague is the villain.
 
@@ -274,7 +274,7 @@
 ### 9. You disagree with a technical decision made by the team or the lead. What do you do?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** the ability to **argue with data**, not opinion, and the **"disagree and commit"** principle: voice disagreement before the decision is made, then support it afterwards even if your option wasn't chosen. Sabotage or "I told you so" is worse than any architectural mistake.
 
@@ -301,7 +301,7 @@
 ### 10. Tell me about a time you missed a deadline or got an estimate wrong
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you **report risks early**, offer options (cut scope, move the date, add people) and improve your estimates. Missing a deadline is normal in itself; what's bad is when people find out on deadline day.
 
@@ -328,7 +328,7 @@
 ### 11. How do you prioritize when everything is urgent?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you don't try to do everything at once but assess **business impact and urgency**, agree on priorities transparently with the manager and communicate what's being postponed. Simple frameworks help: the Eisenhower matrix (important/urgent), impact vs effort.
 
@@ -355,7 +355,7 @@
 ### 12. Tell me about a production incident you handled
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** the order of actions under pressure: **restore service first** (mitigation), then look for the root cause; communication with stakeholders; working with metrics and logs; measures to prevent recurrence.
 
@@ -383,7 +383,7 @@
 ### 13. How do you give feedback in code review?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that your review **improves the code and helps people grow**, rather than boosting the reviewer's ego. Signs of good review: comments about the code, not the person; explaining "why"; separating blocking issues from minor ones (prefixes `nit:`, `question:`); automating style with linters; responding quickly.
 
@@ -410,7 +410,7 @@
 ### 14. How do you work with vague requirements and with the product owner?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you **don't write code based on guesses** but clarify requirements: ask about the business goal, edge cases, non-functional requirements (load, retention, security), record acceptance criteria and show intermediate results.
 
@@ -441,7 +441,7 @@
 ### 15. Tell me how you mentored a junior developer
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you **grow people rather than do the work for them**: set goals, give achievable tasks with gradually increasing difficulty, ask leading questions instead of handing out answers, give regular feedback and measure progress. A senior scales themselves through the team.
 
@@ -468,7 +468,7 @@
 ### 16. How did you convince the team or management that a technical change (tech debt) was needed?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you can **translate technical problems into business language**: money, feature lead time, risks, incidents. "The code is ugly" won't convince management, but "every feature in the payments module takes twice as long and accounts for 40% of incidents" will. Plus a phased plan rather than "let's rewrite everything".
 
@@ -495,7 +495,7 @@
 ### 17. Tell me about a major architectural decision and its trade-offs
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you make decisions **from requirements and constraints**, consider alternatives, understand the cost of the chosen option and validate the decision after rollout. If you can't name the downsides of your decision, you don't fully understand it.
 
@@ -522,7 +522,7 @@
 ### 18. How do you run a postmortem after an incident? What is a blameless culture?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** an understanding that incidents result from **systemic problems**, not a "bad person". A **blameless postmortem** looks at *how* the system allowed the error to happen, not *who* is to blame. If people are punished, they start hiding mistakes and the organization stops learning.
 
@@ -551,7 +551,7 @@
 ### 19. What do you do if a team member is performing noticeably below expectations?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you **first find out the cause** rather than jump to conclusions; talk to the person privately and specifically (facts, not labels); agree on clear expectations and support; involve the manager if the problem persists. A senior doesn't discuss a colleague behind their back and doesn't stay silent for months.
 
@@ -578,7 +578,7 @@
 ### 20. How do you say "no" to stakeholders?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** that you protect quality and realistic timelines, but do so **constructively**: not "no", but "yes, if…" or "here's what we can do instead". Understand the real need behind the request, show the cost and offer alternatives, leaving the final priority decision to the business.
 
@@ -605,7 +605,7 @@
 ### 21. What questions should you ask the interviewer, and how do you negotiate salary?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **What the interviewer is looking for:** "Do you have any questions for us?" is part of the evaluation. Having no questions looks like having no interest. Good questions show you're evaluating the company as carefully as it evaluates you.
 

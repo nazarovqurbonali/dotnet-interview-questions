@@ -51,7 +51,7 @@
 ### 1. Аутентификатсия аз авторизатсия чӣ фарқ дорад? Кай 401 ва кай 403 баргардонидан лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Аутентификатсия (authentication)** — санҷиши он ки **шумо кистед**: парол, токен, сертификат, cookie. Натиҷаи он дар ASP.NET Core — `ClaimsPrincipal` дар `HttpContext.User` бо маҷмӯи claim-ҳо (`sub`, `email`, `role`).
 
@@ -95,7 +95,7 @@ app.MapGet("/health", () => "ok").AllowAnonymous();
 ### 2. Сатрҳои пайвастшавӣ ва API-калидҳоро дар куҷо нигоҳ бояд дошт? Чаро на дар appsettings.json?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Сиррҳо (сатрҳои пайвастшавӣ, API-калидҳо, client secret-ҳо, калидҳои имзои JWT) **набояд дар `appsettings.json` дар git нигоҳ дошта шаванд**: репозиторийро ҳамаи таҳиягарон, CI ва fork-ҳо мебинанд, таърихи git бошад сиррро абадӣ нигоҳ медорад, ҳатто агар файлро баъдтар ислоҳ кунед. Ботҳо калидҳои нашршударо дар репозиторийҳои оммавӣ дар давоми чанд дақиқа меёбанд.
 
@@ -133,7 +133,7 @@ var cs = builder.Configuration.GetConnectionString("Default");   // код на�
 ### 3. Паролҳоро чӣ тавр дуруст нигоҳ бояд дошт? Чаро SHA-256 не ва salt барои чӣ лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Паролҳоро **ҳеҷ гоҳ** ба шакли матни кушода нигоҳ намедоранд ва **рамзгузорӣ** намекунанд: рамзгузорӣ баргардонпазир аст — калид нашт кард, ҳамаи паролҳо нашт карданд. Натиҷаи **функсияи яктарафаи суст бо salt**-ро нигоҳ медоранд.
 
@@ -179,7 +179,7 @@ bool ok = CryptographicOperations.FixedTimeEquals(attemptKey, stored.Key);   // 
 ### 4. SQL-инъексия чист? Кадоме аз ин дархостҳо осебпазиранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **SQL-инъексия** — тағйир додани маънои дархости SQL тавассути воридоти корбар, ки ба сатри дархост часпонида шудааст. Воридоти `' OR 1=1 --` шарти `WHERE Name = '...'`-ро ба шарти «ҳамеша дуруст» табдил медиҳад, `'; DROP TABLE Users; --` бошад фармони дуюмро иҷро мекунад. Оқибатҳо — нашти тамоми пойгоҳ, гузаштан аз логин, нест кардани маълумот.
 
@@ -220,7 +220,7 @@ Escape кардани нохунакҳо ва «рӯйхатҳои сиёҳ»-и
 ### 5. XSS чист ва дар ASP.NET Core аз он чӣ тавр бояд ҳифз шуд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **XSS (Cross-Site Scripting)** — ворид кардани JavaScript-и зараровар ба саҳифае, ки корбарони дигар мекушоянд. Скрипт дар контексти домени шумо иҷро мешавад: токенҳоро аз `localStorage` ва cookie-ҳои бе `HttpOnly` медуздад, аз номи қурбонӣ амал мекунад, формаҳоро иваз мекунад.
 
@@ -259,7 +259,7 @@ Escape кардани нохунакҳо ва «рӯйхатҳои сиёҳ»-и
 ### 6. Cookie ё токенҳо? JWT аз чӣ иборат аст ва оё рамзгузорӣ шудааст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Cookie-based.** Пас аз логин сервер cookie медиҳад ва браузер онро бо ҳар дархост ба домен **худкор** мефиристад. Дар ASP.NET Core дар cookie худи `ClaimsPrincipal` ҷойгир аст, ки бо Data Protection рамзгузорӣ шудааст (ё танҳо Id-и сессия, агар маълумот дар сервер бошад). Афзалиятҳо: байрақи `HttpOnly` (барои JS дастнорас), браузер онро худаш мефиристад ва пас аз мӯҳлат нест мекунад. Бекоркунӣ ройгон нест: бо пешфарз тамоми тикет дар cookie ҷойгир аст (stateless, 14 рӯз бо дарозкунии лағжанда), бинобар ин то анҷоми мӯҳлат эътибор дорад — мисли JWT. Барои бекоркунӣ сессияҳои серверӣ (`ITicketStore`), санҷиш дар `OnValidatePrincipal` ё санҷиши security stamp дар Identity лозим аст. Камбудиҳо: осебпазирӣ ба **CSRF** (SameSite ва antiforgery лозиманд), вобастагӣ ба домен, барои клиентҳои мобилӣ ва даъватҳои байнисервисӣ нороҳат.
 
@@ -293,7 +293,7 @@ payload: {"sub":"42","role":"admin","exp":1797000000}
 ### 7. CORS чист? Оё он API-и шуморо ҳифз мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Same-Origin Policy (SOP)** — қоидаи браузер: JS аз саҳифаи `https://app.com` ҷавобҳоро аз origin-и дигар (схема + хост + порт), масалан `https://api.com`, **хонда наметавонад**. **CORS (Cross-Origin Resource Sharing)** — механизмест, ки бо он сервер SOP-ро **суст мекунад**: бо сарлавҳаҳои `Access-Control-Allow-Origin` ва дигар ба браузер хабар медиҳад, ки ба кадом origin-ҳо хондани ҷавобҳояш иҷозат аст.
 
@@ -333,7 +333,7 @@ app.UseCors("spa");   // пас аз UseRouting, пеш аз UseAuthorization
 ### 8. HTTPS/TLS чиро кафолат медиҳад? HSTS чист ва кадом security-сарлавҳаҳоро бояд фиристод?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **HTTPS** — ин HTTP дар болои **TLS** аст, ки кафолат медиҳад:
 - **махфият** — трафик рамзгузорӣ шудааст, парол ё токенро дар Wi-Fi-и умумӣ хондан мумкин нест;
@@ -377,7 +377,7 @@ app.UseHttpsRedirection();    // redirect-и http → https (бо пешфарз
 ### 9. JWT-ро чӣ тавр дуруст валидатсия бояд кард? Кадом ҳамлаҳо мавҷуданд (alg: none, algorithm confusion)?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 ```csharp
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -423,7 +423,7 @@ JWT-и дурустро «бекор кардан» мумкин нест: са�
 ### 10. Refresh-токенҳо барои чӣ лозиманд, JWT-ро чӣ тавр бекор кардан мумкин аст ва SPA токенҳоро дар куҷо нигоҳ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Чаро ду токен.** JWT-ро то гузаштани мӯҳлаташ бекор кардан мумкин нест, бинобар ин **access token**-ро кӯтоҳмуддат (5–15 дақиқа) месозанд. То корбар ҳар 15 дақиқа аз нав ворид нашавад, ба ӯ **refresh token**-и дарозмуддат (рӯзҳо, ҳафтаҳо) медиҳанд, ки бо он ҷуфти нави токенҳоро мегиранд.
 
@@ -480,7 +480,7 @@ var tokens = await IssueTokensAsync(stored.UserId, stored.FamilyId, ct);   // ҷ
 ### 11. OAuth 2.0 vs OpenID Connect: кадом flow-ҳо мубрамянд ва ASP.NET Core Identity дар ин ҷо чӣ ҷой дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **OAuth 2.0** — протоколи **авторизатсияи вогузоршуда** (delegated authorization): клиент **access token** мегирад, то аз номи корбар ё аз номи худ ба API муроҷиат кунад. OAuth намегӯяд, ки корбар *кист*.
 
@@ -515,7 +515,7 @@ var tokens = await IssueTokensAsync(stored.UserId, stored.FamilyId, ct);   // ҷ
 ### 12. Авторизатсияи role-based, claims-based ва policy-based: фарқ дар чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дар ASP.NET Core ҳар се намуд дар як механизм сохта шудаанд — **policy**-ҳо (сиёсатҳо), ки аз талаботҳо (requirements) иборатанд ва онҳоро handler-ҳо месанҷанд.
 
@@ -569,7 +569,7 @@ public sealed class MinimumAgeHandler : AuthorizationHandler<MinimumAgeRequireme
 ### 13. CSRF чист ва ASP.NET Core аз он чӣ тавр ҳифз мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **CSRF (Cross-Site Request Forgery)** — ҳамлаест, ки дар он сайти зараровар браузери қурбониро маҷбур мекунад, ки ба сайти шумо дархост фиристад. Браузер cookie-ҳои домени шуморо **худкор илова мекунад** ва сервер дархостро қонунӣ мешуморад.
 
@@ -605,7 +605,7 @@ CORS аз CSRF ҳифз намекунад: POST-и оддии форма бе p
 ### 14. Rate limiting-ро дар ASP.NET Core чӣ тавр танзим бояд кард ва домҳои он кадоманд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Аз .NET 7 rate limiting дар фреймворк дарунсохт аст (`Microsoft.AspNetCore.RateLimiting`). Он аз тахмини паролҳо (brute force), сӯиистифодаи endpoint-ҳои гарон ва аз як клиенти «пурғавғо», ки захираҳои ҳамаи дигаронро мехӯрад, ҳифз мекунад.
 
@@ -657,7 +657,7 @@ app.MapPost("/login", Login).RequireRateLimiting("login");
 ### 15. Broken Access Control ва IDOR: аз таҳдиди №1 аз рӯи OWASP чӣ тавр системавӣ ҳифз бояд шуд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Broken Access Control** — категорияи A01 дар OWASP Top 10 (ҳам дар нашри 2021 ва ҳам дар 2025), ҳолати хусусии он — **BOLA/IDOR** — бошад дар OWASP API Security Top 10 ҷойи аввалро ишғол мекунад. **IDOR (Insecure Direct Object Reference)** — endpoint месанҷад, ки корбар аутентификатсия шудааст, вале намесанҷад, ки объект **ба ӯ тааллуқ дорад**.
 
@@ -697,7 +697,7 @@ app.MapGet("/orders/{id:int}", async (int id, ClaimsPrincipal user, AppDb db) =>
 ### 16. SSRF чист ва сервисеро, ки маълумотро аз URL-и корбар зеркашӣ мекунад, чӣ тавр ҳифз бояд кард?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **SSRF (Server-Side Request Forgery)** — ҳамлагар **сервери шуморо** маҷбур мекунад, ки дархости HTTP-ро ба суроғаи интихобкардаи ӯ иҷро кунад. Ҳадафҳои маъмул: «аватарро аз пайванд бор кардан», webhook-ҳо, воридот аз рӯи URL, тавлиди preview, рендери PDF аз HTML.
 
@@ -759,7 +759,7 @@ var handler = new SocketsHttpHandler
 ### 17. Десериализатсияи ноамн дар .NET чӣ хатар дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Десериализатсияи ноамн** — вазъиятест, ки дар он маълумоти корбар муайян мекунад, ки **объекти кадом тип** сохта мешавад. Ҳамлагар **gadget chain** интихоб мекунад — типҳои мавҷуда дар .NET ё китобхонаҳо, ки конструкторҳо, setter-ҳо ё callback-ҳояшон ҳангоми десериализатсия амалҳои хатарнок иҷро мекунанд, то **иҷрои дурдасти код (RCE)**. Payload-ҳои тайёрро ysoserial.net тавлид мекунад.
 
@@ -800,7 +800,7 @@ public abstract record Payment;
 ### 18. Data Protection API чист ва чаро пас аз deploy ба Kubernetes корбарон аз система «мебароянд»?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **ASP.NET Core Data Protection** — API-и криптографӣ барои ҳифзи маълумоте, ки ба клиент мераванд ва баъд бармегарданд: auth-cookie, antiforgery-токенҳо, TempData, токенҳои барқарор кардани парол ва тасдиқи email дар Identity. Рамзгузорӣ аутентификатсияшуда аст (бо пешфарз AES-256-CBC + HMACSHA256), калидҳоро фреймворк худаш идора мекунад.
 
@@ -847,7 +847,7 @@ builder.Services.AddDataProtection()
 ### 19. Чӣ тавр нагузорем, ки маълумоти ҳассос ба логҳо нашт кунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Логҳо — манбаи маъмули нашт: онҳоро одамони бештар мехонанд, онҳо дарозтар нигоҳ дошта мешаванд, ба Elasticsearch, Seq ё абр нусхабардорӣ мешаванд ва назар ба пойгоҳи асосӣ бадтар ҳифз шудаанд. Нашти маълумоти шахсӣ тавассути логҳо вайрон кардани GDPR ва қонунҳои шабеҳ аст.
 
@@ -895,7 +895,7 @@ static partial void LogRegistered(ILogger logger, [LogProperties] Customer custo
 ### 20. Осебпазириҳои вобастагиҳоро (supply chain) дар лоиҳаи .NET чӣ тавр идора бояд кард?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Қисми зиёди коди барнома — пакетҳои NuGet-и бегона, аз ҷумла транзитивӣ мебошанд. Осебпазирӣ дар вобастагӣ — осебпазирии шумост (Log4Shell-ро ба ёд оред). Дар OWASP Top 10:2025 ба ин категорияи алоҳида бахшида шудааст — Software Supply Chain Failures.
 

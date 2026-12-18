@@ -50,7 +50,7 @@
 ### 1. Separation of Concerns, coupling ва cohesion чистанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Separation of Concerns (SoC)** — принсипи тақсим кардани барнома ба қисмҳост, ки ҳар кадоме барои як «вазифа» ҷавобгар аст: коркарди HTTP, қоидаҳои бизнес, дастрасӣ ба маълумот, логгиронӣ. SoC асоси ҳамаи услубҳои меъморӣ аст: қабатҳо, модулҳо, микросервисҳо.
 
@@ -86,7 +86,7 @@ public class OrderService(INotificationSender sender) { }
 ### 2. Меъмории бисёрқабата (N-layer) чист ва layer аз tier чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Меъмории бисёрқабата** барномаро ба қабатҳои уфуқӣ бо масъулияти равшан тақсим мекунад. Варианти классикӣ се қабат дорад:
 
@@ -129,7 +129,7 @@ MyShop.sln
 ### 3. Мантиқи бизнес бояд дар куҷо бошад? Ин контроллер чӣ айб дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 ```csharp
 [HttpPost("{id}/pay")]
@@ -180,7 +180,7 @@ public async Task<IActionResult> Pay(int id, PayRequest request, CancellationTok
 ### 4. DTO барои чӣ лозим аст ва чаро аз API баргардондани EF-entity-ҳо дуруст нест?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **DTO (Data Transfer Object)** — объекти оддии бе рафтор аст, ки **шартномаи API**-ро тавсиф мекунад: чӣ тавассути шабака меояд ва меравад. EF-entity бошад **модели нигоҳдорӣ**-ро тавсиф мекунад. Сабабҳои тағйирёбии онҳо гуногунанд, бинобар ин онҳоро ҷудо нигоҳ медоранд.
 
@@ -223,7 +223,7 @@ public record UserResponse(Guid Id, string Email, string Name);   // хуруҷ
 ### 5. Монолит ё микросервисҳо: фарқ дар чист ва лоиҳаи навро аз чӣ бояд оғоз кард?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Монолит** — як барномаи ягонаи ҷойгиршаванда: як протсесс, одатан як пойгоҳи маълумот. **Микросервисҳо** — маҷмӯи сервисҳои мустақилона ҷойгиршаванда, ки ҳар яке масъулияти худ ва **пойгоҳи маълумоти худро** дорад; онҳо тавассути шабака (HTTP/gRPC, брокери паёмҳо) муошират мекунанд.
 
@@ -255,7 +255,7 @@ public record UserResponse(Guid Id, string Email, string Name);   // хуруҷ
 ### 6. Clean Architecture аз меъмории классикии сеқабата чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дар меъмории классикии сеқабата вобастагиҳо **аз боло ба поён** равонанд: UI → BLL → DAL. Мантиқи бизнес ба дастрасӣ ба маълумот вобаста аст, яъне ба EF Core ва схемаи пойгоҳи маълумот.
 
@@ -310,7 +310,7 @@ internal sealed class EfOrderRepository(ShopDbContext db) : IOrderRepository
 ### 7. Clean, Onion ва Hexagonal: портҳо, адаптерҳо ва қоидаи вобастагиҳо чистанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳар се услуб вариантҳои як ғоя мебошанд: **ядрои бизнес дар марказ, инфрасохтор дар берун, вобастагиҳо ба дарун равонанд**.
 
@@ -366,7 +366,7 @@ Assert.True(result.IsSuccessful);
 ### 8. Entity аз Value Object чӣ фарқ дорад? Ин код чиро чоп мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Entity** — объекте бо **ҳувият** (identity), ки дар тӯли тамоми умраш нигоҳ дошта мешавад, ҳатто агар ҳамаи атрибутҳояш тағйир ёбанд: муштарӣ насаб ва суроғаашро иваз кард — ин ҳамон `Customer` бо ҳамон Id аст. Баробарӣ аз рӯи идентификатор муайян мешавад; одатан тағйирпазир аст ва давраи ҳаёт дорад.
 
@@ -409,7 +409,7 @@ Value Object-ҳо **primitive obsession**-ро табобат мекунанд: 
 ### 9. Anemic vs Rich domain model: фарқ дар чист ва чаро модели анемикиро антипаттерн меноманд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Модели анемикӣ** — entity-ҳо танҳо маълумот доранд (`get; set;`-и оммавӣ) ва тамоми мантиқ дар сервисҳо (`OrderService`) аст. **Модели ғанӣ (rich domain model)** — entity худаш рафторро инкапсулятсия мекунад ва **инвариантҳои** худро ҳифз менамояд.
 
@@ -465,7 +465,7 @@ public class Order
 ### 10. Агрегат ва aggregate root чистанд? Сарҳадҳои агрегатро чӣ тавр муайян мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Агрегат** — кластери entity-ҳо ва value object-ҳои ба ҳам алоқаманд аст, ки **ҳамчун як воҳиди ягона** тағйир меёбад ва инвариантҳои худро худаш таъмин мекунад. **Aggregate root** — ягона entity-и агрегат, ки аз берун дастрас аст; ҳамаи тағйирот танҳо тавассути он мегузаранд.
 
@@ -510,7 +510,7 @@ public sealed class Order : AggregateRoot<OrderId>
 ### 11. CQRS чист? Оё барои он ду пойгоҳи маълумот лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **CQRS (Command Query Responsibility Segregation)** — тақсими модел ба **фармонҳо** (commands: ҳолатро тағйир медиҳанд ва ҳадди ақалро бармегардонанд, масалан Id) ва **дархостҳо** (queries: маълумотро мехонанд ва ҳеҷ чизро тағйир намедиҳанд). Ин инкишофи принсипи **CQS**-и Бертран Мейер аст, ки аз сатҳи метод ба сатҳи меъморӣ бардошта шудааст.
 
@@ -551,7 +551,7 @@ public sealed class GetOrderSummaryHandler(ShopDbContext db)
 ### 12. MediatR: чӣ медиҳад, чӣ камбудиҳо дорад ва оё умуман лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **MediatR** — китобхонаест, ки паттерни Mediator-ро дар дохили протсесс татбиқ мекунад: `mediator.Send(request)` ягона `IRequestHandler<TRequest, TResponse>`-ро меёбад, `Publish(notification)` бошад ҳамаи обуначиёни `INotificationHandler<T>`-ро даъват мекунад.
 
@@ -605,7 +605,7 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
 ### 13. Vertical Slice Architecture чист ва аз Clean Architecture чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Vertical Slice Architecture** (Ҷимми Богард) кодро **аз рӯи фичаҳо (use case-ҳо)** ташкил мекунад, на аз рӯи қабатҳои техникӣ. Ҳар бурида (slice) — дархост ё фармони пурра аст: endpoint, валидатсия, мантиқ, дастрасӣ ба маълумот, DTO — дар як папка ё ҳатто дар як файл.
 
@@ -661,7 +661,7 @@ public static class GetOrderById
 ### 14. Bounded Context ва Ubiquitous Language чистанд? Сарҳадҳои контекстҳоро чӣ тавр бояд ёфт?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Ubiquitous Language (забони ягона)** — луғати умумии таҳиягарон ва коршиносони соҳа, ки **ҳама ҷо** истифода мешавад: дар гуфтугӯҳо, талабот, тестҳо ва **дар код**. Агар бизнес гӯяд «бозгардонии пулро расмӣ кардан», дар код бояд `order.RequestRefund()` бошад, на `UpdateStatus(5)`.
 
@@ -691,7 +691,7 @@ public static class GetOrderById
 ### 15. Рӯйдодҳои домениро чӣ тавр татбиқ мекунанд? Domain events аз integration events чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Domain event** — далелест, ки дар домен рух додааст, дар замони гузашта: `OrderPaid`, `CustomerRelocated`. Он **дар дохили** bounded context истифода мешавад, то ба тағйирот бе вобастагии сахти агрегатҳо вокуниш нишон диҳем: «ҳангоми пардохти фармоиш бонус ҳисоб кардан».
 
@@ -740,7 +740,7 @@ public override async Task<int> SaveChangesAsync(CancellationToken ct = default)
 ### 16. Монолити модулӣ: онро дар .NET чӣ тавр бояд сохт ва кай микросервисҳоро ҷудо кардан лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Монолити модулӣ** — як барномаи ягонаи ҷойгиршаванда, ки ба **модулҳо аз рӯи имкониятҳои бизнес** (bounded contexts) бо сарҳадҳои қатъӣ тақсим шудааст: Orders, Catalog, Payments. Ин муросо байни соддагии монолит ва мустақилияти микросервисҳост.
 
@@ -778,7 +778,7 @@ public interface IOrdersModuleApi
 ### 17. Event Sourcing чист ва кай онро истифода набурдан беҳтар аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Event Sourcing** — тарзи нигоҳдорӣ, ки дар он манбаи ҳақиқат **на ҳолати ҷорӣ, балки пайдарпайии рӯйдодҳо** аст: `AccountOpened`, `MoneyDeposited(100)`, `MoneyWithdrawn(30)`. Ҳолат бо «бозпахш»-и рӯйдодҳо (rehydration) ҳосил мешавад. Рӯйдодҳо танҳо илова мешаванд (append-only) ва ҳеҷ гоҳ тағйир дода намешаванд.
 
@@ -835,7 +835,7 @@ public sealed class BankAccount
 ### 18. Системаи legacy-ро чӣ тавр бояд инкишоф дод? Паттерни Strangler Fig чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Strangler Fig** (Мартин Фаулер) — ивазкунии тадриҷии системаи legacy: системаи нав системаи кӯҳнаро «печонида», функсионалро қисм ба қисм аз худ мекунад, то даме ки кӯҳнаро хомӯш кардан мумкин шавад. Алтернатива — **big bang rewrite** — аксар вақт ноком мешавад: солҳо бе арзиши бизнесӣ, дар ҳоле ки системаи кӯҳна дар ин муддат тағйир ёфтанро идома медиҳад.
 
@@ -879,7 +879,7 @@ public sealed class BankAccount
 ### 19. Меъмориро чӣ тавр интихоб ва қарорҳоро чӣ тавр сабт бояд кард? ADR чист ва кай Clean/DDD/CQRS/микросервисҳо зиёдатӣ (overkill) мебошанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **ADR (Architecture Decision Record)** — ҳуҷҷати кӯтоҳ дар бораи як қарори муҳими меъморӣ: контекст, вариантҳои баррасишуда, қарор ва **оқибатҳо**. Он дар репозиторий дар паҳлӯи код нигоҳ дошта мешавад (`docs/adr/0012-modular-monolith.md`), аз code review мегузарад ва баъдан аз нав навишта намешавад: ҳангоми бознигарӣ ADR-и нав бо статуси «Supersedes ADR-0012» сохта мешавад.
 

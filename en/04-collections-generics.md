@@ -51,7 +51,7 @@
 ### 1. What is the difference between an array and `List<T>`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **array (`T[]`)** is a contiguous block of memory with a fixed length: the length is set on creation and never changes. The array itself is a reference type, but value-type elements are stored directly inside it, without separate objects.
 
@@ -94,7 +94,7 @@ One more difference: arrays of reference types are covariant (`object[] a = new 
 ### 2. What are the main collections in .NET and what is the complexity of their operations?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | Collection | Internals | Main operations |
 |---|---|---|
@@ -136,7 +136,7 @@ Console.WriteLine(stack.Pop());       // second
 ### 3. What are generics and why do we need them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Generics** (.NET 2.0) are types and methods with type parameters: `List<T>`, `Dictionary<TKey,TValue>`, `T Max<T>(T a, T b)`. They solve three problems of non-generic collections like `ArrayList`, which stored everything as `object`:
 
@@ -177,7 +177,7 @@ Classes, structs, interfaces, delegates (`Func<T, TResult>`) and methods can be 
 ### 4. What does the collection interface hierarchy look like, and which type should methods accept and return?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 ```text
 IEnumerable<T>              // iteration only (foreach); may be lazy
@@ -225,7 +225,7 @@ void Print(IEnumerable<int> items)
 ### 5. What is the difference between `IEnumerable<T>` and `IQueryable<T>`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Both interfaces describe a sequence and support **deferred execution**, but they work differently:
 
@@ -265,7 +265,7 @@ More details in [05. Delegates, Events and LINQ](05-delegates-linq.md) and [09. 
 ### 6. What happens if you modify a collection during `foreach`? How do you remove items correctly?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `foreach` over a `List<T>` uses a struct enumerator that remembers the list's `_version` field when created. Any change — `Add`, `Remove`, `Insert`, `Clear` and even **writing through the indexer** `list[i] = x` — increments `_version`, and the next `MoveNext()` throws `InvalidOperationException: Collection was modified`.
 
@@ -305,7 +305,7 @@ Nuances:
 ### 7. How do you work correctly with `Dictionary<TKey,TValue>` and `HashSet<T>`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`Dictionary<TKey,TValue>`** stores key–value pairs with unique keys and finds a value by key in **O(1)** on average. **`HashSet<T>`** is the same hash table without values: a set of unique elements with a fast `Contains`.
 
@@ -357,7 +357,7 @@ Console.WriteLine(seen.Add(42));             // False — the duplicate wasn't a
 ### 8. How does `List<T>` grow? What is Capacity and what does the code print?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 ```csharp
 var list = new List<int>();
@@ -391,7 +391,7 @@ Console.WriteLine(list.Capacity);    // 8 — Clear doesn't release the array
 ### 9. How does `Dictionary<TKey,TValue>` work internally? How are collisions resolved?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Internally there are two arrays of the same (prime) length: `int[] _buckets` and `Entry[] _entries`, where `Entry` is a struct `{ uint hashCode; int next; TKey key; TValue value; }`.
 
@@ -432,7 +432,7 @@ while (i >= 0)
 ### 10. What is the contract of `Equals` and `GetHashCode`? What happens if you mutate a key stored in a collection?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **The contract:**
 1. If `a.Equals(b)`, then `a.GetHashCode() == b.GetHashCode()`. The reverse isn't required — collisions are allowed.
@@ -478,7 +478,7 @@ Keep in mind that `HashCode.Combine` and string hashes are randomized per proces
 ### 11. How do `SortedDictionary`, `SortedList`, `SortedSet` and `PriorityQueue` differ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | Collection | Internals | Complexity | When to use |
 |---|---|---|---|
@@ -526,7 +526,7 @@ static IEnumerable<int> TopK(IEnumerable<int> source, int k)
 ### 12. How does `yield return` work and what are its pitfalls?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The compiler turns a method with `yield return` (an iterator) into a hidden class — a **state machine** implementing `IEnumerable<T>` and `IEnumerator<T>`. Local variables become fields, and `MoveNext()` contains a `switch` on the state number: each call runs the code up to the next `yield return` and "freezes".
 
@@ -579,7 +579,7 @@ For asynchronous data streams there's `IAsyncEnumerable<T>`: `yield return` insi
 ### 13. Which constraints can you put on generics and why?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Constraints tell the compiler which operations are available on `T` and prevent unsuitable type arguments:
 
@@ -635,7 +635,7 @@ An interface constraint on a value type (`where T : IComparable<T>`) lets you ca
 ### 14. What are covariance and contravariance (`in`/`out`)?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Variance determines whether you can use `I<Derived>` where `I<Base>` is expected, or vice versa:
 
@@ -679,7 +679,7 @@ Rules:
 ### 15. How does the CLR implement generics? How does reification in .NET differ from type erasure in Java?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Java — type erasure:** type-parameter information is erased at compile time. At run time, `List<String>` and `List<Integer>` are the same `List` of objects; primitives can't be type arguments (only boxed `Integer`), and you can't write `new T()`, `T[]` or check `instanceof List<String>`.
 
@@ -720,7 +720,7 @@ static class TypeCache<T>
 ### 16. How do concurrent collections work internally and what are their pitfalls?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `System.Collections.Concurrent`: `ConcurrentDictionary`, `ConcurrentQueue`, `ConcurrentStack`, `ConcurrentBag`, `BlockingCollection`; for asynchronous producer/consumer there's `System.Threading.Channels`.
 
@@ -757,7 +757,7 @@ public Task<Config> GetConfigAsync(string tenant) =>
 ### 17. How do read-only, immutable and frozen collections differ? When should you use each?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Read-only** (`IReadOnlyList<T>`, `ReadOnlyCollection<T>`, `AsReadOnly()`) is a **view** over a mutable collection. The reader can't change it, but the owner can, and the reader sees the changes. `IReadOnlyList<T>` is just a compiler restriction: the object can be cast back to `List<T>`.
 
@@ -802,7 +802,7 @@ FrozenDictionary<string, int> codes = new Dictionary<string, int>
 ### 18. How do you reduce allocations when working with collections: `ArrayPool<T>`, `Span<T>`, `CollectionsMarshal`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Temporary buffers per request (`byte[]` for I/O, `char[]` for formatting) put pressure on the GC, and arrays of 85,000 bytes or more go to the LOH and trigger Gen 2 collections.
 
@@ -865,7 +865,7 @@ Confirm the effect with measurements: BenchmarkDotNet with `[MemoryDiagnoser]`, 
 ### 19. Where do boxing and unnecessary allocations hide when working with collections?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **1. Enumerator boxing.** `List<T>`, `Dictionary` and `HashSet` have struct enumerators, so `foreach` over the concrete type allocates nothing. Through the `IEnumerable<T>` interface, however, the enumerator is boxed on the heap, and `MoveNext`/`Current` become interface calls that can't be inlined:
 
@@ -904,7 +904,7 @@ How to find them: BenchmarkDotNet with `[MemoryDiagnoser]`, allocation profilers
 ### 20. How do you implement an LRU cache with O(1) operations?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An LRU (Least Recently Used) cache evicts the entry that hasn't been accessed for the longest time when it's full. `Get` and `Put` must run in O(1).
 

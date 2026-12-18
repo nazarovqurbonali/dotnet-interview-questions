@@ -51,7 +51,7 @@
 ### 1. Чем вертикальное масштабирование отличается от горизонтального?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Масштабируемость** — способность системы выдерживать растущую нагрузку за счёт добавления ресурсов, без переписывания архитектуры. Не путайте с производительностью: производительность — как быстро обрабатывается один запрос, масштабируемость — как растёт пропускная способность при добавлении ресурсов.
 
@@ -98,7 +98,7 @@ spec:
 ### 2. Что такое stateless-сервис и что в ASP.NET Core мешает запустить несколько инстансов?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Stateless-сервис** не хранит состояние клиента между запросами в памяти процесса или на локальном диске. Любой запрос может обработать любой инстанс, поэтому инстансы можно добавлять, убивать и перезапускать без потери данных. Состояние живёт во внешних хранилищах (БД, Redis, blob storage) или приходит в самом запросе (JWT).
 
@@ -140,7 +140,7 @@ builder.Services.AddDataProtection()
 ### 3. Что делает балансировщик нагрузки? Алгоритмы балансировки и разница L4 и L7
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Load balancer** распределяет запросы между инстансами, выводит из ротации упавшие (по **health checks**) и даёт единую точку входа, часто вместе с TLS termination.
 
@@ -189,7 +189,7 @@ builder.Services.AddDataProtection()
 ### 4. Что такое CDN и как сжатие ответов ускоряет доставку контента?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **CDN (Content Delivery Network)** — сеть edge-серверов (PoP) по всему миру, которые кэшируют контент рядом с пользователем. Через DNS/anycast запрос попадает на ближайший edge: при cache hit ответ приходит за 10–30 мс вместо 150+ мс до origin на другом континенте; при miss edge забирает контент с origin (pull CDN) и кэширует его.
 
@@ -228,7 +228,7 @@ app.MapStaticAssets(); // .NET 9+: статика сжата заранее, fin
 ### 5. Какие уровни кэширования бывают в веб-системе?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Кэш может стоять на каждом шаге пути запроса. Чем ближе к пользователю, тем дешевле попадание, но тем сложнее инвалидация и выше риск отдать устаревшие данные.
 
@@ -276,7 +276,7 @@ app.MapPost("/catalog/items", async (NewItem item, IOutputCacheStore cache, Canc
 ### 6. Где хранить файлы пользователей: в БД, на диске сервера или в blob storage?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | Вариант | Плюсы | Минусы |
 |---|---|---|
@@ -320,7 +320,7 @@ app.MapPost("/files/upload-url", (BlobServiceClient blobs) =>
 ### 7. Что такое SLA, SLO и SLI? Сколько простоя допускают «три девятки»?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **SLI (Service Level Indicator)** — измеряемая метрика: доля успешных запросов, доля запросов быстрее 300 мс.
 - **SLO (Service Level Objective)** — внутренняя цель для SLI за период: «99,9% запросов успешны за 30 дней».
@@ -362,7 +362,7 @@ SLO: SLI ≥ 99,9% за скользящие 30 дней → error budget ≈ 43
 ### 8. Что не так с `new HttpClient()` на каждый запрос? Как работают пулы соединений HttpClient и ADO.NET?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 ```csharp
 public async Task<string> GetRateAsync(string currency)
@@ -415,7 +415,7 @@ public sealed class RatesClient(HttpClient http)
 ### 9. Чем плоха OFFSET-пагинация и что такое keyset (cursor) пагинация?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **OFFSET/LIMIT** (`Skip/Take` в EF Core) прост и позволяет перейти на страницу N, но:
 1. **Сложность O(offset + limit):** БД читает и отбрасывает все предыдущие строки. Страница 1 — 2 мс, страница 50 000 — секунды.
@@ -462,7 +462,7 @@ var items = await db.Orders
 ### 10. Как правильно измерить производительность кода? Почему Stopwatch врёт и зачем BenchmarkDotNet?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `Stopwatch` вокруг цикла даёт случайные цифры, потому что:
 - **JIT и tiered compilation:** первый вызов включает JIT-компиляцию, затем метод перекомпилируется из Tier 0 в оптимизированный Tier 1 (с Dynamic PGO, включённым по умолчанию с .NET 8) — вы меряете то один машинный код, то другой.
@@ -519,7 +519,7 @@ public class ConcatBenchmarks
 ### 11. Как работает rate limiting? Сравните fixed window, sliding window и token bucket
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Rate limiting** защищает от злоупотреблений и DDoS, честно делит ресурсы между клиентами и бережёт дорогие зависимости. При превышении лимита — `429 Too Many Requests` с заголовком `Retry-After`.
 
@@ -570,7 +570,7 @@ app.MapPost("/api/orders", CreateOrder).RequireRateLimiting("per-user");
 ### 12. Как сделать полнотекстовый поиск? Почему не `LIKE '%…%'` и когда нужен Elasticsearch?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `LIKE '%кроссовки%'` с ведущим `%` не может использовать B-tree индекс — это полный проход таблицы. Кроме того, нет морфологии («кроссовок» ≠ «кроссовки»), ранжирования по релевантности, устойчивости к опечаткам и фасетов.
 
@@ -610,7 +610,7 @@ LIMIT 20;
 ### 13. Как масштабировать базу данных: read replicas, партиционирование, шардинг?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Двигаются от дешёвого к дорогому:
 
@@ -655,7 +655,7 @@ DROP TABLE events_2025_12;
 ### 14. Как делать back-of-the-envelope оценки нагрузки и объёма данных?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Цель оценки — не точность, а **порядок величины**, который определяет архитектуру: хватит ли одного PostgreSQL, нужен ли кэш, сколько инстансов. Допущения проговаривают вслух.
 
@@ -697,7 +697,7 @@ DROP TABLE events_2025_12;
 ### 15. CAP и PACELC: что они говорят на самом деле? Какие модели согласованности бывают?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **CAP:** при **сетевом разделении (Partition)** распределённая система должна выбрать между **Consistency** (линеаризуемость: любое чтение видит последнюю запись) и **Availability** (любой запрос к живому узлу получает не-ошибочный ответ). Разделения в реальных сетях неизбежны, поэтому «выберите 2 из 3» — упрощение: распределённой «CA»-системы не бывает, реальный выбор — **C или A во время разделения**.
 - **CP:** etcd, ZooKeeper, Consul (кворум через Raft/ZAB) — сторона меньшинства перестаёт обслуживать запросы.
@@ -734,7 +734,7 @@ var response = await container.ReadItemAsync<Order>(id, new PartitionKey(custome
 ### 16. Под нагрузкой p99 вырос с 50 мс до 3 с, а CPU — 20%. Как найти узкое место в ASP.NET Core API?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Высокая задержка при низком CPU означает, что запросы **ждут**, а не вычисляют: потоков, соединений, блокировок или медленной зависимости. Действую по шагам, не угадывая:
 
@@ -775,7 +775,7 @@ app.MapGet("/report/{id}", async (int id, ReportService s, CancellationToken ct)
 ### 17. Как структурировать ответ на system design интервью?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 На интервью 45–60 минут, и оценивают не «правильную» архитектуру (её нет), а **ход мысли и аргументацию компромиссов**. Рабочая структура:
 
@@ -808,7 +808,7 @@ app.MapGet("/report/{id}", async (int id, ReportService s, CancellationToken ct)
 ### 18. Спроектируйте сервис коротких ссылок (URL shortener)
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **1. Требования.**
 - Функциональные: создать короткую ссылку для длинного URL (опционально — свой алиас и срок жизни); `GET /{code}` → редирект; статистика переходов.
@@ -893,7 +893,7 @@ static string ToBase62(long value)
 ### 19. Спроектируйте систему уведомлений (push, email, SMS, in-app)
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **1. Требования.**
 - Функциональные: другие сервисы отправляют уведомления по событиям («заказ отправлен»); маркетинговые рассылки по сегментам; каналы — push (FCM/APNs), email, SMS и in-app в реальном времени; шаблоны и локализация; настройки пользователя (отписка, тихие часы); статусы доставки.
@@ -979,7 +979,7 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
 ### 20. Спроектируйте оформление заказа с оплатой так, чтобы деньги никогда не списались дважды
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **1. Требования.**
 - Функциональные: оформить заказ из корзины, зарезервировать товар, списать оплату через внешнего платёжного провайдера (PSP: Stripe, Adyen), подтвердить заказ и уведомить клиента; отмена и возврат.

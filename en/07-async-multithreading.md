@@ -51,7 +51,7 @@
 ### 1. What is the difference between a process and a thread? What are multithreading, parallelism and asynchrony?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **process** is an instance of a running program with its own isolated address space, handles and at least one thread. Processes are isolated: one crashing doesn't take down another; data is exchanged via IPC (pipes, sockets, shared memory).
 
@@ -79,7 +79,7 @@ The main trap: **asynchrony ≠ multithreading**. `await httpClient.GetAsync(url
 ### 2. What is the difference between Thread, ThreadPool and Task?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **`Thread`** is a wrapper over an OS thread. It gives full control (priority, foreground/background, name), but creating one is expensive: a kernel object, a stack, load on the scheduler. Rarely needed — for example, for a long-lived dedicated thread.
 - **`ThreadPool`** is a pool of pre-created, reused threads. The CLR adjusts their number itself (the hill climbing algorithm). Starting short work items is cheap, but pool threads must not be blocked for long.
@@ -118,7 +118,7 @@ Trap: an unhandled exception in a `Thread` or `QueueUserWorkItem` terminates the
 ### 3. How do async and await work? What can an async method return?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `async` is a modifier that allows `await` inside the method and makes the compiler rewrite the method into a state machine. By itself, `async` **does not make a method asynchronous** and does not create threads.
 
@@ -161,7 +161,7 @@ An exception inside an async method is not thrown at the call site: it is stored
 ### 4. What is a race condition and how does lock protect against it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **race condition** is a bug where the result depends on the order in which threads access shared data. The classic example is a non-atomic "read → modify → write" operation:
 
@@ -204,7 +204,7 @@ For a simple counter, `Interlocked.Increment(ref _count)` is better — atomic a
 ### 5. Why is async void dangerous and when is it acceptable?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An `async void` method cannot be awaited, so:
 1. **Exceptions cannot be caught** by the caller. They are raised on the `SynchronizationContext` that was active when the method started, and if there is none (ASP.NET Core, console, worker) — directly on the thread pool, which **crashes the whole process**.
@@ -243,7 +243,7 @@ Both calls return before the operations complete, and exceptions crash the proce
 ### 6. How long will this code take? Task.WhenAll and Task.WhenAny
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 ```csharp
 async Task<int> GetAsync(int value)
@@ -296,7 +296,7 @@ If one task fails, the others are **not cancelled** — they keep running.
 ### 7. What is a CancellationToken and how do you implement cancellation correctly?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Cancellation in .NET is **cooperative**: an operation cannot be "killed" from the outside; you can only ask it to stop, and the code itself checks for that request.
 
@@ -349,7 +349,7 @@ Best practices:
 ### 8. What does the compiler turn an async method into? What does await actually do?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The compiler rewrites an async method into a **state machine** — a struct (in Release; a class in Debug) implementing `IAsyncStateMachine`. Local variables become its fields, the method body is split at the `await` points into states inside `MoveNext()`, and `AsyncTaskMethodBuilder<T>` creates and completes the returned `Task`.
 
@@ -389,7 +389,7 @@ Practical takeaways: every async method has overhead (state machine, builder), s
 ### 9. What is SynchronizationContext and why do we need ConfigureAwait(false)?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `SynchronizationContext` is an abstraction for "where to run the continuation". Implementations:
 - **WPF/WinForms/MAUI** — the continuation is sent back to the UI thread (only it may touch controls);
@@ -431,7 +431,7 @@ Nuances: if the task has already completed, `ConfigureAwait(false)` changes noth
 ### 10. Why do .Result and .Wait() lead to deadlocks?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The classic scenario (WPF/WinForms or classic ASP.NET):
 
@@ -476,7 +476,7 @@ In **ASP.NET Core** there is no context, so there is no classic deadlock. But sy
 ### 11. Monitor, Mutex, Semaphore, SemaphoreSlim, ReaderWriterLockSlim — what is the difference and which one to choose?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | Primitive | Scope | Characteristics |
 |---|---|---|
@@ -526,7 +526,7 @@ Nuances:
 ### 12. Why is count++ not thread-safe? Interlocked and concurrent collections
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `count++` is three operations: read the value, increment it, write it back. In between, another thread can write its own value, and one increment is lost (a lost update).
 
@@ -566,7 +566,7 @@ The regular `List<T>` and `Dictionary<TKey, TValue>` are **not thread-safe** for
 ### 13. How does ValueTask differ from Task and when should you use it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `Task<T>` is a class: an async method returning `Task<T>` usually allocates an object on the heap (except for a small set of cached values). `ValueTask<T>` is a struct that holds **either** a ready result `T`, **or** a `Task<T>`, **or** an `IValueTaskSource<T>`. If the method often completes **synchronously** (a cache, an already filled buffer), there is no allocation.
 
@@ -612,7 +612,7 @@ When to use it:
 ### 14. What are IAsyncEnumerable and await foreach?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `IAsyncEnumerable<T>` (C# 8) is an asynchronous stream of items, where each next item can be obtained asynchronously. Essentially it is "`IEnumerable` + `await`": a method with `async` and `yield return` produces items as they become ready, and the consumer reads them with `await foreach`.
 
@@ -664,7 +664,7 @@ Nuances:
 ### 15. Parallel.ForEach, PLINQ, Parallel.ForEachAsync or Task.WhenAll: what to choose for CPU-bound and I/O-bound work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The key question is **what the time is spent on**.
 
@@ -706,7 +706,7 @@ Trade-offs: `SemaphoreSlim` + `WhenAll` gives fine-grained control but creates a
 ### 16. What is the .NET memory model and volatile? Why does code work in Debug but hang in Release?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The compiler, the JIT and the CPU are allowed to **reorder** reads and writes and **cache** values in registers as long as this doesn't change the behavior of a *single-threaded* program. In multithreaded code this leads to surprises:
 
@@ -749,7 +749,7 @@ A classic debate is double-checked locking: according to the ECMA-335 specificat
 ### 17. What is thread pool starvation, how do you diagnose and fix it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Starvation** is a situation where all pool threads are busy (usually blocked) while the work queue keeps growing. Above the minimum, the pool adds threads gradually (hill climbing and the starvation detection mechanism inject them with a delay), so the service "freezes".
 
@@ -789,7 +789,7 @@ In .NET 9+ the same data is available as the `dotnet.thread_pool.queue.length` a
 ### 18. How do you build a producer/consumer with System.Threading.Channels?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `Channel<T>` is a thread-safe asynchronous "writer → reader" queue. Unlike `BlockingCollection`, waiting doesn't block a thread, and unlike `ConcurrentQueue`, a reader can asynchronously wait for new items.
 
@@ -835,7 +835,7 @@ Limitations: the channel lives **in process memory** — on a crash or deploymen
 ### 19. What is System.Threading.Lock in .NET 9 and why is it better than lock(object)?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 .NET 9 / C# 13 introduced a dedicated type for mutual exclusion — `System.Threading.Lock`. If the expression in a `lock` statement is of type `Lock`, the compiler generates a call to `EnterScope()` instead of `Monitor.Enter/Exit`:
 
@@ -879,7 +879,7 @@ Traps:
 ### 20. ExecutionContext and AsyncLocal&lt;T&gt;: how does context "flow" through await?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `ExecutionContext` is a container of ambient data for a logical flow of execution. If `SynchronizationContext` is about *where* to run the continuation, `ExecutionContext` is about *with what data*. It is captured on `await`, `Task.Run`, `ThreadPool.QueueUserWorkItem`, timer creation, and restored in the continuation, whatever thread it runs on. `ConfigureAwait(false)` does **not** affect it.
 

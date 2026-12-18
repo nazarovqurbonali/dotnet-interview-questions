@@ -51,7 +51,7 @@
 ### 1. Что такое middleware и request pipeline? Чем отличаются Use, Run и Map?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Request pipeline** — цепочка компонентов (**middleware**), через которую проходит каждый HTTP-запрос. Каждый middleware получает `HttpContext` и делегат `next`: он может выполнить код до и после следующего компонента или **прервать** цепочку (short-circuit), не вызывая `next`.
 
@@ -110,7 +110,7 @@ app.MapControllers();
 ### 2. Что такое Dependency Injection и чем отличаются Transient, Scoped и Singleton?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Dependency Injection** — объект не создаёт зависимости сам (`new SmtpClient()`), а получает их извне, обычно через конструктор. Это реализация принципа Dependency Inversion: код зависит от абстракций, реализации легко подменить (например, моками в тестах), а созданием и временем жизни объектов управляет контейнер (`IServiceCollection` → `IServiceProvider`).
 
@@ -149,7 +149,7 @@ public class OrderService(IOrderRepository repo, IEmailSender email) : IOrderSer
 ### 3. Что такое REST? Какие HTTP-методы безопасные и идемпотентные?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **REST** (Representational State Transfer, Рой Филдинг, 2000) — архитектурный стиль, а не протокол. Его основные ограничения:
 - **client-server** — клиент и сервер разделены и развиваются независимо;
@@ -185,7 +185,7 @@ URL описывают **ресурсы (существительные)**, а �
 ### 4. Какие HTTP status codes нужно знать и когда какой возвращать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Коды делятся на классы: **2xx** — успех, **3xx** — перенаправление, **4xx** — ошибка клиента, **5xx** — ошибка сервера. Минимальный набор для API:
 
@@ -232,7 +232,7 @@ app.MapGet("/api/orders/{id:int}", async Task<Results<Ok<OrderDto>, NotFound>> (
 ### 5. Controllers или Minimal APIs: в чём разница и что выбрать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Controllers** — классический подход MVC: классы, наследующие `ControllerBase`, с атрибутами `[ApiController]`, `[Route]`, `[HttpGet]`. **Minimal APIs** (.NET 6+) — эндпоинты в виде лямбд или методов, привязанных к маршруту напрямую.
 
@@ -277,7 +277,7 @@ public class ProductsController(IProductService service) : ControllerBase
 ### 6. Как работают model binding и валидация?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Model binding** заполняет параметры action или эндпоинта данными из HTTP-запроса. Источники:
 
@@ -334,7 +334,7 @@ public class UsersController : ControllerBase
 ### 7. Что такое CORS и как его настроить?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Браузер применяет **Same-Origin Policy**: JavaScript со страницы `https://app.example.com` не может прочитать ответ от `https://api.example.com`, потому что origin (схема + домен + порт) отличается. **CORS (Cross-Origin Resource Sharing)** — механизм, которым сервер через заголовки сообщает браузеру, каким origin это разрешено.
 
@@ -378,7 +378,7 @@ app.UseAuthorization();
 ### 8. Как работает routing в ASP.NET Core?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 С ASP.NET Core 3.0 используется **endpoint routing**, разделённый на два этапа:
 1. `UseRouting` **сопоставляет** запрос с endpoint и сохраняет его в `HttpContext` (`GetEndpoint()`), но не выполняет.
@@ -422,7 +422,7 @@ public class OrdersController : ControllerBase
 ### 9. Что такое captive dependency и как использовать scoped-сервис внутри singleton?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Captive dependency** — сервис с длинным временем жизни «захватывает» зависимость с более коротким. Классика — singleton, принимающий scoped `DbContext`: контекст создаётся один раз и живёт до остановки приложения.
 
@@ -476,7 +476,7 @@ public class PriceCache(IServiceScopeFactory scopeFactory) : IPriceCache
 ### 10. Что будет, если зарегистрировать несколько реализаций одного интерфейса? Что такое keyed services?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Что выведет этот код?
 
@@ -527,7 +527,7 @@ public class OrderService([FromKeyedServices("sms")] INotifier notifier) { }
 ### 11. Как устроены configuration и Options pattern? Чем отличаются IOptions, IOptionsSnapshot и IOptionsMonitor?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Configuration** — набор провайдеров «ключ–значение», где **каждый следующий переопределяет предыдущий**. Порядок по умолчанию в `WebApplication.CreateBuilder`:
 
@@ -577,7 +577,7 @@ public sealed class SmtpOptions
 ### 12. Чем фильтры отличаются от middleware? Какие бывают фильтры?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Middleware** работает на уровне HTTP pipeline для **всех** запросов и знает только `HttpContext`. **Фильтры** работают внутри MVC (контроллеры, Razor Pages) уже после выбора action и видят его контекст: аргументы после model binding, `ModelState`, дескриптор action, результат.
 
@@ -634,7 +634,7 @@ public sealed class LogArgumentsFilter(ILogger<LogArgumentsFilter> logger) : IAs
 ### 13. Как организовать глобальную обработку исключений? Что такое ProblemDetails?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Цель — **единый формат ошибок** и отсутствие утечки деталей (stack trace) наружу. В .NET 8+ стандартный способ — `IExceptionHandler` и ProblemDetails:
 
@@ -693,7 +693,7 @@ public sealed class GlobalExceptionHandler(
 ### 14. Как правильно логировать в ASP.NET Core? Что такое структурное логирование?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 ASP.NET Core использует абстракцию `ILogger<T>` (Microsoft.Extensions.Logging): код пишет в неё, а провайдеры (Console, OpenTelemetry, Serilog, Application Insights) решают, куда отправить событие. Уровни: `Trace` < `Debug` < `Information` < `Warning` < `Error` < `Critical`; минимальный уровень настраивается по категориям в `appsettings.json` (`Logging:LogLevel`).
 
@@ -742,7 +742,7 @@ public static partial class Log
 ### 15. Как реализовать фоновые задачи через IHostedService и BackgroundService?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `IHostedService` — интерфейс с методами `StartAsync`/`StopAsync`, которые хост вызывает при запуске и остановке приложения. `BackgroundService` — базовый класс поверх него для долгоживущих циклов: вы реализуете только `ExecuteAsync(CancellationToken)`.
 
@@ -794,7 +794,7 @@ public sealed class OutboxProcessor(
 ### 16. Как запускать ASP.NET Core в продакшене: Kestrel, reverse proxy, health checks?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Kestrel** — кроссплатформенный высокопроизводительный веб-сервер, встроенный в ASP.NET Core (сокеты + `System.IO.Pipelines`; HTTP/1.1, HTTP/2, HTTP/3). Он может смотреть прямо в интернет, но в продакшене его обычно ставят за **reverse proxy**, ingress или балансировщик (Nginx, YARP, Envoy, облачный LB): там терминация TLS, балансировка, защита от медленных клиентов, единая точка входа. В IIS по умолчанию используется in-process hosting: приложение работает внутри `w3wp.exe` без Kestrel.
 
@@ -838,7 +838,7 @@ app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("r
 ### 17. Как работает rate limiting в ASP.NET Core и что меняется при нескольких репликах?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 С .NET 7 rate limiting встроен в ASP.NET Core (`Microsoft.AspNetCore.RateLimiting`). Он защищает от злоупотреблений, «шумных соседей» и перегрузки зависимостей.
 
@@ -893,7 +893,7 @@ app.MapGet("/api/search", Search).RequireRateLimiting("per-user");
 ### 18. Output caching или response caching: как кэшировать ответы API?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 В ASP.NET Core есть два встроенных механизма кэширования **целых HTTP-ответов**.
 
@@ -944,7 +944,7 @@ app.MapPut("/api/products/{id:int}", async (int id, UpdateProduct command,
 ### 19. Как версионировать API и сохранять обратную совместимость?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 API версионируют, когда контракт меняется несовместимо (**breaking change**): удаление или переименование поля, смена типа, новое обязательное поле в запросе, изменение семантики или кодов ответа. Добавление необязательного поля или нового эндпоинта обычно **не** является breaking change.
 
@@ -993,7 +993,7 @@ Senior-подход к эволюции API:
 ### 20. REST, gRPC или SignalR: когда что выбирать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | | REST (HTTP + JSON) | gRPC | SignalR |
 |---|---|---|---|

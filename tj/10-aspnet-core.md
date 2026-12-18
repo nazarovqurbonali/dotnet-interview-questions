@@ -51,7 +51,7 @@
 ### 1. Middleware ва request pipeline чист? Use, Run ва Map чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Request pipeline** — занҷири ҷузъҳо (**middleware**), ки ҳар дархости HTTP аз он мегузарад. Ҳар middleware `HttpContext` ва делегати `next`-ро мегирад: он метавонад кодро пеш ва пас аз ҷузъи навбатӣ иҷро кунад ё `next`-ро даъват накарда, занҷирро **қатъ кунад** (short-circuit).
 
@@ -110,7 +110,7 @@ app.MapControllers();
 ### 2. Dependency Injection чист ва Transient, Scoped ва Singleton чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Dependency Injection** — объект вобастагиҳояшро худаш намесозад (`new SmtpClient()`), балки онҳоро аз берун, одатан тавассути конструктор, мегирад. Ин амалисозии принсипи Dependency Inversion аст: код аз абстраксияҳо вобаста аст, амалисозиҳоро иваз кардан осон аст (масалан, бо mock-ҳо дар тестҳо), сохтан ва мӯҳлати зиндагии объектҳоро бошад контейнер (`IServiceCollection` → `IServiceProvider`) идора мекунад.
 
@@ -149,7 +149,7 @@ public class OrderService(IOrderRepository repo, IEmailSender email) : IOrderSer
 ### 3. REST чист? Кадом методҳои HTTP бехатар ва идемпотентӣ мебошанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **REST** (Representational State Transfer, Рой Филдинг, 2000) — услуби меъморӣ аст, на протокол. Маҳдудиятҳои асосии он:
 - **client-server** — клиент ва сервер ҷудо ҳастанд ва мустақилона рушд мекунанд;
@@ -185,7 +185,7 @@ URL-ҳо **ресурсҳоро (исмҳоро)** тавсиф мекунанд
 ### 4. Кадом HTTP status code-ҳоро бояд донист ва кай кадомашро бармегардонанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Кодҳо ба синфҳо тақсим мешаванд: **2xx** — муваффақият, **3xx** — равонакунӣ (redirect), **4xx** — хатои клиент, **5xx** — хатои сервер. Маҷмӯи ҳадди ақал барои API:
 
@@ -232,7 +232,7 @@ app.MapGet("/api/orders/{id:int}", async Task<Results<Ok<OrderDto>, NotFound>> (
 ### 5. Controllers ё Minimal APIs: фарқ дар чист ва кадомашро интихоб кардан лозим?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Controllers** — равиши классикии MVC: синфҳое, ки аз `ControllerBase` мерос мегиранд, бо атрибутҳои `[ApiController]`, `[Route]`, `[HttpGet]`. **Minimal APIs** (.NET 6+) — эндпоинтҳо дар шакли ламбдаҳо ё методҳое, ки бевосита ба маршрут пайваст шудаанд.
 
@@ -277,7 +277,7 @@ public class ProductsController(IProductService service) : ControllerBase
 ### 6. Model binding ва валидатсия чӣ тавр кор мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Model binding** параметрҳои action ё эндпоинтро бо маълумот аз дархости HTTP пур мекунад. Манбаъҳо:
 
@@ -334,7 +334,7 @@ public class UsersController : ControllerBase
 ### 7. CORS чист ва онро чӣ тавр танзим мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Браузер **Same-Origin Policy**-ро татбиқ мекунад: JavaScript аз саҳифаи `https://app.example.com` ҷавобро аз `https://api.example.com` хонда наметавонад, зеро origin (схема + домен + порт) фарқ мекунад. **CORS (Cross-Origin Resource Sharing)** — механизмест, ки тавассути он сервер бо сарлавҳаҳо ба браузер хабар медиҳад, ки ба кадом origin-ҳо ин иҷозат дода шудааст.
 
@@ -378,7 +378,7 @@ app.UseAuthorization();
 ### 8. Routing дар ASP.NET Core чӣ тавр кор мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Аз ASP.NET Core 3.0 **endpoint routing** истифода мешавад, ки ба ду марҳила ҷудо шудааст:
 1. `UseRouting` дархостро бо endpoint **мувофиқ мекунад** ва онро дар `HttpContext` (`GetEndpoint()`) нигоҳ медорад, аммо иҷро намекунад.
@@ -422,7 +422,7 @@ public class OrdersController : ControllerBase
 ### 9. Captive dependency чист ва сервиси scoped-ро дар дохили singleton чӣ тавр истифода мебаранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Captive dependency** — сервисе бо мӯҳлати зиндагии дароз вобастагиеро бо мӯҳлати кӯтоҳтар «асир мекунад». Мисоли классикӣ — singleton, ки `DbContext`-и scoped-ро қабул мекунад: контекст як маротиба сохта мешавад ва то қатъи барнома зинда мемонад.
 
@@ -476,7 +476,7 @@ public class PriceCache(IServiceScopeFactory scopeFactory) : IPriceCache
 ### 10. Агар якчанд амалисозии як интерфейсро ба қайд гирем, чӣ мешавад? Keyed services чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ин код чӣ чоп мекунад?
 
@@ -527,7 +527,7 @@ public class OrderService([FromKeyedServices("sms")] INotifier notifier) { }
 ### 11. Configuration ва Options pattern чӣ тавр сохта шудаанд? IOptions, IOptionsSnapshot ва IOptionsMonitor чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Configuration** — маҷмӯи провайдерҳои «калид–қимат», ки дар он **ҳар провайдери навбатӣ қаблиро иваз мекунад**. Тартиби пешфарз дар `WebApplication.CreateBuilder`:
 
@@ -577,7 +577,7 @@ public sealed class SmtpOptions
 ### 12. Филтрҳо аз middleware чӣ фарқ доранд? Кадом намудҳои филтрҳо ҳастанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Middleware** дар сатҳи HTTP pipeline барои **ҳамаи** дархостҳо кор мекунад ва танҳо `HttpContext`-ро медонад. **Филтрҳо** дар дохили MVC (контроллерҳо, Razor Pages) пас аз интихоби action кор мекунанд ва контексти онро мебинанд: аргументҳо пас аз model binding, `ModelState`, дескриптори action, натиҷа.
 
@@ -634,7 +634,7 @@ public sealed class LogArgumentsFilter(ILogger<LogArgumentsFilter> logger) : IAs
 ### 13. Коркарди глобалии истисноҳоро чӣ тавр ташкил мекунанд? ProblemDetails чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳадаф — **формати ягонаи хатоҳо** ва набудани ифшои ҷузъиёт (stack trace) ба берун. Дар .NET 8+ роҳи стандартӣ — `IExceptionHandler` ва ProblemDetails:
 
@@ -693,7 +693,7 @@ public sealed class GlobalExceptionHandler(
 ### 14. Дар ASP.NET Core логҳоро чӣ тавр дуруст менависанд? Structured logging чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 ASP.NET Core абстраксияи `ILogger<T>` (Microsoft.Extensions.Logging)-ро истифода мебарад: код ба он менависад, провайдерҳо (Console, OpenTelemetry, Serilog, Application Insights) бошанд муайян мекунанд, ки рӯйдодро ба куҷо фиристанд. Сатҳҳо: `Trace` < `Debug` < `Information` < `Warning` < `Error` < `Critical`; сатҳи ҳадди ақал аз рӯи категорияҳо дар `appsettings.json` (`Logging:LogLevel`) танзим мешавад.
 
@@ -742,7 +742,7 @@ public static partial class Log
 ### 15. Вазифаҳои заминавиро тавассути IHostedService ва BackgroundService чӣ тавр амалӣ мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `IHostedService` — интерфейс бо методҳои `StartAsync`/`StopAsync`, ки хост онҳоро ҳангоми оғоз ва қатъи барнома даъват мекунад. `BackgroundService` — синфи асосӣ болои он барои сиклҳои дарозмуддат: шумо танҳо `ExecuteAsync(CancellationToken)`-ро амалӣ мекунед.
 
@@ -794,7 +794,7 @@ public sealed class OutboxProcessor(
 ### 16. ASP.NET Core-ро дар production чӣ тавр иҷро мекунанд: Kestrel, reverse proxy, health checks?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Kestrel** — веб-сервери кроссплатформавӣ ва баландсамар, ки ба ASP.NET Core сохта шудааст (сокетҳо + `System.IO.Pipelines`; HTTP/1.1, HTTP/2, HTTP/3). Он метавонад бевосита ба интернет нигарад, аммо дар production онро одатан дар паси **reverse proxy**, ingress ё load balancer (Nginx, YARP, Envoy, LB-и абрӣ) мегузоранд: дар он ҷо терминатсияи TLS, мувозинати бор, муҳофизат аз клиентҳои суст ва нуқтаи ягонаи вуруд ҷойгиранд. Дар IIS ба таври пешфарз in-process hosting истифода мешавад: барнома дар дохили `w3wp.exe` бе Kestrel кор мекунад.
 
@@ -838,7 +838,7 @@ app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("r
 ### 17. Rate limiting дар ASP.NET Core чӣ тавр кор мекунад ва ҳангоми якчанд реплика чӣ тағйир меёбад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Аз .NET 7 rate limiting ба ASP.NET Core сохта шудааст (`Microsoft.AspNetCore.RateLimiting`). Он аз сӯистифода, «ҳамсояҳои пурсадо» (noisy neighbors) ва аз ҳад зиёд бор шудани вобастагиҳо муҳофизат мекунад.
 
@@ -893,7 +893,7 @@ app.MapGet("/api/search", Search).RequireRateLimiting("per-user");
 ### 18. Output caching ё response caching: ҷавобҳои API-ро чӣ тавр кэш мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дар ASP.NET Core ду механизми дарунсохт барои кэш кардани **ҷавобҳои пурраи HTTP** мавҷуд аст.
 
@@ -944,7 +944,7 @@ app.MapPut("/api/products/{id:int}", async (int id, UpdateProduct command,
 ### 19. API-ро чӣ тавр версиябандӣ мекунанд ва мутобиқат бо версияҳои пешинаро нигоҳ медоранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 API-ро вақте версиябандӣ мекунанд, ки шартнома (contract) ба таври номувофиқ тағйир меёбад (**breaking change**): нест кардан ё иваз кардани номи майдон, тағйири намуд, майдони нави ҳатмӣ дар дархост, тағйири семантика ё кодҳои ҷавоб. Илова кардани майдони ихтиёрӣ ё эндпоинти нав одатан breaking change **нест**.
 
@@ -993,7 +993,7 @@ var v2 = orders.MapGroup("/api/v{version:apiVersion}/orders").HasApiVersion(2.0)
 ### 20. REST, gRPC ё SignalR: кай кадомашро интихоб мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 | | REST (HTTP + JSON) | gRPC | SignalR |
 |---|---|---|---|

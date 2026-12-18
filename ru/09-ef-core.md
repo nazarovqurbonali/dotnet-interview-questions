@@ -51,7 +51,7 @@
 ### 1. Что такое ORM и Entity Framework Core? Какие у него плюсы и минусы?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **ORM (Object-Relational Mapping)** — технология, которая отображает таблицы реляционной БД на классы, а строки — на объекты. Она сглаживает *object-relational impedance mismatch*: в коде у нас объекты, ссылки и коллекции, а в базе — таблицы, внешние ключи и JOIN.
 
@@ -86,7 +86,7 @@ var orders = await db.Orders
 ### 2. Что такое DbContext и DbSet?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`DbContext`** — центральный класс EF Core, представляющий сессию работы с БД. Он совмещает несколько ролей:
 - **Unit of Work** — копит изменения и применяет их одним вызовом `SaveChanges()`;
@@ -132,7 +132,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 ### 3. Чем отличаются подходы Code-First и Database-First?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Code-First** — источник истины — код: вы пишете классы сущностей и конфигурацию (Fluent API), а EF Core через миграции создаёт и изменяет схему БД.
 
@@ -171,7 +171,7 @@ dotnet ef database update
 ### 4. Что такое миграции и как с ними работать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Миграция** — версионированное изменение схемы БД, которое EF генерирует из разницы между текущей моделью и последним снимком (`ModelSnapshot`). Каждая миграция — класс с методами `Up` (применить) и `Down` (откатить).
 
@@ -215,7 +215,7 @@ public partial class AddCustomerEmail : Migration
 ### 5. Как работает change tracking? Какие бывают состояния сущностей?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Каждая сущность, которую отслеживает `DbContext`, находится в одном из состояний `EntityState`:
 
@@ -265,7 +265,7 @@ Console.WriteLine(db.Entry(customer).State); // Deleted
 ### 6. Что делает AsNoTracking и когда его использовать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `AsNoTracking()` говорит EF Core не регистрировать результат запроса в change tracker: не создаются снимки исходных значений и не выполняется identity resolution. Запрос работает быстрее и потребляет меньше памяти — особенно на больших выборках.
 
@@ -301,7 +301,7 @@ var dtos = await db.Products
 ### 7. Какие способы загрузки связанных данных есть в EF Core?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 По умолчанию EF Core **не загружает** навигационные свойства: если их не запросить, коллекция будет пустой, а ссылка — `null`. Исключение — связанные сущности, которые контекст уже отслеживает: их EF свяжет сам (*relationship fix-up*). Есть три способа загрузки.
 
@@ -347,7 +347,7 @@ await db.Entry(order).Reference(o => o.Customer).LoadAsync();
 ### 8. Какое время жизни должно быть у DbContext и почему он не потокобезопасен?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `DbContext` спроектирован как **короткоживущий Unit of Work**: создать → выполнить операцию → `SaveChanges` → освободить. `AddDbContext` регистрирует его как **Scoped** — один экземпляр на HTTP-запрос.
 
@@ -397,7 +397,7 @@ public class ReportJob(IDbContextFactory<AppDbContext> factory)
 ### 9. Что такое проблема N+1 и как её найти и исправить?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **N+1** — ситуация, когда вместо одного запроса выполняется 1 запрос за списком и ещё N запросов — по одному на каждый элемент. На 10 записях незаметно, на 1000 — тысяча round-trip'ов к БД на один HTTP-запрос.
 
@@ -445,7 +445,7 @@ var allOrders = await db.Orders
 ### 10. Чем IQueryable отличается от IEnumerable и как EF Core транслирует LINQ в SQL?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **`IEnumerable<T>`** — LINQ to Objects: операторы принимают делегаты (`Func<T, bool>`) и выполняются **в памяти** над уже загруженными данными.
 - **`IQueryable<T>`** — операторы принимают **expression trees** (`Expression<Func<T, bool>>`); провайдер EF Core анализирует дерево и транслирует его в SQL. Запрос выполняется отложенно — при `ToList`, `First`, `Count`, `foreach` и т. п.
@@ -492,7 +492,7 @@ static class CustomerRules
 ### 11. Что такое cartesian explosion при Include и как помогает AsSplitQuery?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Начиная с EF Core 3.0 запрос с `Include` по умолчанию превращается в **один SQL с JOIN**. Если подключить две и более коллекции одного уровня, строки перемножаются:
 
@@ -538,7 +538,7 @@ options.UseSqlServer(cs, sql => sql.UseQuerySplittingBehavior(QuerySplittingBeha
 ### 12. Как безопасно выполнять raw SQL в EF Core?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Для случаев, которые LINQ не покрывает (CTE, оконные функции, хинты, хранимые процедуры), есть:
 - `FromSql` / `FromSqlInterpolated` — запрос, возвращающий сущности;
@@ -581,7 +581,7 @@ db.Users.FromSqlRaw("SELECT * FROM Users WHERE Email = '" + email + "'");
 ### 13. Как работают транзакции в EF Core?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **По умолчанию `SaveChanges` атомарен**: все `INSERT`/`UPDATE`/`DELETE` одного вызова выполняются в транзакции — либо всё, либо ничего. Явная транзакция нужна, когда атомарными должны быть **несколько** вызовов `SaveChanges`, raw SQL или `ExecuteUpdate`:
 
@@ -630,7 +630,7 @@ await strategy.ExecuteAsync(async () =>
 ### 14. Как реализовать оптимистичную конкурентность (concurrency tokens)?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Проблема lost update:** два пользователя читают одну запись, оба её меняют, и второй `SaveChanges` молча затирает изменения первого.
 
@@ -688,7 +688,7 @@ catch (DbUpdateConcurrencyException ex)
 ### 15. Что такое ExecuteUpdate и ExecuteDelete и какие у них подводные камни?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 С EF Core 7 массовое изменение можно выполнить **одной SQL-командой**, не загружая сущности в память:
 
@@ -738,7 +738,7 @@ do
 ### 16. Compiled queries и DbContext pooling: как работают и когда реально помогают?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Обе техники снижают **CPU-overhead самого EF**, а не время работы БД, поэтому дают эффект только на горячих путях с высоким RPS. Сначала профилируйте.
 
@@ -779,7 +779,7 @@ builder.Services.AddDbContextPool<AppDbContext>(o => o.UseNpgsql(cs), poolSize: 
 ### 17. Как моделировать Value Objects: owned types, complex types и value conversions?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 В DDD **Value Object** (деньги, адрес, email) не имеет собственной идентичности и сравнивается по значению. В EF Core для него есть три инструмента.
 
@@ -825,7 +825,7 @@ public record Money(decimal Amount, string Currency);
 ### 18. Как реализовать soft delete и multi-tenancy через global query filters?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Global query filter** — условие, которое EF автоматически добавляет к **каждому** запросу к сущности, включая `Include` и загрузку навигаций:
 
@@ -870,7 +870,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 ### 19. Что такое interceptors в EF Core и для чего их применяют?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Interceptors** позволяют перехватывать операции EF Core до и после выполнения и менять их. Основные типы:
 
@@ -928,7 +928,7 @@ public sealed class AuditInterceptor(TimeProvider clock) : SaveChangesIntercepto
 ### 20. EF Core или Dapper: как выбрать и можно ли совмещать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Dapper** — micro-ORM: набор extension-методов над `IDbConnection`, который выполняет ваш SQL и маппит результат в объекты. Скорость близка к чистому ADO.NET, но нет LINQ, change tracking, миграций и Unit of Work.
 

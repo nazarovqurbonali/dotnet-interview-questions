@@ -51,7 +51,7 @@
 ### 1. gRPC чист ва аз REST чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **gRPC** — RPC-фреймворк аз Google: мизоҷ методи сервиси дурдастро мисли методи маҳаллии синфи тавлидшуда даъват мекунад. Асоси он:
 - **HTTP/2** — як пайвастшавии TCP, мултиплексиронии дархостҳои зиёд (streams), фрейминги бинарӣ, фишурдани сарлавҳаҳо (HPACK), стриминг дар ҳарду самт;
@@ -85,7 +85,7 @@
 ### 2. Protocol Buffers ва контракти .proto чистанд? Дар .NET код чӣ тавр тавлид мешавад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Protobuf** — формати бинарии сериализатсия. Дар паёме, ки тавассути шабака меравад, номи майдонҳо нест — танҳо **рақами майдонҳо** (tag) ва навъҳо, бинобар ин он фишурда аст ва таҳлилаш тез. Схема дар `.proto` тавсиф мешавад:
 
@@ -154,7 +154,7 @@ message Item {
 ### 3. Дар gRPC кадом чор навъи даъват мавҷуд аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 ```protobuf
 rpc GetOrder (GetOrderRequest) returns (OrderReply);              // 1. unary
@@ -205,7 +205,7 @@ await foreach (var order in call.ResponseStream.ReadAllAsync(ct))
 ### 4. Polling, long polling, Server-Sent Events ва WebSockets аз ҳам чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Вазифа — рӯйдоди серверро ҳарчи зудтар ба мизоҷ расонидан.
 
@@ -237,7 +237,7 @@ await foreach (var order in call.ResponseStream.ReadAllAsync(ct))
 ### 5. SignalR чист ва hub чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **ASP.NET Core SignalR** — китобхона барои муоширати дусамтаи real-time байни сервер ва мизоҷон (JS/TS, .NET, Java, Swift). Он интихоби транспорт, пайвастшавии такрорӣ, сериализатсия (JSON ё MessagePack)-ро пинҳон мекунад ва модели RPC-ро дар ҳарду самт медиҳад: мизоҷ методҳои серверро, сервер методҳои мизоҷонро даъват мекунад.
 
@@ -299,7 +299,7 @@ await connection.invoke("SendToRoom", "general", "Hello!");
 ### 6. SignalR кадом транспортҳоро истифода мебарад ва fallback чӣ тавр кор мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 SignalR се транспортро бо тартиби афзалият дастгирӣ мекунад:
 1. **WebSockets** — full duplex, варианти беҳтарин;
@@ -348,7 +348,7 @@ new signalR.HubConnectionBuilder()
 ### 7. Паёмро ба корбари муайян, ба гурӯҳ ё аз контроллер (IHubContext) чӣ тавр мефиристанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Хосияти `Clients` дар hub имкон медиҳад, ки гирандагонро интихоб кунед:
 
@@ -404,7 +404,7 @@ public class OrderNotifier(IHubContext<ChatHub, IChatClient> hub)
 ### 8. Deadline ва бекоркунӣ дар gRPC чӣ тавр кор мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Deadline** — лаҳзаи мутлақи вақт, ки мизоҷ то он интизори ҷавоб шуданӣ аст. Он ба сервер дар сарлавҳаи `grpc-timeout` фиристода мешавад. Бо пешфарз **deadline нест** — даъват метавонад беохир овезон монад, бинобар ин дар production онро ҳамеша гузоштан лозим аст.
 
@@ -455,7 +455,7 @@ builder.Services
 ### 9. Коркарди хатоҳо дар gRPC чӣ тавр сохта шудааст: status codes, RpcException, rich error model?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҷавоби gRPC ҳамеша бо **статус** дар trailers-и HTTP/2 (`grpc-status`, `grpc-message`) анҷом меёбад; статуси HTTP одатан 200 аст. Кодҳои асосӣ:
 
@@ -522,7 +522,7 @@ catch (RpcException ex)
 ### 10. Interceptor-ҳо дар gRPC чистанд ва аутентификатсияро чӣ тавр танзим мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Interceptor** — ҳамтои middleware барои gRPC: даъватҳоро дар сервер ё мизоҷ дастгир мекунад ва **паёми десериализатсияшуда**, номи метод ва `ServerCallContext`-ро мебинад. Middleware-и ASP.NET Core дар сатҳи поёнтар кор мекунад — бо дархости HTTP, ки баданаш Protobuf-и бинарӣ аст.
 
@@ -581,7 +581,7 @@ builder.Services
 ### 11. Сервиси gRPC-ро аз браузер чӣ тавр даъват мекунанд: gRPC-Web ва JSON transcoding?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 JS-и браузер имкон намедиҳад, ки фреймҳои HTTP/2-ро идора кунед ва trailers-ро хонед, бинобар ин gRPC-и «ҳақиқӣ» аз браузер ғайриимкон аст. Ду роҳи ҳал:
 
@@ -634,7 +634,7 @@ builder.Services.AddGrpc().AddJsonTranscoding();
 ### 12. Аутентификатсия дар SignalR чӣ тавр кор мекунад ва чаро токен дар query string фиристода мешавад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 SignalR аутентификатсияи стандартии ASP.NET Core-ро истифода мебарад: cookies (барои барномаҳо дар ҳамон домен) ё bearer-токенҳо. Hub ва методҳои он бо `[Authorize]` муҳофизат мешаванд, корбар дар `Context.User` дастрас аст.
 
@@ -683,7 +683,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 ### 13. Ҳангоми канда шудани пайвастшавӣ дар SignalR чӣ рӯй медиҳад? Keep-alive, пайвастшавии такрорӣ ва маҳдудияти паёмҳо
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Keep-alive.** Сервер ҳар `KeepAliveInterval` (бо пешфарз 15 с) ping мефиристад. Агар мизоҷ дар давоми `serverTimeoutInMilliseconds` (бо пешфарз 30 с) ҳеҷ чиз нагирад, пайвастшавиро мурда ҳисоб мекунад. Сервер низ ба ҳамин монанд паёмҳои мизоҷро `ClientTimeoutInterval` (30 с) интизор мешавад. Қоида: timeout-и мизоҷ ≈ 2 × keep-alive-и сервер.
 
@@ -725,7 +725,7 @@ connection.Closed += async error =>
 ### 14. Дар ASP.NET Core Server-Sent Events ва WebSockets-и «бараҳна»-ро чӣ тавр месозанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **SSE дар .NET 10** — натиҷаи дарунсохти `TypedResults.ServerSentEvents`, ки `IAsyncEnumerable<T>` ё `IAsyncEnumerable<SseItem<T>>` (навъ аз `System.Net.ServerSentEvents`)-ро қабул мекунад:
 
@@ -801,7 +801,7 @@ app.Map("/ws", async (HttpContext context) =>
 ### 15. Чаро gRPC бад тақсим (balance) мешавад ва инро чӣ тавр ҳал мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 gRPC **пайвастшавиҳои дарозумри HTTP/2**-ро истифода мебарад ва ҳамаи даъватҳоро дар як пайвастшавӣ мултиплексиронӣ мекунад. **L4-балансер** (Kubernetes `ClusterIP` Service, NLB) **пайвастшавиҳоро** тақсим мекунад, на дархостҳоро: мизоҷ як пайвастшавӣ ба pod-1 кушод — ва ҳамаи миллионҳо дархости он ба он ҷо мераванд. Pod-ҳои нав пас аз миқёсгузорӣ то аз нав барқарор шудани пайвастшавиҳо сарборӣ намегиранд.
 
@@ -842,7 +842,7 @@ var channel = GrpcChannel.ForAddress("dns:///orders-headless.shop.svc.cluster.lo
 ### 16. Контрактҳои protobuf-ро бе вайрон кардани мизоҷон чӣ тавр версиябандӣ мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Protobuf барои таҳаввул тарҳрезӣ шудааст: мизоҷи кӯҳна **майдонҳои номаълумро нодида мегирад** (ва ҳангоми интиқол онҳоро нигоҳ медорад), мизоҷи нав барои майдонҳои мавҷуднабуда қимати пешфарзро мебинад. Қоидаи асосӣ — **шахсияти майдон = рақами он**.
 
@@ -887,7 +887,7 @@ message OrderReply {
 ### 17. SignalR-ро ба якчанд сервер чӣ тавр миқёс медиҳанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳар сервер **танҳо пайвастшавиҳои худро** медонад. Агар корбари A ба сервери 1 пайваст бошад, вале рӯйдод дар сервери 2 коркард шавад, `Clients.User("A")` дар сервери 2 ҳеҷ касро намеёбад. Ду чиз лозим аст.
 
@@ -929,7 +929,7 @@ builder.Services.AddSignalR()
 ### 18. Backpressure дар стриминг чист ва онро чӣ тавр таъмин мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Backpressure** — механизме, ки дар он истеъмолкунандаи суст истеҳсолкунандаро суст мекунад, ба ҷои он ки маълумот беохир дар хотира ҷамъ шавад. Бе он як мизоҷи суст (шабакаи мобилӣ) ба афзоиши буферҳо ва OutOfMemory дар сервер оварда мерасонад.
 
@@ -970,7 +970,7 @@ await foreach (var update in channel.Reader.ReadAllAsync(ct))
 ### 19. Самаранокии gRPC-ро дар .NET чӣ тавр беҳтар мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **1. Каналро аз нав истифода баред.** `GrpcChannel` гарон аст (пайвастшавӣ, TLS-handshake). Барои ҳар суроға якто созед ва аз нав истифода баред, ё **gRPC client factory** (`AddGrpcClient<T>`)-ро истифода баред, ки дар он мизоҷон сабуканд ва пайвастшавиҳо дар pool нигоҳ дошта мешаванд. Сохтани канал барои ҳар даъват — хатои классикӣ.
 
@@ -1009,7 +1009,7 @@ await foreach (var update in channel.Reader.ReadAllAsync(ct))
 ### 20. Системаи огоҳиномаҳои real-time-ро барои 1 млн пайвастшавии ҳамзамон тарҳрезӣ кунед
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Аз талабот оғоз кунед: навъи трафик (огоҳиномаҳои шахсӣ ё broadcast), таъхири иҷозатдодашуда (сонияҳо?), кафолатҳо (at-least-once, оё таърих лозим аст), дастгоҳҳо (браузер, мобилӣ — дар он ҷо push ҳаст), RPS-и авҷии рӯйдодҳо.
 

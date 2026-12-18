@@ -51,7 +51,7 @@
 ### 1. Process аз thread чӣ фарқ дорад? Бисёрҷараёнӣ, параллелизм ва асинхронӣ чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Process (раванд)** — нусхаи барномаи иҷрошаванда бо фазои суроғаҳои (address space) ҷудогонаи худ, дескрипторҳо ва ақаллан як thread. Process-ҳо аз ҳамдигар ҷудо ҳастанд: афтидани яке дигареро намеафтонад, мубодилаи маълумот тавассути IPC (pipes, сокетҳо, shared memory) сурат мегирад.
 
@@ -79,7 +79,7 @@
 ### 2. Thread, ThreadPool ва Task чӣ фарқ доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 - **`Thread`** — печонанда (wrapper) барои thread-и системаи амалиётӣ. Назорати пурра медиҳад (приоритет, foreground/background, ном), аммо сохтани он гарон аст: объекти ядро, стек, сарборӣ ба scheduler. Кам лозим мешавад — масалан, барои thread-и алоҳидаи дарозмуддат.
 - **`ThreadPool`** — ҳавзи (pool) thread-ҳои пешакӣ сохташуда ва такроран истифодашаванда. CLR шумораи онҳоро худаш танзим мекунад (алгоритми hill climbing). Оғоз кардани корҳои кӯтоҳ арзон аст, вале thread-ҳои pool-ро муддати дароз блок кардан мумкин нест.
@@ -118,7 +118,7 @@ int result = await Task.Run(() => Compute());
 ### 3. async ва await чӣ тавр кор мекунанд? Методи async чиро баргардонида метавонад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `async` — модификаторест, ки истифодаи `await`-ро дар дохили метод иҷозат медиҳад ва компиляторро водор мекунад, ки методро ба state machine аз нав нависад. Худи `async` методро **асинхронӣ намекунад** ва thread намесозад.
 
@@ -161,7 +161,7 @@ Exception дар дохили методи async ҳангоми даъват п�
 ### 4. Race condition чист ва lock аз он чӣ тавр муҳофизат мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Race condition (ҳолати пойга)** — хатоест, ки дар он натиҷа аз тартиби муроҷиати thread-ҳо ба маълумоти умумӣ вобаста аст. Мисоли классикӣ — амалиёти ғайриатомарии «хондан → тағйир додан → навиштан»:
 
@@ -204,7 +204,7 @@ public void IncrementSafe()
 ### 5. Чаро async void хатарнок аст ва кай истифодаи он ҷоиз аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Методи `async void`-ро `await` кардан мумкин нест, бинобар ин:
 1. **Exception-ҳоро коди даъваткунанда дастгир карда наметавонад.** Онҳо дар `SynchronizationContext`-е партофта мешаванд, ки ҳангоми оғози метод фаъол буд, ва агар он набошад (ASP.NET Core, консол, worker) — мустақиман дар thread pool, ки **тамоми process-ро меафтонад**.
@@ -243,7 +243,7 @@ Parallel.ForEach(items, async x => await ProcessAsync(x)); // async void, Parall
 ### 6. Ин код чӣ қадар вақт иҷро мешавад? Task.WhenAll ва Task.WhenAny
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 ```csharp
 async Task<int> GetAsync(int value)
@@ -296,7 +296,7 @@ catch
 ### 7. CancellationToken чист ва бекоркуниро чӣ тавр дуруст амалӣ кардан лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Бекоркунӣ дар .NET **кооперативӣ** аст: амалиётро аз берун «куштан» мумкин нест, танҳо хоҳиш кардан мумкин аст, ки он қатъ шавад, ва код худаш ин дархостро месанҷад.
 
@@ -349,7 +349,7 @@ catch (OperationCanceledException) when (cts.IsCancellationRequested)
 ### 8. Компилятор методи async-ро ба чӣ табдил медиҳад? await дар асл чӣ кор мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Компилятор методи async-ро ба **state machine** аз нав менависад — структурае (дар Release; дар Debug — класс), ки `IAsyncStateMachine`-ро амалӣ мекунад. Тағйирёбандаҳои маҳаллӣ майдонҳои он мешаванд, бадани метод дар нуқтаҳои `await` ба ҳолатҳо дар дохили `MoveNext()` тақсим мешавад, ва `AsyncTaskMethodBuilder<T>` `Task`-и баргардонидашавандаро месозад ва анҷом медиҳад.
 
@@ -389,7 +389,7 @@ var result = awaiter.GetResult(); // натиҷа ё exception
 ### 9. SynchronizationContext чист ва ConfigureAwait(false) барои чӣ лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `SynchronizationContext` — абстраксияи «continuation-ро дар куҷо иҷро кардан». Амалисозиҳо:
 - **WPF/WinForms/MAUI** — continuation ба UI thread баргардонида мешавад (танҳо он метавонад ба контролҳо даст расонад);
@@ -431,7 +431,7 @@ public async Task<Config> LoadAsync(string path)
 ### 10. Чаро .Result ва .Wait() ба deadlock оварда мерасонанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Сенарияи классикӣ (WPF/WinForms ё ASP.NET-и классикӣ):
 
@@ -476,7 +476,7 @@ private async Task<string> LoadAsync()
 ### 11. Monitor, Mutex, Semaphore, SemaphoreSlim, ReaderWriterLockSlim — фарқ дар чист ва кадомашро интихоб кардан лозим?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 | Примитив | Доира | Хусусиятҳо |
 |---|---|---|
@@ -526,7 +526,7 @@ public async Task<AccessToken> GetTokenAsync(CancellationToken ct)
 ### 12. Чаро count++ thread-safe нест? Interlocked ва коллексияҳои concurrent
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `count++` — ин се амалиёт аст: қиматро хондан, зиёд кардан, баргардонда навиштан. Дар байни онҳо thread-и дигар метавонад қимати худро нависад, ва як зиёдкунӣ гум мешавад (lost update).
 
@@ -566,7 +566,7 @@ do
 ### 13. ValueTask аз Task чӣ фарқ дорад ва кай онро истифода бурдан лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `Task<T>` — класс аст: методи async, ки `Task<T>` бармегардонад, одатан дар heap объект ҷудо мекунад (ба истиснои маҷмӯи хурди қиматҳои кэшшуда). `ValueTask<T>` — структурае, ки **ё** натиҷаи тайёри `T`, **ё** `Task<T>`, **ё** `IValueTaskSource<T>`-ро нигоҳ медорад. Агар метод аксар вақт **синхронӣ** анҷом ёбад (кэш, буфери аллакай пуршуда), ҷудо кардани хотира (allocation) рух намедиҳад.
 
@@ -612,7 +612,7 @@ var second = await vt; // ХАТО: як ValueTask-ро ду маротиба aw
 ### 14. IAsyncEnumerable ва await foreach чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `IAsyncEnumerable<T>` (C# 8) — ҷараёни асинхронии элементҳо, ки дар он ҳар элементи навбатиро асинхронӣ гирифтан мумкин аст. Дар асл ин «`IEnumerable` + `await`» аст: методе бо `async` ва `yield return` элементҳоро ҳангоми омода шуданашон медиҳад, ва истеъмолкунанда онҳоро тавассути `await foreach` мехонад.
 
@@ -664,7 +664,7 @@ await foreach (var order in ReadOrdersAsync().WithCancellation(ct))
 ### 15. Parallel.ForEach, PLINQ, Parallel.ForEachAsync ё Task.WhenAll: барои корҳои CPU-bound ва I/O-bound кадомашро интихоб кардан лозим?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Саволи асосӣ — **вақт ба чӣ сарф мешавад**.
 
@@ -706,7 +706,7 @@ Trade-off-ҳо: `SemaphoreSlim` + `WhenAll` назорати дақиқ меди
 ### 16. Модели хотираи .NET ва volatile чист? Чаро код дар Debug кор мекунад, вале дар Release овезон мемонад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Компилятор, JIT ва протсессор ҳақ доранд хондан ва навиштанҳоро **аз нав тартиб диҳанд** ва қиматҳоро дар регистрҳо **кэш кунанд**, агар ин рафтори барномаи *якҷараёна*-ро тағйир надиҳад. Дар коди бисёрҷараёна ин ба ногаҳониҳо меорад:
 
@@ -749,7 +749,7 @@ public void Stop() => _stop = true;
 ### 17. Thread pool starvation чист, онро чӣ тавр ташхис ва ислоҳ кардан мумкин аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Starvation (гуруснагии pool)** — ҳолатест, ки ҳамаи thread-ҳои pool банд (одатан блокшуда) ҳастанд, вале навбати корҳо меафзояд. Аз ҳадди ақал боло pool thread-ҳоро тадриҷан илова мекунад (hill climbing ва механизми ошкор кардани гуруснагӣ онҳоро бо таъхир ворид мекунанд), бинобар ин сервис «ях мекунад».
 
@@ -789,7 +789,7 @@ dotnet-dump analyze ./core_20261217_101500
 ### 18. Бо System.Threading.Channels producer/consumer-ро чӣ тавр сохтан мумкин аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `Channel<T>` — навбати асинхронии thread-safe-и «нависанда → хонанда». Баръакси `BlockingCollection`, интизорӣ thread-ро блок намекунад, ва баръакси `ConcurrentQueue`, хонанда метавонад элементҳои навро асинхронӣ интизор шавад.
 
@@ -835,7 +835,7 @@ protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 ### 19. System.Threading.Lock дар .NET 9 чист ва чаро он аз lock(object) беҳтар аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Дар .NET 9 / C# 13 навъи алоҳида барои истиснои мутақобил (mutual exclusion) пайдо шуд — `System.Threading.Lock`. Агар ифода дар `lock` навъи `Lock` дошта бошад, компилятор на `Monitor.Enter/Exit`, балки даъвати `EnterScope()`-ро тавлид мекунад:
 
@@ -879,7 +879,7 @@ if (_lock.TryEnter(TimeSpan.FromMilliseconds(50)))
 ### 20. ExecutionContext ва AsyncLocal&lt;T&gt;: контекст чӣ тавр тавассути await «ҷорӣ мешавад»?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `ExecutionContext` — контейнери маълумоти «муҳит» (ambient)-и ҷараёни мантиқии иҷро. Агар `SynchronizationContext` барои он ҷавобгар бошад, ки continuation *дар куҷо* иҷро шавад, `ExecutionContext` барои он ҷавобгар аст, ки *бо кадом маълумот*. Он ҳангоми `await`, `Task.Run`, `ThreadPool.QueueUserWorkItem`, сохтани таймер гирифта мешавад ва дар continuation, новобаста аз он ки дар кадом thread иҷро мешавад, барқарор карда мешавад. `ConfigureAwait(false)` ба он **таъсир намерасонад**.
 

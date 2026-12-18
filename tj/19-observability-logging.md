@@ -51,7 +51,7 @@
 ### 1. Observability чист ва аз мониторинг чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Мониторинг** ба саволҳои пешакӣ маълум ҷавоб медиҳад: «сервис зинда аст?», «ҳиссаи хатоҳо зиёд нашуд?». Ин маҷмӯи дашбордҳо ва алертҳо барои мушкилотест, ки мо **пешбинӣ карда будем** (known unknowns).
 
@@ -82,7 +82,7 @@
 ### 2. Дар .NET кадом сатҳҳои логгиронӣ ҳастанд ва филтркуниро аз рӯи категорияҳо чӣ тавр танзим мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `LogLevel` дар `Microsoft.Extensions.Logging`:
 
@@ -131,7 +131,7 @@
 ### 3. Логгиронии сохторёфта чист? `logger.LogInformation($"...")` чӣ камбудӣ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Логи сохторёфта** — рӯйдодест, ки ғайр аз матн **хосиятҳои** номдор дорад. Шаблони паём (message template) placeholder-ҳо дорад, қиматҳо бошанд алоҳида нигоҳ дошта мешаванд:
 
@@ -178,7 +178,7 @@ Placeholder-ҳо бо аргументҳо **аз рӯи мавқеъ** муво
 ### 4. Log scope чист ва чӣ тавр ба ҳамаи логҳои дархост контекст илова мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Scope** — маҷмӯи хосиятҳоест, ки ба **ҳамаи** логҳои дохили блок худкор илова мешаванд. `BeginScope` `IDisposable` бармегардонад; контекст дар `AsyncLocal` нигоҳ дошта мешавад ва аз `await` мегузарад:
 
@@ -217,7 +217,7 @@ ASP.NET Core аллакай scope бо `RequestId` ва `RequestPath` илова
 ### 5. Чиро дар логҳо навиштан мумкин нест?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Логҳоро бисёр одамон мехонанд (таҳиягарон, дастгирӣ, провайдери SaaS), муддати дароз нигоҳ медоранд ва ба бэкапҳо нусха мебардоранд. Бинобар ин дар онҳо набояд бошад:
 
@@ -256,7 +256,7 @@ logger.LogInformation("User {UserId} registered via {Provider}", user.Id, reques
 ### 6. Health checks дар ASP.NET Core чист? Liveness аз readiness чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Health check** — endpoint-е, ки ба оркестратор ё балансир ҷавоб медиҳад, ки оё нусхаи барнома кор карда метавонад. Ҷавоб: `Healthy`/`Degraded` → HTTP 200, `Unhealthy` → 503 (бо пешфарз).
 
@@ -297,7 +297,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 ### 7. Метрикаҳо чистанд ва дар System.Diagnostics.Metrics кадом инструментҳо ҳастанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Метрика** — андозагирии рақамиест, ки дар вақт агрегатсия мешавад (шумораи дархостҳо, таъхир, андозаи навбат). Арзиши метрикаҳо қариб аз трафик вобаста нест: як миллион дархост ҳамон як ҳисобкунак аст, бинобар ин онҳо барои дашбордҳо ва алертҳо беҳтарин мебошанд.
 
@@ -354,7 +354,7 @@ public sealed class OrderMetrics
 ### 8. LoggerMessage source generator чист ва барои чӣ лозим аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 `LogInformation(string, params object?[])`-и оддӣ дар ҳар даъват массив месозад, value-типҳоро **boxing** мекунад ва шаблонро дар runtime таҳлил мекунад. Дар роҳҳои гарм ин аллокатсияҳои назаррас мебошанд. Source generator (.NET 6+) коди оптималиро ҳангоми компилятсия тавлид мекунад:
 
@@ -400,7 +400,7 @@ logger.PaymentFailed(ex, order.Id);
 ### 9. Sinks ва enrichers дар Serilog/NLog чистанд ва чӣ тавр ба ILogger пайваст мешаванд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Serilog ва NLog — китобхонаҳои маъмули логгиронӣ мебошанд, ки ҳамчун **провайдер** зери абстраксияи `ILogger` пайваст мешаванд: коди барнома ба `ILogger<T>` менависад, китобхона бошад ҳал мекунад, ки куҷо ва дар кадом формат.
 
@@ -447,7 +447,7 @@ app.UseSerilogRequestLogging();  // як сатри ҷамъбастӣ баро�
 ### 10. Distributed tracing чист? Activity, ActivitySource ва W3C Trace Context чӣ тавр кор мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Трейс** — роҳи як дархост тавассути ҳамаи сервисҳо; аз **spans** иборат аст. Span — амалиёт бо ном, вақти оғоз ва анҷом, волид, атрибутҳо (тегҳо), рӯйдодҳо ва статус. Диаграммаи waterfall-и трейс фавран нишон медиҳад, ки кадом амалиёт суст аст ё афтодааст.
 
@@ -501,7 +501,7 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 ### 11. Логҳо, метрикаҳо ва трейсҳоро чӣ тавр бо ҳам мепайванданд (TraceId/SpanId, correlation ID)?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Мақсад — аз ҳар сигнал ба дигарон гузаштан: алерт → трейс → логҳои ҳамин дархост.
 
@@ -532,7 +532,7 @@ builder.Logging.AddJsonConsole(o => o.IncludeScopes = true);
 ### 12. OpenTelemetry чист ва онро чӣ тавр ба ASP.NET Core пайваст мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **OpenTelemetry (OTel)** — стандарти аз вендор мустақили CNCF барои ҷамъоварии трейсҳо, метрикаҳо ва логҳо: API, SDK, протоколи **OTLP**, semantic conventions (номҳои стандартии атрибутҳо, масалан `http.route`) ва **Collector**. Як бор инструментатсия кардед — ба ҳар ҷо мефиристед: Jaeger, Tempo, Prometheus, Datadog, Application Insights.
 
@@ -579,7 +579,7 @@ docker run --rm -it -p 18888:18888 -p 4317:18889 mcr.microsoft.com/dotnet/aspire
 ### 13. Барои сервис кадом метрикаҳоро ҷамъ бояд кард (RED, USE, golden signals)? Prometheus ва Grafana чӣ тавр кор мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Методикаҳои интихоби метрикаҳо:
 - **RED** — барои сервисҳо/endpoints: **R**ate (дархостҳо дар як сония), **E**rrors (ҳиссаи хатоҳо), **D**uration (тақсимоти таъхир);
@@ -613,7 +613,7 @@ histogram_quantile(0.99,
 ### 14. Cardinality explosion чист ва арзиши метрикаҳо ва логҳоро чӣ тавр назорат мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Cardinality**-и метрика — шумораи комбинатсияҳои беназири қиматҳои тегҳо. Ҳар комбинатсия — қатори вақтии алоҳида бо хотира ва нигоҳдории худ. `http_requests{route, method, status}`: 50 маршрут × 5 метод × 10 статус = 2 500 қатор (× гистограмма бо 15 bucket — аллакай 37 500). `user_id`-ро бо як миллион қимат илова кунед — ва Prometheus аз хотира мемирад, ҳисоби провайдери SaaS бошад ба осмон мепарад. Ин **cardinality explosion** аст.
 
@@ -654,7 +654,7 @@ counter.Add(1, new("http.route", "/orders/{id}"), new("payment.method", "card"))
 ### 15. Трейсро тавассути брокери паём чӣ тавр интиқол медиҳанд? Head ва tail sampling чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Тавассути брокер** контекст дар **сарлавҳаҳои паём** интиқол меёбад. Мизоҷони инструментатсияшуда (MassTransit, Azure Service Bus SDK, Confluent.Kafka тавассути пакетҳои contrib) инро худашон мекунанд; барои мизоҷи «луч» — дастӣ тавассути propagator:
 
@@ -700,7 +700,7 @@ using var consume = Source.StartActivity(
 ### 16. Алертҳоро дар асоси SLO, error budget ва burn rate чӣ тавр месозанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 - **SLI** — нишондиҳандаи сифат аз нигоҳи корбар: ҳиссаи дархостҳои муваффақ, ҳиссаи дархостҳои аз 300 мс зудтар.
 - **SLO** — ҳадаф барои SLI дар як равзана: «99.9%-и дархостҳои checkout дар 30 рӯз муваффақанд».
@@ -748,7 +748,7 @@ using var consume = Source.StartActivity(
 ### 17. Кадом инструментҳои ташхиси .NET-ро дар production медонед?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳамаи онҳо тавассути **EventPipe** кор мекунанд — механизми кроссплатформии рӯйдодҳо дар дохили runtime. Инструмент ба протсесс тавассути **diagnostic port** (Unix domain socket дар `TMPDIR` ё named pipe дар Windows) бе ETW, perf ва ҳуқуқи администратор пайваст мешавад.
 
@@ -785,7 +785,7 @@ dotnet-gcdump collect -p 1234
 ### 18. CPU-и баланд ва leak-и хотираро дар production қадам ба қадам чӣ тавр ташхис мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **CPU-и баланд:**
 1. **Метрикаҳо**: ҳамаи нусхаҳо ё як? Аз кай — бо деплой, афзоиши трафик, cron-вазифа мувофиқ аст?
@@ -821,7 +821,7 @@ dotnet-dump analyze /tmp/orders.dmp
 ### 19. Thread pool starvation ва дархостҳои сустро чӣ тавр ташхис мекунанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Thread pool starvation** — ҳамаи потокҳои pool банданд (одатан **блок шудаанд**) ва work item-ҳои нав дар навбат интизоранд. Аломатҳо: таъхир то сонияҳо меафзояд, дар ҳоле ки **CPU паст аст**; health checks ба таймаут сар мекунанд; баъд аз рестарт ҳама чиз хуб, зери сарборӣ — боз бад.
 
@@ -860,7 +860,7 @@ public async Task<IActionResult> Get(CancellationToken ct) =>
 ### 20. Стеки observability-ро чӣ тавр тарҳрезӣ мекунанд ва баъд аз инсидент postmortem-ро чӣ тавр мегузаронанд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Тарҳрезии стек** аз талабот оғоз мешавад: ҳаҷми трафик, шумораи сервисҳо, мӯҳлати нигоҳдорӣ, compliance (PII-ро куҷо нигоҳ доштан мумкин аст), буҷет, салоҳиятҳои даста.
 

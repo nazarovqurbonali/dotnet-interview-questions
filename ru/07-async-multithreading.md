@@ -51,7 +51,7 @@
 ### 1. Чем процесс отличается от потока? Что такое многопоточность, параллелизм и асинхронность?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Процесс** — экземпляр запущенной программы с собственным изолированным адресным пространством, дескрипторами и как минимум одним потоком. Процессы изолированы: падение одного не роняет другой, а обмен данными идёт через IPC (pipes, сокеты, shared memory).
 
@@ -79,7 +79,7 @@
 ### 2. Чем отличаются Thread, ThreadPool и Task?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **`Thread`** — обёртка над потоком ОС. Даёт полный контроль (приоритет, foreground/background, имя), но создание дорогое: объект ядра, стек, нагрузка на планировщик. Нужен редко — например, для долгоживущего выделенного потока.
 - **`ThreadPool`** — пул заранее созданных и переиспользуемых потоков. CLR сам регулирует их количество (алгоритм hill climbing). Короткие задачи запускать дёшево, но потоки пула нельзя надолго блокировать.
@@ -118,7 +118,7 @@ int result = await Task.Run(() => Compute());
 ### 3. Как работают async и await? Что может возвращать async-метод?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `async` — модификатор, который разрешает использовать `await` внутри метода и заставляет компилятор переписать метод в state machine. Сам по себе `async` **не делает метод асинхронным** и не создаёт потоков.
 
@@ -161,7 +161,7 @@ public async Task<int> GetPageLengthAsync(string url, CancellationToken ct)
 ### 4. Что такое race condition и как lock защищает от неё?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Race condition (состояние гонки)** — ошибка, при которой результат зависит от порядка, в котором потоки обращаются к общим данным. Классика — неатомарная операция «прочитать → изменить → записать»:
 
@@ -204,7 +204,7 @@ public void IncrementSafe()
 ### 5. Почему async void опасен и когда он допустим?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Метод `async void` нельзя `await`-ить, поэтому:
 1. **Исключения нельзя поймать** в вызывающем коде. Они выбрасываются в `SynchronizationContext`, который был активен при старте метода, а если его нет (ASP.NET Core, консоль, worker) — прямо в пул потоков, что **роняет весь процесс**.
@@ -243,7 +243,7 @@ Parallel.ForEach(items, async x => await ProcessAsync(x)); // async void, Parall
 ### 6. Сколько времени выполнится этот код? Task.WhenAll и Task.WhenAny
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 ```csharp
 async Task<int> GetAsync(int value)
@@ -296,7 +296,7 @@ catch
 ### 7. Что такое CancellationToken и как правильно реализовать отмену?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Отмена в .NET **кооперативная**: операцию нельзя «убить» снаружи, можно только попросить её остановиться, а код сам проверяет этот запрос.
 
@@ -349,7 +349,7 @@ catch (OperationCanceledException) when (cts.IsCancellationRequested)
 ### 8. Во что компилятор превращает async-метод? Что на самом деле делает await?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Компилятор переписывает async-метод в **state machine** — структуру (в Release; в Debug — класс), реализующую `IAsyncStateMachine`. Локальные переменные становятся её полями, тело метода разрезается по точкам `await` на состояния внутри `MoveNext()`, а `AsyncTaskMethodBuilder<T>` создаёт и завершает возвращаемый `Task`.
 
@@ -389,7 +389,7 @@ var result = awaiter.GetResult(); // результат или исключен�
 ### 9. Что такое SynchronizationContext и зачем нужен ConfigureAwait(false)?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `SynchronizationContext` — абстракция «где выполнить продолжение». Реализации:
 - **WPF/WinForms/MAUI** — продолжение отправляется обратно в UI-поток (только он может трогать контролы);
@@ -431,7 +431,7 @@ public async Task<Config> LoadAsync(string path)
 ### 10. Почему .Result и .Wait() приводят к deadlock?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Классический сценарий (WPF/WinForms или классический ASP.NET):
 
@@ -476,7 +476,7 @@ private async Task<string> LoadAsync()
 ### 11. Monitor, Mutex, Semaphore, SemaphoreSlim, ReaderWriterLockSlim — в чём разница и что выбрать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | Примитив | Область | Особенности |
 |---|---|---|
@@ -526,7 +526,7 @@ public async Task<AccessToken> GetTokenAsync(CancellationToken ct)
 ### 12. Почему count++ не потокобезопасен? Interlocked и concurrent-коллекции
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `count++` — это три операции: прочитать значение, увеличить, записать обратно. Между ними другой поток может записать своё значение, и одно увеличение потеряется (lost update).
 
@@ -566,7 +566,7 @@ do
 ### 13. Чем ValueTask отличается от Task и когда его использовать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `Task<T>` — класс: async-метод, возвращающий `Task<T>`, как правило, аллоцирует объект в куче (кроме небольшого набора закэшированных значений). `ValueTask<T>` — структура, которая хранит **либо** готовый результат `T`, **либо** `Task<T>`, **либо** `IValueTaskSource<T>`. Если метод часто завершается **синхронно** (кэш, уже заполненный буфер), аллокации не будет.
 
@@ -612,7 +612,7 @@ var second = await vt; // ОШИБКА: повторный await одного Va
 ### 14. Что такое IAsyncEnumerable и await foreach?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `IAsyncEnumerable<T>` (C# 8) — асинхронный поток элементов, где каждый следующий элемент можно получить асинхронно. По сути это «`IEnumerable` + `await`»: метод с `async` и `yield return` выдаёт элементы по мере готовности, а потребитель читает их через `await foreach`.
 
@@ -664,7 +664,7 @@ await foreach (var order in ReadOrdersAsync().WithCancellation(ct))
 ### 15. Parallel.ForEach, PLINQ, Parallel.ForEachAsync или Task.WhenAll: что выбрать для CPU-bound и I/O-bound задач?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Главный вопрос — **на что тратится время**.
 
@@ -706,7 +706,7 @@ Trade-offs: `SemaphoreSlim` + `WhenAll` даёт тонкий контроль, 
 ### 16. Что такое модель памяти .NET и volatile? Почему код работает в Debug и зависает в Release?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Компилятор, JIT и процессор вправе **переупорядочивать** чтения и записи и **кэшировать** значения в регистрах, если это не меняет поведение *однопоточной* программы. В многопоточном коде это приводит к сюрпризам:
 
@@ -749,7 +749,7 @@ public void Stop() => _stop = true;
 ### 17. Что такое thread pool starvation, как её диагностировать и исправить?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Starvation (голодание пула)** — ситуация, когда все потоки пула заняты (обычно заблокированы), а очередь работ растёт. Сверх минимума пул добавляет потоки постепенно (hill climbing и механизм обнаружения голодания вводят их с задержкой), поэтому сервис «залипает».
 
@@ -789,7 +789,7 @@ dotnet-dump analyze ./core_20261217_101500
 ### 18. Как построить producer/consumer на System.Threading.Channels?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `Channel<T>` — потокобезопасная асинхронная очередь «писатель → читатель». В отличие от `BlockingCollection`, ожидание не блокирует поток, а в отличие от `ConcurrentQueue`, читатель может асинхронно ждать новых элементов.
 
@@ -835,7 +835,7 @@ protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 ### 19. Что такое System.Threading.Lock в .NET 9 и чем он лучше lock(object)?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 В .NET 9 / C# 13 появился отдельный тип для взаимного исключения — `System.Threading.Lock`. Если выражение в `lock` имеет тип `Lock`, компилятор генерирует не `Monitor.Enter/Exit`, а вызов `EnterScope()`:
 
@@ -879,7 +879,7 @@ if (_lock.TryEnter(TimeSpan.FromMilliseconds(50)))
 ### 20. ExecutionContext и AsyncLocal&lt;T&gt;: как контекст «течёт» через await?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `ExecutionContext` — контейнер «окружающих» (ambient) данных логического потока выполнения. Если `SynchronizationContext` отвечает за то, *где* выполнить продолжение, то `ExecutionContext` — за то, *с какими данными*. Он захватывается при `await`, `Task.Run`, `ThreadPool.QueueUserWorkItem`, создании таймера и восстанавливается в продолжении, на каком бы потоке оно ни выполнялось. `ConfigureAwait(false)` на него **не влияет**.
 

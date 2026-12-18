@@ -51,7 +51,7 @@
 ### 1. Чем value types отличаются от reference types?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Значимые типы (value types)** хранят данные непосредственно в переменной: `int`, `double`, `bool`, `char`, `decimal`, `DateTime`, `Guid`, `enum`, любые `struct`, `ValueTuple`, `Nullable<T>`. Все они наследуются от `System.ValueType`. При присваивании и передаче в метод копируется **всё значение**. Они не могут быть `null` (кроме `Nullable<T>`), значение по умолчанию — «все нули».
 
@@ -89,7 +89,7 @@ class PointClass { public int X; }
 ### 2. Где хранятся значимые и ссылочные типы: стек или куча?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Стек** — область памяти потока: кадры вызовов методов, локальные переменные, параметры. Выделение — просто сдвиг указателя стека, освобождение — автоматически при выходе из метода. Размер ограничен (порядка 1 МБ).
 
@@ -135,7 +135,7 @@ class Order
 ### 3. Что такое boxing и unboxing? Чем они опасны?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Boxing (упаковка)** — преобразование значимого типа в `object` или в интерфейс, который он реализует. Среда выполнения выделяет объект в куче и копирует туда значение. **Unboxing (распаковка)** — явное приведение обратно: проверка типа и копирование значения из кучи.
 
@@ -181,7 +181,7 @@ modern.Add(1);
 ### 4. Почему `string` неизменяемый и когда нужен `StringBuilder`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `string` — ссылочный тип, но **неизменяемый** (immutable): любая «модификация» (`Replace`, `ToUpper`, `+`, `Trim`) создаёт **новую** строку, а исходная остаётся прежней.
 
@@ -228,7 +228,7 @@ string joined = string.Join(",", ids);
 ### 5. Чем `const` отличается от `readonly` и `static readonly`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`const`** — константа времени компиляции:
 
@@ -274,7 +274,7 @@ public class Settings
 ### 6. Какие модификаторы доступа есть в C# и какие используются по умолчанию?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | Модификатор | Где доступен |
 |---|---|
@@ -321,7 +321,7 @@ file class Parser { }                     // виден только в этом
 ### 7. Как работают `try/catch/finally`? Чем `throw` отличается от `throw ex`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 `try` содержит код, который может выбросить исключение; блоки `catch` обрабатывают его — от **частного к общему** (если поставить `catch (Exception)` раньше более конкретного, будет ошибка компиляции); `finally` выполняется **всегда**: при успехе, при исключении, при `return` из `try`. Он не выполнится только при аварийном завершении процесса: `Environment.FailFast`, `StackOverflowException`, принудительное убийство процесса. `using` — синтаксический сахар над `try/finally` с вызовом `Dispose()`.
 
@@ -375,7 +375,7 @@ finally
 ### 8. Nullable value types и nullable reference types: в чём разница?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Nullable value types** — `int?` это `Nullable<int>`: структура со свойствами `HasValue` и `Value`. Это **реальный тип времени выполнения**. Обращение к `.Value` при `null` — `InvalidOperationException`; безопаснее `GetValueOrDefault()` или `??`. Арифметика «поднимается» (lifted operators): `null + 1` даёт `null`, а сравнение `null > 0` — `false`.
 
@@ -423,7 +423,7 @@ static void Register(string email)   // non-nullable: компилятор пр�
 ### 9. Чем отличаются `ref`, `out` и `in`? Как передаются ссылочные типы?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 По умолчанию **все аргументы передаются по значению**: для значимых типов копируется значение, для ссылочных — **копируется ссылка**. Метод может менять объект, на который указывает ссылка, но присваивание параметру нового объекта не влияет на переменную вызывающего кода.
 
@@ -470,7 +470,7 @@ static void ReassignByRef(ref List<int> items) => items = new List<int>();
 ### 10. `struct`, `class` или `record`: когда что выбирать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 | | `class` | `struct` | `record` / `record struct` |
 |---|---|---|---|
@@ -514,7 +514,7 @@ public readonly record struct Money(decimal Amount, string Currency);
 ### 11. `==`, `Equals`, `ReferenceEquals` и `GetHashCode`: в чём разница и каков контракт?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **`ReferenceEquals(a, b)`** — всегда сравнивает ссылки (для значимых типов всегда `false` из-за упаковки).
 - **`==`** — оператор, который выбирается **на этапе компиляции** по статическим типам. Для ссылочных типов по умолчанию сравнивает ссылки, но может быть перегружен: `string` и `record` сравнивают по значению. Для пользовательских структур `==` не существует, пока его не перегрузят.
@@ -557,7 +557,7 @@ public readonly struct Point(int x, int y) : IEquatable<Point>
 ### 12. Что такое `static`-члены, статические классы и статические конструкторы? Какие у них подводные камни?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`static`-члены** принадлежат типу, а не экземпляру: одно значение на тип в процессе, общее для всех потоков. Исключение — generic-типы: у каждого закрытого типа (`Cache<int>`, `Cache<string>`) **свои** статические поля.
 
@@ -618,7 +618,7 @@ public class AppConfig
 ### 13. Какие возможности pattern matching есть в современном C#?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Pattern matching позволяет проверять форму значения и сразу извлекать из него данные. Эволюция:
 
@@ -665,7 +665,7 @@ string Describe(object? value) => value switch
 ### 14. `double`, `float` или `decimal`? Что выведет `0.1 + 0.2 == 0.3` и что такое `checked`?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 - **`float`** (32 бита, ~6–9 значащих цифр) и **`double`** (64 бита, ~15–17 цифр) — **двоичная** плавающая точка IEEE 754. Быстрые (аппаратная поддержка), но не могут точно представить многие десятичные дроби: `0.1` в двоичном виде — бесконечная дробь, отсюда ошибки округления.
 - **`decimal`** — 128 бит, **десятичная** плавающая точка, 28–29 значащих цифр. Точно хранит десятичные дроби, но в разы медленнее (программная реализация) и имеет меньший диапазон.
@@ -706,7 +706,7 @@ Console.WriteLine(checked(max + 1));           // OverflowException
 ### 15. Какие новые возможности C# 12, 13 и 14 вы используете и какие у них подводные камни?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **C# 12 (.NET 8):** **primary constructors** для классов и структур; **collection expressions** `[1, 2, 3]` и spread `..`; `ref readonly`-параметры, параметры лямбд по умолчанию, `using`-алиасы для любых типов (`using Point = (int X, int Y);`), inline arrays.
 
@@ -768,7 +768,7 @@ public class Product
 ### 16. Что такое `Span<T>` и `Memory<T>`? Зачем они нужны и какие у них ограничения?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **`Span<T>`** — `ref struct`, типобезопасное «окно» на непрерывный участок памяти: массив или его часть, память `stackalloc`, неуправляемую память, строку (`ReadOnlySpan<char>`). Срез (`Slice`, `s[..4]`) — операция `O(1)` **без копирования и аллокаций**. `ReadOnlySpan<T>` — то же, но только для чтения.
 
@@ -825,7 +825,7 @@ static async Task<int> ReadChunkAsync(Stream stream, Memory<byte> memory) =>
 ### 17. Что выведет код с изменяемой структурой? Защитные копии, `readonly struct` и `in`.
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Классическая задача:
 
@@ -894,7 +894,7 @@ public readonly struct Money(decimal amount, string currency)
 ### 18. Исключения в продакшене: стоимость, фильтры, `ExceptionDispatchInfo`, исключения vs Result.
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Стоимость.** Выброс исключения дорогой: захват stack trace и раскрутка стека в два прохода — сначала поиск обработчика (при этом выполняются фильтры `when`), затем раскрутка с выполнением `finally`. Это микросекунды против наносекунд у обычного `return`. В .NET 9 обработку исключений переписали на управляемый код (как в NativeAOT) и ускорили в 2–4 раза, но правило остаётся: **не использовать исключения для ожидаемых ситуаций** в горячем коде — для этого есть Try-паттерн (`TryParse`, `TryGetValue`) и Result-типы.
 
@@ -947,7 +947,7 @@ captured?.Throw();
 ### 19. Как правильно сравнивать строки? Interning, культура и работа со строками без аллокаций.
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Interning.** Строковые литералы интернируются: одинаковые литералы — один объект в пуле процесса. Строки, созданные в рантайме, не интернируются (можно вручную через `string.Intern`, но такие строки живут до конца процесса). Это безопасно только благодаря неизменяемости строк.
 
@@ -988,7 +988,7 @@ var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 ### 20. Во что компилятор разворачивает `foreach`, `using`, `lock`, интерполяцию строк и records?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Многие конструкции C# — синтаксический сахар, который компилятор «понижает» (lowering) до более простого кода. Зная результат, можно объяснить аллокации и неочевидное поведение:
 

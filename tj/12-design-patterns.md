@@ -50,7 +50,7 @@
 ### 1. Паттернҳои тарроҳӣ чистанд ва паттернҳои GoF ба кадом категорияҳо тақсим мешаванд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Паттерни тарроҳӣ** — ҳалли намунавӣ ва санҷидашудаи масъалаи такроршавандаи тарроҳӣ дар заминаи муайян аст. Ин на коди тайёр аст ва на китобхона, балки нақшаи ҳамкории классҳост, ки онро ба масъалаи мушаххас мутобиқ мекунанд. Арзиши асосӣ — **луғати умумӣ**: ибораи «репозиторийро бо декоратори кэшкунанда печон» ба тамоми даста фавран фаҳмост.
 
@@ -80,7 +80,7 @@
 ### 2. Singleton чист, онро чӣ тавр thread-safe кардан мумкин аст ва чаро онро анти-паттерн меноманд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Singleton** кафолат медиҳад, ки класс **маҳз як нусха** дорад, ва ба он нуқтаи дастрасии глобалӣ медиҳад.
 
@@ -126,7 +126,7 @@ public sealed class Registry
 ### 3. Factory Method аз Abstract Factory чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳарду паттерн кодеро, ки объектҳоро **истифода мебарад**, аз коде ҷудо мекунанд, ки **қарор медиҳад кадом класси мушаххас сохта шавад**.
 
@@ -176,7 +176,7 @@ DbParameter parameter = factory.CreateParameter()!;
 ### 4. Builder чист ва кай он аз конструктор беҳтар аст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Builder** **сохтани қадам ба қадами** объекти мураккабро аз намуди ниҳоии он ҷудо мекунад. Он вақте муфид аст, ки:
 - объект параметрҳои зиёд дорад ва қисме аз онҳо ихтиёрӣ аст: конструктори «телескопӣ» `new Report(true, null, 5, "x", false)` душворхон аст;
@@ -227,7 +227,7 @@ Builder дар .NET: `WebApplication.CreateBuilder()` → `builder.Build()`, `Ho
 ### 5. Prototype чист? Коди `with` дар record чиро чоп мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Prototype** объектҳои навро на тавассути конструктор, балки бо **нусхабардорӣ аз объекти мавҷуда** (прототип) месозад. Он вақте муфид аст, ки сохтани объект аз сифр гарон бошад ё объектҳои монанди зиёд бо фарқҳои хурд лозим бошанд.
 
@@ -268,7 +268,7 @@ public record Order(string Customer, List<string> Items);
 ### 6. Strategy чист ва он чӣ тавр барои халос шудан аз `switch`-ҳои калон кӯмак мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Strategy** оилаи алгоритмҳои ивазшавандаро ба классҳои алоҳида бо интерфейси умумӣ ҷудо мекунад; клиент алгоритмро дар вақти иҷро интихоб мекунад ва ҷузъиёти амалисозии онро намедонад. Ин татбиқи бевоситаи **Open/Closed principle** аст: алгоритми нав — ин класси нав аст, бе тағйир додани коди мавҷуда.
 
@@ -328,7 +328,7 @@ public sealed class ShippingCalculator(IEnumerable<IShippingStrategy> strategies
 ### 7. Фарқи Adapter ва Facade дар чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Ҳарду паттерн «печонандаҳо»-и сохторӣ мебошанд, аммо бо мақсадҳои гуногун.
 
@@ -402,7 +402,7 @@ public sealed class CheckoutFacade(IInventory inventory, IPaymentGateway payment
 ### 8. Observer дар .NET чӣ тавр амалӣ шудааст ва чаро обуна ба рӯйдодҳо метавонад ба нашти хотира оварда расонад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Observer** — нашркунанда (subject) обуначиёнро (observers) дар бораи тағйирот огоҳ мекунад, бе он ки типҳои мушаххаси онҳоро донад. Ин алоқаи «як ба бисёр» бо вобастагии суст (loose coupling) аст.
 
@@ -457,7 +457,7 @@ public sealed class PriceWidget : IDisposable
 ### 9. Template Method чист ва аз Strategy чӣ фарқ дорад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Template Method** **скелети алгоритмро дар класси асосӣ** муайян мекунад, ва қадамҳои алоҳидаро тавассути методҳои `abstract`/`virtual` (hooks) ба ворисон месупорад. Тартиби қадамҳо собит аст ва ворис онро тағйир дода наметавонад.
 
@@ -505,7 +505,7 @@ Trade-off: Template Method такрори коди умумиро бартара
 ### 10. Decorator чист, аз Proxy чӣ фарқ дорад ва декораторро дар DI чӣ тавр ба қайд мегиранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Decorator** ба объект рафтор илова мекунад, онро дар объекте **бо ҳамон интерфейс** печонда. Декораторҳоро ба занҷир пайваст кардан мумкин аст, ва клиент намедонад, ки бо печонанда кор мекунад. Ҳамин тавр функсионалии убуркунанда (cross-cutting: кэшкунӣ, логгирӣ, retry-ҳо, метрикаҳо) бе тағйир додани класси аслӣ ва бе «таркиши» ворисон ба монанди `CachedLoggedRepository` илова мешавад (OCP, SRP).
 
@@ -555,7 +555,7 @@ Decorator дар .NET: `BufferedStream`, `GZipStream`, `CryptoStream` `Stream`-�
 ### 11. Composite чист ва дар коди backend дар куҷо истифода мешавад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Composite** объектҳоро ба **сохторҳои дарахтмонанд** муттаҳид мекунад ва ба клиент имкон медиҳад, ки бо объекти алоҳида (барг) ва гурӯҳи объектҳо (контейнер) тавассути интерфейси умумӣ якхела кор кунад.
 
@@ -609,7 +609,7 @@ public sealed class CompositeDiscount(IEnumerable<IDiscountRule> rules) : IDisco
 ### 12. Command ва Mediator чистанд ва бо MediatR чӣ алоқа доранд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Command** **дархостро ҳамчун объект** инкапсулятсия мекунад: чӣ бояд кард ва бо кадом параметрҳо. Чунин объектро интиқол додан, ба навбат гузоштан, ба лог навиштан, такрор кардан ё бекор кардан (undo) мумкин аст; фиристанда аз иҷрокунанда ҷудо аст.
 
@@ -658,7 +658,7 @@ public sealed class CreateOrderHandler(AppDbContext db) : IRequestHandler<Create
 ### 13. Chain of Responsibility дар middleware-и ASP.NET Core ва дар MediatR чӣ тавр амалӣ шудааст?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Chain of Responsibility** дархостро аз рӯи занҷири коркардкунандаҳо интиқол медиҳад. Ҳар яке қарор медиҳад: дархостро коркард кунад, онро ба пеш гузаронад ё **занҷирро қатъ кунад** (short-circuit). Фиристанда намедонад, ки дар охир кадом ҳалқа дархостро коркард мекунад.
 
@@ -713,7 +713,7 @@ Trade-off: занҷир чандир ва васеъшаванда аст, ам�
 ### 14. Options pattern чист ва фарқи `IOptions`, `IOptionsSnapshot` ва `IOptionsMonitor` дар чист?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Options pattern** — кор бо конфигуратсия тавассути **классҳои қатъиян типизатсияшуда**, на тавассути сатрҳо ба монанди `configuration["Smtp:Host"]`. Ҳар гурӯҳи танзимоти ба ҳам алоқаманд класси худро мегирад, ва сервис танҳо ба танзимоти ба худ лозимӣ вобаста аст (Interface Segregation барои конфигуратсия).
 
@@ -767,7 +767,7 @@ Named options: `services.Configure<StorageOptions>("images", section)` ва `mon
 ### 15. Давраи ҳаёти entity-ро чӣ тавр модел кардан мумкин аст: `enum` + `switch`, паттерни State ё state machine?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 Мисол: фармоиш `New → Paid → Shipped → Delivered`, илова бар ин `Cancelled` (танҳо то фиристодани бор).
 
@@ -831,7 +831,7 @@ machine.Configure(OrderStatus.Paid)
 ### 16. Оё болои EF Core Repository ва Unit of Work лозиманд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Repository** — абстраксияи коллексияи объектҳои доменӣ, ки дастрасӣ ба маълумотро пинҳон мекунад (`GetById`, `Add`, `Remove`). **Unit of Work** тағйиротро дар доираи транзаксияи бизнес пайгирӣ мекунад ва онҳоро **атомарӣ**, бо як даъват сабт мекунад.
 
@@ -875,7 +875,7 @@ public interface IUnitOfWork                   // худи DbContext амалӣ 
 ### 17. Specification pattern чист ва кадом мушкилро ҳал мекунад?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Specification** **қоидаи бизнесии интихоб ё санҷиш**-ро дар объекти алоҳида инкапсулятсия мекунад, ки онро аз нав истифода бурдан, омехта кардан (`And`, `Or`, `Not`) ва тест кардан мумкин аст. Мушкиле, ки ҳал мешавад: як шарти ягона («мизоҷи фаъоли премиум») дар дархостҳо, валидатсия ва сервисҳо такрор мешавад, ва репозиторий бо методҳое ба монанди `GetActivePremiumCustomersWithOrdersSince(...)` пур мешавад.
 
@@ -923,7 +923,7 @@ Trade-off: паттерн такрори қоидаҳо ва «таркиш»-и
 ### 18. Result pattern ё истисноҳо: барои хатоҳои мантиқи бизнес кадомашро интихоб бояд кард?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Result pattern** — метод ба ҷои партофтани истисно объекте бармегардонад, ки ошкоро **ё қимати бомуваффақият, ё хато**-ро дар бар мегирад:
 
@@ -983,7 +983,7 @@ return result.IsSuccess
 ### 19. Кадом анти-паттернҳоро медонед? Чаро Service Locator ва God object зарарноканд?
 
 <details>
-<summary><b>Ҷавобро нишон додан</b></summary>
+<summary markdown="span"><b>Ҷавобро нишон додан</b></summary>
 
 **Анти-паттерн** — ҳалли паҳншудаест, ки муваффақ менамояд, аммо мунтазам мушкилот эҷод мекунад.
 

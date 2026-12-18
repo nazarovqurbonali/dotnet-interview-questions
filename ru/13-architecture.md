@@ -50,7 +50,7 @@
 ### 1. Что такое Separation of Concerns, coupling и cohesion?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Separation of Concerns (SoC)** — принцип разделения программы на части, каждая из которых отвечает за одну «заботу»: обработку HTTP, бизнес-правила, доступ к данным, логирование. SoC лежит в основе всех архитектурных стилей: слоёв, модулей, микросервисов.
 
@@ -86,7 +86,7 @@ public class OrderService(INotificationSender sender) { }
 ### 2. Что такое многослойная (N-layer) архитектура и чем layer отличается от tier?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Многослойная архитектура** делит приложение на горизонтальные слои с чёткой ответственностью. Классический вариант — три слоя:
 
@@ -129,7 +129,7 @@ MyShop.sln
 ### 3. Где должна находиться бизнес-логика? Что не так с этим контроллером?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 ```csharp
 [HttpPost("{id}/pay")]
@@ -180,7 +180,7 @@ public async Task<IActionResult> Pay(int id, PayRequest request, CancellationTok
 ### 4. Зачем нужны DTO и почему не стоит возвращать EF-сущности из API?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **DTO (Data Transfer Object)** — простой объект без поведения, описывающий **контракт API**: что приходит и уходит по сети. EF-сущность описывает **модель хранения**. У них разные причины для изменений, поэтому их разделяют.
 
@@ -223,7 +223,7 @@ public record UserResponse(Guid Id, string Email, string Name);   // выход
 ### 5. Монолит или микросервисы: в чём разница и с чего начинать новый проект?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Монолит** — одно развёртываемое приложение: один процесс, обычно одна БД. **Микросервисы** — набор независимо развёртываемых сервисов, у каждого своя ответственность и **своя база данных**; общаются по сети (HTTP/gRPC, брокер сообщений).
 
@@ -255,7 +255,7 @@ public record UserResponse(Guid Id, string Email, string Name);   // выход
 ### 6. Чем Clean Architecture отличается от классической трёхслойной архитектуры?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 В классической трёхслойке зависимости идут **сверху вниз**: UI → BLL → DAL. Бизнес-логика зависит от доступа к данным, а значит — от EF Core и схемы БД.
 
@@ -310,7 +310,7 @@ internal sealed class EfOrderRepository(ShopDbContext db) : IOrderRepository
 ### 7. Clean, Onion и Hexagonal: что такое порты, адаптеры и правило зависимостей?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Все три стиля — вариации одной идеи: **бизнес-ядро в центре, инфраструктура снаружи, зависимости направлены внутрь**.
 
@@ -366,7 +366,7 @@ Assert.True(result.IsSuccessful);
 ### 8. Чем Entity отличается от Value Object? Что выведет этот код?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Entity** — объект с **идентичностью**, которая сохраняется на протяжении всей жизни, даже если меняются все атрибуты: клиент сменил фамилию и адрес — это тот же `Customer` с тем же Id. Равенство — по идентификатору; обычно изменяем, имеет жизненный цикл.
 
@@ -409,7 +409,7 @@ Value Objects лечат **primitive obsession**: вместо `string email` п
 ### 9. Anemic vs Rich domain model: в чём разница и почему анемичную модель называют антипаттерном?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Анемичная модель** — сущности содержат только данные (публичные `get; set;`), а вся логика живёт в сервисах (`OrderService`). **Богатая модель (rich domain model)** — сущность сама инкапсулирует поведение и защищает свои **инварианты**.
 
@@ -465,7 +465,7 @@ public class Order
 ### 10. Что такое агрегат и aggregate root? Как определять границы агрегата?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Агрегат** — кластер связанных сущностей и value objects, который изменяется **как единое целое** и сам обеспечивает свои инварианты. **Aggregate root** — единственная сущность агрегата, доступная снаружи; все изменения идут только через неё.
 
@@ -510,7 +510,7 @@ public sealed class Order : AggregateRoot<OrderId>
 ### 11. Что такое CQRS? Нужны ли для него две базы данных?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **CQRS (Command Query Responsibility Segregation)** — разделение модели на **команды** (меняют состояние, возвращают минимум — например, Id) и **запросы** (читают данные и ничего не меняют). Это развитие принципа **CQS** Бертрана Мейера, перенесённое с уровня метода на уровень архитектуры.
 
@@ -551,7 +551,7 @@ public sealed class GetOrderSummaryHandler(ShopDbContext db)
 ### 12. MediatR: что он даёт, какие у него минусы и нужен ли он вообще?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **MediatR** — библиотека, реализующая паттерн Mediator внутри процесса: `mediator.Send(request)` находит единственный `IRequestHandler<TRequest, TResponse>`, а `Publish(notification)` вызывает всех подписчиков `INotificationHandler<T>`.
 
@@ -605,7 +605,7 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
 ### 13. Что такое Vertical Slice Architecture и чем она отличается от Clean Architecture?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Vertical Slice Architecture** (Джимми Богард) организует код **по фичам (use cases)**, а не по техническим слоям. Каждый срез — запрос или команда целиком: endpoint, валидация, логика, доступ к данным, DTO — в одной папке или даже в одном файле.
 
@@ -661,7 +661,7 @@ public static class GetOrderById
 ### 14. Что такое Bounded Context и Ubiquitous Language? Как находить границы контекстов?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Ubiquitous Language (единый язык)** — общий словарь разработчиков и экспертов предметной области, который используется **везде**: в разговорах, требованиях, тестах и **в коде**. Если бизнес говорит «оформить возврат», в коде должен быть `order.RequestRefund()`, а не `UpdateStatus(5)`.
 
@@ -691,7 +691,7 @@ public static class GetOrderById
 ### 15. Как реализовать доменные события? Чем domain events отличаются от integration events?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Domain event** — факт, который произошёл в домене, в прошедшем времени: `OrderPaid`, `CustomerRelocated`. Используется **внутри** bounded context, чтобы реагировать на изменения без жёсткой связанности агрегатов: «при оплате заказа начислить бонусы».
 
@@ -740,7 +740,7 @@ public override async Task<int> SaveChangesAsync(CancellationToken ct = default)
 ### 16. Модульный монолит: как построить его в .NET и когда выделять микросервисы?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Модульный монолит** — одно развёртываемое приложение, разделённое на **модули по бизнес-возможностям** (bounded contexts) с жёсткими границами: Orders, Catalog, Payments. Это компромисс между простотой монолита и автономией микросервисов.
 
@@ -778,7 +778,7 @@ public interface IOrdersModuleApi
 ### 17. Что такое Event Sourcing и когда его не стоит применять?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Event Sourcing** — способ хранения, при котором источник истины — **не текущее состояние, а последовательность событий**: `AccountOpened`, `MoneyDeposited(100)`, `MoneyWithdrawn(30)`. Состояние получается «проигрыванием» событий (rehydration). События только добавляются (append-only) и никогда не изменяются.
 
@@ -835,7 +835,7 @@ public sealed class BankAccount
 ### 18. Как эволюционировать legacy-систему? Что такое паттерн Strangler Fig?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Strangler Fig** (Мартин Фаулер) — постепенная замена legacy-системы: новая система «обрастает» старую и перехватывает функциональность по кусочку, пока старую нельзя будет отключить. Альтернатива — **big bang rewrite** — часто проваливается: годы без бизнес-ценности, а старая система тем временем продолжает меняться.
 
@@ -879,7 +879,7 @@ public sealed class BankAccount
 ### 19. Как выбирать архитектуру и фиксировать решения? Что такое ADR и когда Clean/DDD/CQRS/микросервисы — overkill?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **ADR (Architecture Decision Record)** — короткий документ об одном значимом архитектурном решении: контекст, рассмотренные варианты, решение и **последствия**. Хранится в репозитории рядом с кодом (`docs/adr/0012-modular-monolith.md`), проходит code review и не переписывается задним числом: при пересмотре создаётся новый ADR со статусом «Supersedes ADR-0012».
 

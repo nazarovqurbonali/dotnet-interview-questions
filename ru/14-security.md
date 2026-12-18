@@ -51,7 +51,7 @@
 ### 1. Чем аутентификация отличается от авторизации? Когда возвращать 401, а когда 403?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Аутентификация (authentication)** — проверка, **кто вы**: пароль, токен, сертификат, cookie. Её результат в ASP.NET Core — `ClaimsPrincipal` в `HttpContext.User` с набором claims (`sub`, `email`, `role`).
 
@@ -95,7 +95,7 @@ app.MapGet("/health", () => "ok").AllowAnonymous();
 ### 2. Где хранить строки подключения и API-ключи? Почему не в appsettings.json?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Секреты (строки подключения, API-ключи, client secret'ы, ключи подписи JWT) **нельзя хранить в `appsettings.json` в git**: репозиторий видят все разработчики, CI и форки, а история git хранит секрет вечно, даже если файл потом исправили. Боты находят утёкшие ключи в публичных репозиториях за минуты.
 
@@ -133,7 +133,7 @@ var cs = builder.Configuration.GetConnectionString("Default");   // код не 
 ### 3. Как правильно хранить пароли? Почему не SHA-256 и зачем нужна соль?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Пароли **никогда** не хранят открытым текстом и не **шифруют**: шифрование обратимо — утёк ключ, утекли все пароли. Хранят результат **медленной односторонней функции с солью**.
 
@@ -179,7 +179,7 @@ bool ok = CryptographicOperations.FixedTimeEquals(attemptKey, stored.Key);   // 
 ### 4. Что такое SQL-инъекция? Какие из этих запросов уязвимы?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **SQL-инъекция** — изменение смысла SQL-запроса через пользовательский ввод, склеенный со строкой запроса. Ввод `' OR 1=1 --` превращает `WHERE Name = '...'` в условие «всегда истинно», а `'; DROP TABLE Users; --` выполняет вторую команду. Последствия — утечка всей БД, обход логина, удаление данных.
 
@@ -220,7 +220,7 @@ var cmd = new SqlCommand("SELECT * FROM Users WHERE Name = '" + name + "'", conn
 ### 5. Что такое XSS и как от него защищаться в ASP.NET Core?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **XSS (Cross-Site Scripting)** — внедрение вредоносного JavaScript в страницу, которую открывают другие пользователи. Скрипт выполняется в контексте вашего домена: крадёт токены из `localStorage` и cookie без `HttpOnly`, выполняет действия от имени жертвы, подменяет формы.
 
@@ -259,7 +259,7 @@ var cmd = new SqlCommand("SELECT * FROM Users WHERE Name = '" + name + "'", conn
 ### 6. Cookie или токены? Из чего состоит JWT и зашифрован ли он?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Cookie-based.** После логина сервер выдаёт cookie, и браузер **автоматически** отправляет её с каждым запросом к домену. В ASP.NET Core в cookie лежит сам `ClaimsPrincipal`, зашифрованный Data Protection (или только Id сессии, если данные на сервере). Плюсы: флаг `HttpOnly` (недоступна JS), браузер сам её отправляет и удаляет по истечении срока. Отзыв не бесплатен: по умолчанию весь тикет лежит в cookie (stateless, 14 дней со скользящим продлением), поэтому он действителен до истечения срока — как JWT. Для отзыва нужны серверные сессии (`ITicketStore`), проверка в `OnValidatePrincipal` или валидация security stamp в Identity. Минусы: уязвимость к **CSRF** (нужны SameSite и antiforgery), привязка к домену, неудобно для мобильных клиентов и межсервисных вызовов.
 
@@ -293,7 +293,7 @@ payload: {"sub":"42","role":"admin","exp":1797000000}
 ### 7. Что такое CORS? Защищает ли он ваш API?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Same-Origin Policy (SOP)** — правило браузера: JS со страницы `https://app.com` не может **читать** ответы от другого origin (схема + хост + порт), например `https://api.com`. **CORS (Cross-Origin Resource Sharing)** — механизм, которым сервер **ослабляет** SOP: заголовками `Access-Control-Allow-Origin` и другими сообщает браузеру, каким origin разрешено читать его ответы.
 
@@ -333,7 +333,7 @@ app.UseCors("spa");   // после UseRouting, до UseAuthorization
 ### 8. Что гарантирует HTTPS/TLS? Что такое HSTS и какие security-заголовки нужно отдавать?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **HTTPS** — это HTTP поверх **TLS**, который гарантирует:
 - **конфиденциальность** — трафик зашифрован, пароль или токен не прочитать в публичном Wi-Fi;
@@ -377,7 +377,7 @@ app.UseHttpsRedirection();    // редирект http → https (по умол�
 ### 9. Как правильно валидировать JWT? Какие атаки бывают (alg: none, algorithm confusion)?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 ```csharp
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -423,7 +423,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 ### 10. Зачем нужны refresh-токены, как отозвать JWT и где хранить токены в SPA?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Зачем два токена.** JWT нельзя отозвать до истечения срока, поэтому **access token** делают коротким (5–15 минут). Чтобы пользователь не логинился каждые 15 минут, выдают долгоживущий **refresh token** (дни, недели), которым получают новую пару токенов.
 
@@ -480,7 +480,7 @@ var tokens = await IssueTokensAsync(stored.UserId, stored.FamilyId, ct);   // н
 ### 11. OAuth 2.0 vs OpenID Connect: какие flow актуальны и где здесь ASP.NET Core Identity?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **OAuth 2.0** — протокол **делегированной авторизации**: клиент получает **access token** для обращения к API от имени пользователя или от своего. OAuth не говорит, *кто* пользователь.
 
@@ -515,7 +515,7 @@ var tokens = await IssueTokensAsync(stored.UserId, stored.FamilyId, ct);   // н
 ### 12. Role-based, claims-based и policy-based авторизация: в чём разница?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 В ASP.NET Core все три вида построены на одном механизме — **политиках** (policies), состоящих из требований (requirements), которые проверяют обработчики (handlers).
 
@@ -569,7 +569,7 @@ public sealed class MinimumAgeHandler : AuthorizationHandler<MinimumAgeRequireme
 ### 13. Что такое CSRF и как ASP.NET Core от него защищает?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **CSRF (Cross-Site Request Forgery)** — атака, при которой вредоносный сайт заставляет браузер жертвы отправить запрос на ваш сайт. Браузер **автоматически прикладывает cookie** вашего домена, и сервер считает запрос легитимным.
 
@@ -605,7 +605,7 @@ CORS от CSRF не защищает: простой POST формы уходи�
 ### 14. Как настроить rate limiting в ASP.NET Core и какие есть подводные камни?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 С .NET 7 rate limiting встроен во фреймворк (`Microsoft.AspNetCore.RateLimiting`). Он защищает от перебора паролей, злоупотребления дорогими endpoint'ами и от одного «шумного» клиента, который съедает ресурсы всех остальных.
 
@@ -657,7 +657,7 @@ app.MapPost("/login", Login).RequireRateLimiting("login");
 ### 15. Broken Access Control и IDOR: как системно защититься от угрозы №1 по OWASP?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Broken Access Control** — категория A01 в OWASP Top 10 (и в редакции 2021, и в 2025), а её частный случай **BOLA/IDOR** — первое место в OWASP API Security Top 10. **IDOR (Insecure Direct Object Reference)** — endpoint проверяет, что пользователь аутентифицирован, но не проверяет, что объект **принадлежит ему**.
 
@@ -697,7 +697,7 @@ app.MapGet("/orders/{id:int}", async (int id, ClaimsPrincipal user, AppDb db) =>
 ### 16. Что такое SSRF и как защитить сервис, который скачивает данные по URL пользователя?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **SSRF (Server-Side Request Forgery)** — атакующий заставляет **ваш сервер** выполнить HTTP-запрос по выбранному им адресу. Типичные мишени: «загрузить аватар по ссылке», webhooks, импорт по URL, генерация превью, рендер PDF из HTML.
 
@@ -759,7 +759,7 @@ var handler = new SocketsHttpHandler
 ### 17. Чем опасна небезопасная десериализация в .NET?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **Небезопасная десериализация** — ситуация, когда данные от пользователя определяют, **объект какого типа** будет создан. Атакующий подбирает **gadget chain** — существующие в .NET или библиотеках типы, чьи конструкторы, сеттеры или колбэки при десериализации выполняют опасные действия, вплоть до **удалённого выполнения кода (RCE)**. Готовые payload'ы генерирует ysoserial.net.
 
@@ -800,7 +800,7 @@ public abstract record Payment;
 ### 18. Что такое Data Protection API и почему пользователей «выкидывает» после деплоя в Kubernetes?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 **ASP.NET Core Data Protection** — криптографическое API для защиты данных, которые уходят клиенту и потом возвращаются: auth-cookie, antiforgery-токены, TempData, токены сброса пароля и подтверждения email в Identity. Шифрование аутентифицированное (по умолчанию AES-256-CBC + HMACSHA256), ключами фреймворк управляет сам.
 
@@ -847,7 +847,7 @@ builder.Services.AddDataProtection()
 ### 19. Как не допустить утечки чувствительных данных в логи?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Логи — частый источник утечек: их читает больше людей, они хранятся дольше, копируются в Elasticsearch, Seq или облако и защищены хуже основной БД. Утечка персональных данных через логи — нарушение GDPR и аналогичных законов.
 
@@ -895,7 +895,7 @@ static partial void LogRegistered(ILogger logger, [LogProperties] Customer custo
 ### 20. Как управлять уязвимостями в зависимостях (supply chain) в .NET-проекте?
 
 <details>
-<summary><b>Показать ответ</b></summary>
+<summary markdown="span"><b>Показать ответ</b></summary>
 
 Большая часть кода приложения — чужие NuGet-пакеты, включая транзитивные. Уязвимость в зависимости — ваша уязвимость (вспомните Log4Shell). В OWASP Top 10:2025 этому посвящена отдельная категория — Software Supply Chain Failures.
 

@@ -51,7 +51,7 @@
 ### 1. What is an algorithm and Big O?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **algorithm** is a finite sequence of unambiguous steps that transforms input data into a result. Key properties:
 
@@ -108,7 +108,7 @@ static bool HasDuplicatesFast(int[] items)
 ### 2. What is the difference between RAM and ROM? What is the memory hierarchy?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **RAM** (Random Access Memory) is the main working memory. It is **volatile**: data disappears when power is lost. RAM holds running programs and their data — for example, the managed heap and thread stacks of a .NET process. Reads and writes are fast and can happen in any order.
 
@@ -142,7 +142,7 @@ Why a developer cares: going to disk or the network is thousands of times more e
 ### 3. What is an operating system, and how does a process differ from a thread?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **operating system (OS)** is system software that sits between the hardware and programs. Its main responsibilities:
 
@@ -184,7 +184,7 @@ thread.Join(); // wait for the thread to finish
 ### 4. Array, linked list, stack and queue: how do they differ and when to use each?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **array** is a contiguous block of memory of fixed size. Index access is `O(1)` (the address is computed by a formula), inserting/removing in the middle is `O(n)` because elements must be shifted. Excellent CPU cache locality. In C#: `T[]`, and `List<T>` is a dynamic array that doubles its capacity when full.
 
@@ -233,7 +233,7 @@ Console.WriteLine(IsBalanced("([)]"));   // False
 ### 5. What is an IP address? How does IPv4 differ from IPv6, and what is a port?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **IP address** is the logical address of a device on a network that routers use to deliver packets (network layer, L3).
 
@@ -270,7 +270,7 @@ Console.WriteLine(IPAddress.IsLoopback(IPAddress.Parse("::1"))); // True
 ### 6. What is OOP? Explain its four principles.
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **OOP** is a paradigm in which a program is built from **objects** that combine data (state) and behavior (methods). The four principles:
 
@@ -320,7 +320,7 @@ public sealed class Square(double side) : Shape
 ### 7. What is Git and what problems does it solve in a team?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Git** is a distributed version control system (DVCS): every developer has a full copy of the repository with its entire history, so you can work offline, and every clone is effectively a backup.
 
@@ -360,7 +360,7 @@ git push -u origin feature/login      # push the branch to the server
 ### 8. What is the difference between HTTP and HTTPS, and how does TLS work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **HTTP** is a stateless application-layer protocol running over TCP (HTTP/1.1, HTTP/2) or QUIC (HTTP/3). In plain HTTP, data travels as clear text: any intermediary (public Wi-Fi, ISP, proxy) can read a password or token and tamper with the response.
 
@@ -403,7 +403,7 @@ app.UseHttpsRedirection();  // redirect from http:// to https:// (307 by default
 ### 9. How does TCP differ from UDP? Why does DNS use UDP?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Both protocols work at the transport layer (L4) on top of IP, but provide different guarantees.
 
@@ -452,7 +452,7 @@ await udp.SendAsync(data, data.Length, "127.0.0.1", 9000);
 ### 10. How does a hash table work? What are collisions?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **hash table** stores "key → value" pairs with `O(1)` access on average. How it works in `Dictionary<TKey, TValue>`:
 
@@ -500,7 +500,7 @@ public sealed class MutableKey
 ### 11. Trees and graphs: where do they appear in backend development? BFS vs DFS.
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **tree** is a hierarchical structure without cycles: a root, child nodes, leaves. Where it appears:
 
@@ -549,7 +549,7 @@ static int ShortestPath(Dictionary<int, List<int>> graph, int start, int target)
 ### 12. Sorting and searching algorithms: which do you know and what does .NET use?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Binary search** works only on **sorted** data: each step discards half of the range, hence `O(log n)` — a million elements in ~20 comparisons. .NET has `Array.BinarySearch` and `List<T>.BinarySearch`; if the element is not found, they return a negative number — the bitwise complement (`~index`) of the position where it could be inserted.
 
@@ -601,7 +601,7 @@ people.Sort((a, b) => a.Age.CompareTo(b.Age));       // in place, unstable: orde
 ### 13. What is recursion and what are its dangers?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Recursion** is when a function calls itself, reducing a problem to a simpler version of the same problem. It requires a **base case** (stop condition) and progress towards it at every step.
 
@@ -653,7 +653,7 @@ static IEnumerable<string> AllFiles(string root)
 ### 14. How do SQL databases differ from NoSQL, and how do you choose?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Relational (SQL) databases** — PostgreSQL, SQL Server, MySQL, Oracle. Data lives in tables with a strict schema, relationships go through foreign keys, arbitrary queries use `JOIN`, and transactions are **ACID**:
 
@@ -708,7 +708,7 @@ A MongoDB document: the order is stored together with the customer data and line
 ### 15. What happens when you type a URL into the browser and press Enter?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 1. **URL parsing and HSTS.** The browser extracts the scheme, host, port and path. If the domain is on the HSTS list, `http` is immediately replaced with `https`.
 2. **DNS.** Browser cache → OS cache and `hosts` → recursive resolver (ISP, `1.1.1.1`) → root servers → TLD (`.com`) → authoritative server → an `A`/`AAAA` record. The answer is cached for the TTL; with GeoDNS/anycast it is often the IP of the nearest CDN edge.
@@ -739,7 +739,7 @@ curl -o /dev/null -s -w "dns:%{time_namelookup} tcp:%{time_connect} tls:%{time_a
 ### 16. What are the CAP theorem and PACELC? How do they affect choosing a data store?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **The CAP theorem:** during a **network partition** (Partition), a distributed system cannot guarantee both:
 
@@ -774,7 +774,7 @@ Many systems are **tunable**: in Cassandra the consistency level is set per quer
 ### 17. Race condition, deadlock, livelock, starvation: how do they occur and how do you avoid them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **race condition** is when the result depends on the order in which threads access shared mutable state without synchronization. The classic: `count++` is three operations (read, increment, write), and concurrent threads lose increments.
 
@@ -820,7 +820,7 @@ public sealed class Counter
 ### 18. How does the CPU cache affect performance? What is false sharing?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The CPU is much faster than memory: a RAM access (~100 ns) is hundreds of idle cycles. That is why there are caches between the CPU and RAM: **L1** (tens of KB per core, ~1 ns), **L2** (hundreds of KB to a couple of MB per core), **L3** (shared, tens of MB). Data moves in **64-byte cache lines**, and the hardware prefetcher loads the next lines ahead of time when it detects sequential access.
 
@@ -875,7 +875,7 @@ Such effects must be measured (BenchmarkDotNet, `perf`, hardware counters) — i
 ### 19. Virtual memory and context switches: why does async I/O scale better than threads?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Virtual memory:** each process sees its own contiguous address space, and the CPU's MMU translates virtual addresses to physical ones through **page tables** (a page is usually 4 KB). Recent translations are cached in the **TLB**. If a page is not in RAM, a **page fault** occurs and the OS loads it — from disk this is very expensive. Virtual memory provides process isolation, memory-mapped files and overcommit. The .NET GC reserves and commits virtual memory (using regions since .NET 7) and respects the cgroup limit in a container: by default the heap may take up to 75% of the limit.
 
@@ -910,7 +910,7 @@ async Task<string> DownloadAsync(HttpClient http, string url) =>
 ### 20. Amortized complexity: when is Big O misleading?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **Amortized complexity** is the average cost of an operation over a long sequence, even if individual operations are expensive. `List<T>.Add`: when the list is full, capacity doubles and all elements are copied (`O(n)`), but this happens less and less often, so `n` additions cost `O(n)` in total — `O(1)` amortized. `Dictionary` and `HashSet` grow in a similar way.
 

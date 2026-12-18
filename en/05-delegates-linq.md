@@ -51,7 +51,7 @@
 ### 1. What is a delegate and why do we need it?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **delegate** is a type-safe reference to a method. Declaring a delegate creates a new **type** — a class derived from `System.MulticastDelegate` with an `Invoke` method of the required signature. A delegate instance stores the method (`Method`) and the object to call it on (`Target`; `null` for a static method).
 
@@ -88,7 +88,7 @@ The compiler checks signature compatibility: you cannot assign a method with dif
 ### 2. What is the difference between `Func`, `Action` and `Predicate`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 They are built-in generic delegates from the `System` namespace that save you from declaring your own delegate types:
 
@@ -127,7 +127,7 @@ A custom delegate type is still justified when you need `ref`/`out`/`in` paramet
 ### 3. What are lambda expressions and anonymous methods?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **lambda expression** is a compact notation for an anonymous function that can be converted to a **delegate** or to an **expression tree** (`Expression<TDelegate>`).
 
@@ -161,7 +161,7 @@ The lambda's type is determined by context: the same `x => x > 5` can become a `
 ### 4. What is LINQ? How does query syntax differ from method syntax?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **LINQ (Language Integrated Query)** is a set of extension methods (`System.Linq.Enumerable` for `IEnumerable<T>` and `System.Linq.Queryable` for `IQueryable<T>`) plus language syntax for declarative queries over collections, databases, XML and other sources.
 
@@ -201,7 +201,7 @@ LINQ methods are implemented as extension methods so that every `IEnumerable<T>`
 ### 5. What is the difference between `Select` and `SelectMany`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 - **`Select`** is a one-to-one projection: every element becomes exactly one result. `N` elements in — `N` out.
 - **`SelectMany`** is a one-to-many projection with **flattening**: every element becomes a sequence, and all those sequences are concatenated into one.
@@ -250,7 +250,7 @@ If the second collection does not depend on the first (`from a in xs from b in y
 ### 6. What is the difference between `First`, `FirstOrDefault`, `Single` and `SingleOrDefault`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | Method | 0 elements | 1 element | > 1 element |
 |---|---|---|---|
@@ -289,7 +289,7 @@ When to use what:
 ### 7. What is deferred execution in LINQ? What does this code print?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Most LINQ operators (`Where`, `Select`, `OrderBy`, `Take`...) **do not execute when called**: they return an iterator object that only describes the query. The real work happens when the result is **enumerated** — `foreach`, `ToList()`, `ToArray()`, `Count()`, `First()`, `Sum()` and so on. Such operators are called immediate execution operators.
 
@@ -329,7 +329,7 @@ Deferred operators are either **streaming** — `Where`, `Select` yield elements
 ### 8. What is a multicast delegate and what does invoking it return?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 Every C# delegate derives from `MulticastDelegate` and can hold an **invocation list** of several methods. The `+=`/`-=` operators call `Delegate.Combine`/`Delegate.Remove` and **create a new instance** every time — delegates are immutable.
 
@@ -365,7 +365,7 @@ Important nuances:
 ### 9. How does an `event` differ from a plain delegate field?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `event` is **encapsulation of a delegate** that implements the publisher–subscriber pattern. With a public delegate field, external code can do anything; with an event it can only subscribe and unsubscribe.
 
@@ -406,7 +406,7 @@ The .NET convention: the `EventHandler`/`EventHandler<TEventArgs>` delegate with
 ### 10. What is a closure? What does the classic `for` loop with lambdas print?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A **closure** is a lambda or anonymous method together with the outer variables it captures. The compiler moves captured variables from the stack into fields of a generated class (a **display class**, e.g. `<>c__DisplayClass0_0`), and the lambda body becomes a method of that class. **The variable is captured, not its value**: the lambda sees whatever value the variable has at the moment of the call.
 
@@ -449,7 +449,7 @@ For **`foreach`** the problem was fixed in C# 5: the loop variable is logically 
 ### 11. Why is multiple enumeration of `IEnumerable<T>` dangerous?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 `IEnumerable<T>` is not a collection but a **promise to produce elements**. Behind it there can be a list — or a LINQ query, a `yield` generator, a file read or an SQL query. Each enumeration (`foreach`, `Count()`, `Any()`, `ToList()`) **re-executes the whole chain**.
 
@@ -492,7 +492,7 @@ IDEs (Rider, ReSharper) and analyzers warn: "Possible multiple enumeration".
 ### 12. How do `GroupBy`, `ToLookup` and `Join` work?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 **`GroupBy`** groups elements by key and returns `IEnumerable<IGrouping<TKey, TElement>>`: each group is a key (`Key`) plus a sequence of elements. Execution is **deferred** but non-streaming: the whole source is read on first access. Groups come in the order in which their keys first appear.
 
@@ -538,7 +538,7 @@ var left = from c in customers
 ### 13. How does `IEnumerable<T>` differ from `IQueryable<T>`?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 | | `IEnumerable<T>` | `IQueryable<T>` |
 |---|---|---|
@@ -575,7 +575,7 @@ Also important:
 ### 14. How do you write your own LINQ operator?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 A custom operator is an **extension method** on `IEnumerable<T>`, usually implemented with `yield return` to preserve deferred and streaming execution.
 
@@ -626,7 +626,7 @@ This approach doesn't work for `IQueryable<T>`: the provider (EF Core) doesn't k
 ### 15. How do iterators (`yield return`) work under the hood?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The compiler turns a method with `yield return` into a **state machine** — a hidden class implementing both `IEnumerable<T>` and `IEnumerator<T>`. Local variables and parameters become its fields, and the method body is rewritten into `MoveNext()` with a `switch` on the `state` field: every `yield return` means storing `Current`, moving to the next state and `return true`.
 
@@ -671,7 +671,7 @@ LINQ in the BCL is built differently: the operators are hand-written classes der
 ### 16. What are expression trees and where are they used?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 An **expression tree** is a representation of code as **data**: a tree of `Expression` objects (`BinaryExpression`, `MemberExpression`, `MethodCallExpression`...) that can be analyzed, modified, translated into another language or compiled into a delegate at runtime.
 
@@ -712,7 +712,7 @@ Pitfalls: `Compile()` takes tens to hundreds of microseconds and creates a new m
 ### 17. What do lambdas and closures cost and how do you reduce the overhead?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The cost depends on what the lambda captures:
 
@@ -751,7 +751,7 @@ How to reduce it:
 ### 18. How do events cause memory leaks and how do you avoid them?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The subscription `publisher.Event += subscriber.Handler` stores a delegate in the publisher, and the delegate holds a **strong reference to the subscriber** (`Target`). As long as the publisher is alive, the subscriber can't be collected by the GC, even if it is not used anywhere else. A leak occurs when **the publisher outlives the subscriber**: static events, singleton services in DI, long-lived caches, `AppDomain.CurrentDomain.UnhandledException`, timers.
 
@@ -800,7 +800,7 @@ Diagnostics: a memory snapshot (`dotnet-gcdump`, `dotnet-dump` + the `gcroot` co
 ### 19. How do you handle asynchronous event handlers correctly?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 By convention an event delegate returns `void`, so an asynchronous handler inevitably becomes **`async void`**:
 
@@ -853,7 +853,7 @@ Choosing between `Task.WhenAll` and sequential invocation is a choice between sp
 ### 20. What LINQ performance problems exist and when should you drop LINQ?
 
 <details>
-<summary><b>Show answer</b></summary>
+<summary markdown="span"><b>Show answer</b></summary>
 
 The price of LINQ: allocations of iterators, delegates and closures; interface calls to `MoveNext`/`Current` plus a delegate invocation per element; optimizations the JIT applies to a simple loop over an array are not available here. But more often the problem is not LINQ itself but the **algorithmic complexity** it hides:
 
