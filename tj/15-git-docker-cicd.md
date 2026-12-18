@@ -516,6 +516,7 @@ volumes:
 <details>
 <summary><b>Ҷавобро нишон додан</b></summary>
 
+<!-- {% raw %} -->
 ```yaml
 name: ci
 on:
@@ -555,6 +556,7 @@ jobs:
           push: true
           tags: ghcr.io/acme/myapi:${{ github.sha }}
 ```
+<!-- {% endraw %} -->
 
 Нуктаҳои асосӣ:
 - **Jobs** дар runner-ҳои гуногун параллел иҷро мешаванд, `needs` вобастагиҳоро муайян мекунад; **steps** дар дохили job пай дар пай иҷро мешаванд.

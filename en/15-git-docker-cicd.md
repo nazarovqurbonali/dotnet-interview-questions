@@ -516,6 +516,7 @@ Nuance: `depends_on` without `condition: service_healthy` waits only for the con
 <details>
 <summary><b>Show answer</b></summary>
 
+<!-- {% raw %} -->
 ```yaml
 name: ci
 on:
@@ -555,6 +556,7 @@ jobs:
           push: true
           tags: ghcr.io/acme/myapi:${{ github.sha }}
 ```
+<!-- {% endraw %} -->
 
 Key points:
 - **Jobs** run in parallel on different runners, `needs` defines dependencies; **steps** inside a job run sequentially.

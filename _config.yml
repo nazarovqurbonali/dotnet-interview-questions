@@ -1,0 +1,8 @@
+title: .NET Backend Interview Questions
+description: "Junior · Middle · Senior — Русский · English · Тоҷикӣ"
+theme: jekyll-theme-cayman
+markdown: kramdown
+kramdown:
+  input: GFM
+  parse_block_html: true
+  hard_wrap: false

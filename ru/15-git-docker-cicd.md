@@ -516,6 +516,7 @@ volumes:
 <details>
 <summary><b>Показать ответ</b></summary>
 
+<!-- {% raw %} -->
 ```yaml
 name: ci
 on:
@@ -555,6 +556,7 @@ jobs:
           push: true
           tags: ghcr.io/acme/myapi:${{ github.sha }}
 ```
+<!-- {% endraw %} -->
 
 Ключевые моменты:
 - **Jobs** выполняются параллельно на разных runner'ах, `needs` задаёт зависимости; **steps** внутри job идут последовательно.
