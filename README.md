@@ -8,7 +8,7 @@
 | 🇬🇧 **[English](en/README.md)** | .NET Backend interview questions: Junior to Senior |
 | 🇹🇯 **[Тоҷикӣ](tj/README.md)** | Саволҳои мусоҳиба оид ба .NET Backend: аз Junior то Senior |
 
-**17** тем / topics / мавзӯъ · **338** вопросов / questions / савол · 🟢 Junior **118** · 🟡 Middle **119** · 🔴 Senior **101**
+**21** тем / topics / мавзӯъ · **419** вопросов / questions / савол · 🟢 Junior **146** · 🟡 Middle **147** · 🔴 Senior **126**
 
 ## Темы / Topics / Мавзӯъҳо
 
@@ -31,3 +31,7 @@
 | 15 | [Git, Docker и CI/CD](ru/15-git-docker-cicd.md) | [Git, Docker and CI/CD](en/15-git-docker-cicd.md) | [Git, Docker ва CI/CD](tj/15-git-docker-cicd.md) |
 | 16 | [Микросервисы, брокеры сообщений и кэширование](ru/16-microservices-messaging.md) | [Microservices, Messaging and Caching](en/16-microservices-messaging.md) | [Микросервисҳо, брокерҳои паём ва кэш](tj/16-microservices-messaging.md) |
 | 17 | [System Design и производительность](ru/17-system-design.md) | [System Design and Performance](en/17-system-design.md) | [System Design ва самаранокӣ](tj/17-system-design.md) |
+| 18 | [gRPC, SignalR и real-time](ru/18-grpc-signalr-realtime.md) | [gRPC, SignalR and Real-time](en/18-grpc-signalr-realtime.md) | [gRPC, SignalR ва real-time](tj/18-grpc-signalr-realtime.md) |
+| 19 | [Observability и логирование](ru/19-observability-logging.md) | [Observability and Logging](en/19-observability-logging.md) | [Observability ва логгиронӣ](tj/19-observability-logging.md) |
+| 20 | [Задачи на live-coding](ru/20-live-coding.md) | [Live-coding Tasks](en/20-live-coding.md) | [Масъалаҳои live-coding](tj/20-live-coding.md) |
+| 21 | [Behavioral-вопросы и soft skills](ru/21-behavioral.md) | [Behavioral Questions and Soft Skills](en/21-behavioral.md) | [Саволҳои behavioral ва soft skills](tj/21-behavioral.md) |

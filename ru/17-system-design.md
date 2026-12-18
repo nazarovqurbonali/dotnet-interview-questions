@@ -2,7 +2,7 @@
 
 > 🌐 **Язык:** [Русский](../ru/17-system-design.md) · [English](../en/17-system-design.md) · [Тоҷикӣ](../tj/17-system-design.md)
 >
-> 📚 [Оглавление](README.md) · ⬅️ [16. Микросервисы, брокеры сообщений и кэширование](16-microservices-messaging.md) · ➡️ [Оглавление](README.md)
+> 📚 [Оглавление](README.md) · ⬅️ [16. Микросервисы, брокеры сообщений и кэширование](16-microservices-messaging.md) · ➡️ [18. gRPC, SignalR и real-time](18-grpc-signalr-realtime.md)
 
 ## 🎯 Что нужно знать на каждом уровне
 
@@ -1056,4 +1056,4 @@ app.MapPost("/api/orders", async (CreateOrderRequest req,
 
 ---
 
-> ⬅️ [Предыдущая тема](16-microservices-messaging.md) · 📚 [Оглавление](README.md) · ➡️ [Оглавление](README.md)
+> ⬅️ [Предыдущая тема](16-microservices-messaging.md) · 📚 [Оглавление](README.md) · ➡️ [Следующая тема](18-grpc-signalr-realtime.md)

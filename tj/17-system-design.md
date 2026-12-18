@@ -2,7 +2,7 @@
 
 > 🌐 **Забон:** [Русский](../ru/17-system-design.md) · [English](../en/17-system-design.md) · [Тоҷикӣ](../tj/17-system-design.md)
 >
-> 📚 [Мундариҷа](README.md) · ⬅️ [16. Микросервисҳо, брокерҳои паём ва кэш](16-microservices-messaging.md) · ➡️ [Мундариҷа](README.md)
+> 📚 [Мундариҷа](README.md) · ⬅️ [16. Микросервисҳо, брокерҳои паём ва кэш](16-microservices-messaging.md) · ➡️ [18. gRPC, SignalR ва real-time](18-grpc-signalr-realtime.md)
 
 ## 🎯 Дар ҳар сатҳ чиро бояд донист
 
@@ -1056,4 +1056,4 @@ app.MapPost("/api/orders", async (CreateOrderRequest req,
 
 ---
 
-> ⬅️ [Мавзӯи қаблӣ](16-microservices-messaging.md) · 📚 [Мундариҷа](README.md) · ➡️ [Мундариҷа](README.md)
+> ⬅️ [Мавзӯи қаблӣ](16-microservices-messaging.md) · 📚 [Мундариҷа](README.md) · ➡️ [Мавзӯи навбатӣ](18-grpc-signalr-realtime.md)

@@ -33,21 +33,25 @@
 | 15 | [Git, Docker и CI/CD](15-git-docker-cicd.md) | 7 | 7 | 6 | **20** |
 | 16 | [Микросервисы, брокеры сообщений и кэширование](16-microservices-messaging.md) | 7 | 7 | 6 | **20** |
 | 17 | [System Design и производительность](17-system-design.md) | 7 | 7 | 6 | **20** |
-| | **Итого** | **118** | **119** | **101** | **338** |
+| 18 | [gRPC, SignalR и real-time](18-grpc-signalr-realtime.md) | 7 | 7 | 6 | **20** |
+| 19 | [Observability и логирование](19-observability-logging.md) | 7 | 7 | 6 | **20** |
+| 20 | [Задачи на live-coding](20-live-coding.md) | 7 | 7 | 6 | **20** |
+| 21 | [Behavioral-вопросы и soft skills](21-behavioral.md) | 7 | 7 | 7 | **21** |
+| | **Итого** | **146** | **147** | **126** | **419** |
 
 ## 🧭 Маршрут подготовки
 
 **🟢 Junior.** Пройдите 🟢-вопросы всех тем по порядку. Главный упор на эти темы:
 
-[01. Основы Computer Science](01-cs-fundamentals.md), [02. Основы C#](02-csharp-basics.md), [03. ООП и SOLID](03-oop-solid.md), [04. Коллекции и Generics](04-collections-generics.md), [05. Делегаты, события и LINQ](05-delegates-linq.md), [08. SQL и базы данных](08-sql-databases.md), [10. ASP.NET Core и Web API](10-aspnet-core.md), [11. Тестирование](11-testing.md), [15. Git, Docker и CI/CD](15-git-docker-cicd.md)
+[01. Основы Computer Science](01-cs-fundamentals.md), [02. Основы C#](02-csharp-basics.md), [03. ООП и SOLID](03-oop-solid.md), [04. Коллекции и Generics](04-collections-generics.md), [05. Делегаты, события и LINQ](05-delegates-linq.md), [08. SQL и базы данных](08-sql-databases.md), [10. ASP.NET Core и Web API](10-aspnet-core.md), [11. Тестирование](11-testing.md), [15. Git, Docker и CI/CD](15-git-docker-cicd.md), [20. Задачи на live-coding](20-live-coding.md), [21. Behavioral-вопросы и soft skills](21-behavioral.md)
 
 **🟡 Middle.** Всё, что нужно для Junior, плюс 🟡-вопросы. Главный упор на эти темы:
 
-[05. Делегаты, события и LINQ](05-delegates-linq.md), [06. CLR, память и Garbage Collector](06-clr-memory-gc.md), [07. Асинхронность и многопоточность](07-async-multithreading.md), [08. SQL и базы данных](08-sql-databases.md), [09. Entity Framework Core](09-ef-core.md), [10. ASP.NET Core и Web API](10-aspnet-core.md), [11. Тестирование](11-testing.md), [12. Паттерны проектирования](12-design-patterns.md), [13. Архитектура приложений](13-architecture.md), [14. Безопасность](14-security.md)
+[05. Делегаты, события и LINQ](05-delegates-linq.md), [06. CLR, память и Garbage Collector](06-clr-memory-gc.md), [07. Асинхронность и многопоточность](07-async-multithreading.md), [08. SQL и базы данных](08-sql-databases.md), [09. Entity Framework Core](09-ef-core.md), [10. ASP.NET Core и Web API](10-aspnet-core.md), [11. Тестирование](11-testing.md), [12. Паттерны проектирования](12-design-patterns.md), [13. Архитектура приложений](13-architecture.md), [14. Безопасность](14-security.md), [19. Observability и логирование](19-observability-logging.md), [20. Задачи на live-coding](20-live-coding.md), [21. Behavioral-вопросы и soft skills](21-behavioral.md)
 
 **🔴 Senior.** Всё, что нужно для Middle, плюс 🔴-вопросы. Главный упор на эти темы:
 
-[06. CLR, память и Garbage Collector](06-clr-memory-gc.md), [07. Асинхронность и многопоточность](07-async-multithreading.md), [13. Архитектура приложений](13-architecture.md), [14. Безопасность](14-security.md), [16. Микросервисы, брокеры сообщений и кэширование](16-microservices-messaging.md), [17. System Design и производительность](17-system-design.md)
+[06. CLR, память и Garbage Collector](06-clr-memory-gc.md), [07. Асинхронность и многопоточность](07-async-multithreading.md), [13. Архитектура приложений](13-architecture.md), [14. Безопасность](14-security.md), [16. Микросервисы, брокеры сообщений и кэширование](16-microservices-messaging.md), [17. System Design и производительность](17-system-design.md), [18. gRPC, SignalR и real-time](18-grpc-signalr-realtime.md), [19. Observability и логирование](19-observability-logging.md), [20. Задачи на live-coding](20-live-coding.md), [21. Behavioral-вопросы и soft skills](21-behavioral.md)
 
 ## 🎚️ Вопросы по уровням
 
@@ -73,6 +77,10 @@ _Ссылки ведут сразу к первому вопросу нужно�
 - [15. Git, Docker и CI/CD](15-git-docker-cicd.md#q1): 7 вопросов
 - [16. Микросервисы, брокеры сообщений и кэширование](16-microservices-messaging.md#q1): 7 вопросов
 - [17. System Design и производительность](17-system-design.md#q1): 7 вопросов
+- [18. gRPC, SignalR и real-time](18-grpc-signalr-realtime.md#q1): 7 вопросов
+- [19. Observability и логирование](19-observability-logging.md#q1): 7 вопросов
+- [20. Задачи на live-coding](20-live-coding.md#q1): 7 вопросов
+- [21. Behavioral-вопросы и soft skills](21-behavioral.md#q1): 7 вопросов
 
 </details>
 
@@ -96,6 +104,10 @@ _Ссылки ведут сразу к первому вопросу нужно�
 - [15. Git, Docker и CI/CD](15-git-docker-cicd.md#q8): 7 вопросов
 - [16. Микросервисы, брокеры сообщений и кэширование](16-microservices-messaging.md#q8): 7 вопросов
 - [17. System Design и производительность](17-system-design.md#q8): 7 вопросов
+- [18. gRPC, SignalR и real-time](18-grpc-signalr-realtime.md#q8): 7 вопросов
+- [19. Observability и логирование](19-observability-logging.md#q8): 7 вопросов
+- [20. Задачи на live-coding](20-live-coding.md#q8): 7 вопросов
+- [21. Behavioral-вопросы и soft skills](21-behavioral.md#q8): 7 вопросов
 
 </details>
 
@@ -119,5 +131,9 @@ _Ссылки ведут сразу к первому вопросу нужно�
 - [15. Git, Docker и CI/CD](15-git-docker-cicd.md#q15): 6 вопросов
 - [16. Микросервисы, брокеры сообщений и кэширование](16-microservices-messaging.md#q15): 6 вопросов
 - [17. System Design и производительность](17-system-design.md#q15): 6 вопросов
+- [18. gRPC, SignalR и real-time](18-grpc-signalr-realtime.md#q15): 6 вопросов
+- [19. Observability и логирование](19-observability-logging.md#q15): 6 вопросов
+- [20. Задачи на live-coding](20-live-coding.md#q15): 6 вопросов
+- [21. Behavioral-вопросы и soft skills](21-behavioral.md#q15): 7 вопросов
 
 </details>

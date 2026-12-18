@@ -33,21 +33,25 @@
 | 15 | [Git, Docker ва CI/CD](15-git-docker-cicd.md) | 7 | 7 | 6 | **20** |
 | 16 | [Микросервисҳо, брокерҳои паём ва кэш](16-microservices-messaging.md) | 7 | 7 | 6 | **20** |
 | 17 | [System Design ва самаранокӣ](17-system-design.md) | 7 | 7 | 6 | **20** |
-| | **Ҳамагӣ** | **118** | **119** | **101** | **338** |
+| 18 | [gRPC, SignalR ва real-time](18-grpc-signalr-realtime.md) | 7 | 7 | 6 | **20** |
+| 19 | [Observability ва логгиронӣ](19-observability-logging.md) | 7 | 7 | 6 | **20** |
+| 20 | [Масъалаҳои live-coding](20-live-coding.md) | 7 | 7 | 6 | **20** |
+| 21 | [Саволҳои behavioral ва soft skills](21-behavioral.md) | 7 | 7 | 7 | **21** |
+| | **Ҳамагӣ** | **146** | **147** | **126** | **419** |
 
 ## 🧭 Нақшаи омодагӣ
 
 **🟢 Junior.** Саволҳои 🟢-и ҳамаи мавзӯъҳоро бо тартиб гузаред. Ба ин мавзӯъҳо бештар диққат диҳед:
 
-[01. Асосҳои Computer Science](01-cs-fundamentals.md), [02. Асосҳои C#](02-csharp-basics.md), [03. ООП ва SOLID](03-oop-solid.md), [04. Коллексияҳо ва Generics](04-collections-generics.md), [05. Делегатҳо, рӯйдодҳо ва LINQ](05-delegates-linq.md), [08. SQL ва пойгоҳҳои маълумот](08-sql-databases.md), [10. ASP.NET Core ва Web API](10-aspnet-core.md), [11. Тестгузаронӣ](11-testing.md), [15. Git, Docker ва CI/CD](15-git-docker-cicd.md)
+[01. Асосҳои Computer Science](01-cs-fundamentals.md), [02. Асосҳои C#](02-csharp-basics.md), [03. ООП ва SOLID](03-oop-solid.md), [04. Коллексияҳо ва Generics](04-collections-generics.md), [05. Делегатҳо, рӯйдодҳо ва LINQ](05-delegates-linq.md), [08. SQL ва пойгоҳҳои маълумот](08-sql-databases.md), [10. ASP.NET Core ва Web API](10-aspnet-core.md), [11. Тестгузаронӣ](11-testing.md), [15. Git, Docker ва CI/CD](15-git-docker-cicd.md), [20. Масъалаҳои live-coding](20-live-coding.md), [21. Саволҳои behavioral ва soft skills](21-behavioral.md)
 
 **🟡 Middle.** Ҳамаи он чи барои Junior лозим аст ва саволҳои 🟡. Ба ин мавзӯъҳо бештар диққат диҳед:
 
-[05. Делегатҳо, рӯйдодҳо ва LINQ](05-delegates-linq.md), [06. CLR, хотира ва Garbage Collector](06-clr-memory-gc.md), [07. Асинхронӣ ва бисёрҷараёнӣ](07-async-multithreading.md), [08. SQL ва пойгоҳҳои маълумот](08-sql-databases.md), [09. Entity Framework Core](09-ef-core.md), [10. ASP.NET Core ва Web API](10-aspnet-core.md), [11. Тестгузаронӣ](11-testing.md), [12. Паттернҳои тарроҳӣ](12-design-patterns.md), [13. Меъмории барнома](13-architecture.md), [14. Амният](14-security.md)
+[05. Делегатҳо, рӯйдодҳо ва LINQ](05-delegates-linq.md), [06. CLR, хотира ва Garbage Collector](06-clr-memory-gc.md), [07. Асинхронӣ ва бисёрҷараёнӣ](07-async-multithreading.md), [08. SQL ва пойгоҳҳои маълумот](08-sql-databases.md), [09. Entity Framework Core](09-ef-core.md), [10. ASP.NET Core ва Web API](10-aspnet-core.md), [11. Тестгузаронӣ](11-testing.md), [12. Паттернҳои тарроҳӣ](12-design-patterns.md), [13. Меъмории барнома](13-architecture.md), [14. Амният](14-security.md), [19. Observability ва логгиронӣ](19-observability-logging.md), [20. Масъалаҳои live-coding](20-live-coding.md), [21. Саволҳои behavioral ва soft skills](21-behavioral.md)
 
 **🔴 Senior.** Ҳамаи он чи барои Middle лозим аст ва саволҳои 🔴. Ба ин мавзӯъҳо бештар диққат диҳед:
 
-[06. CLR, хотира ва Garbage Collector](06-clr-memory-gc.md), [07. Асинхронӣ ва бисёрҷараёнӣ](07-async-multithreading.md), [13. Меъмории барнома](13-architecture.md), [14. Амният](14-security.md), [16. Микросервисҳо, брокерҳои паём ва кэш](16-microservices-messaging.md), [17. System Design ва самаранокӣ](17-system-design.md)
+[06. CLR, хотира ва Garbage Collector](06-clr-memory-gc.md), [07. Асинхронӣ ва бисёрҷараёнӣ](07-async-multithreading.md), [13. Меъмории барнома](13-architecture.md), [14. Амният](14-security.md), [16. Микросервисҳо, брокерҳои паём ва кэш](16-microservices-messaging.md), [17. System Design ва самаранокӣ](17-system-design.md), [18. gRPC, SignalR ва real-time](18-grpc-signalr-realtime.md), [19. Observability ва логгиронӣ](19-observability-logging.md), [20. Масъалаҳои live-coding](20-live-coding.md), [21. Саволҳои behavioral ва soft skills](21-behavioral.md)
 
 ## 🎚️ Саволҳо аз рӯи сатҳ
 
@@ -73,6 +77,10 @@ _Пайвандҳо мустақиман ба саволи аввали ҳамо
 - [15. Git, Docker ва CI/CD](15-git-docker-cicd.md#q1): 7 савол
 - [16. Микросервисҳо, брокерҳои паём ва кэш](16-microservices-messaging.md#q1): 7 савол
 - [17. System Design ва самаранокӣ](17-system-design.md#q1): 7 савол
+- [18. gRPC, SignalR ва real-time](18-grpc-signalr-realtime.md#q1): 7 савол
+- [19. Observability ва логгиронӣ](19-observability-logging.md#q1): 7 савол
+- [20. Масъалаҳои live-coding](20-live-coding.md#q1): 7 савол
+- [21. Саволҳои behavioral ва soft skills](21-behavioral.md#q1): 7 савол
 
 </details>
 
@@ -96,6 +104,10 @@ _Пайвандҳо мустақиман ба саволи аввали ҳамо
 - [15. Git, Docker ва CI/CD](15-git-docker-cicd.md#q8): 7 савол
 - [16. Микросервисҳо, брокерҳои паём ва кэш](16-microservices-messaging.md#q8): 7 савол
 - [17. System Design ва самаранокӣ](17-system-design.md#q8): 7 савол
+- [18. gRPC, SignalR ва real-time](18-grpc-signalr-realtime.md#q8): 7 савол
+- [19. Observability ва логгиронӣ](19-observability-logging.md#q8): 7 савол
+- [20. Масъалаҳои live-coding](20-live-coding.md#q8): 7 савол
+- [21. Саволҳои behavioral ва soft skills](21-behavioral.md#q8): 7 савол
 
 </details>
 
@@ -119,5 +131,9 @@ _Пайвандҳо мустақиман ба саволи аввали ҳамо
 - [15. Git, Docker ва CI/CD](15-git-docker-cicd.md#q15): 6 савол
 - [16. Микросервисҳо, брокерҳои паём ва кэш](16-microservices-messaging.md#q15): 6 савол
 - [17. System Design ва самаранокӣ](17-system-design.md#q15): 6 савол
+- [18. gRPC, SignalR ва real-time](18-grpc-signalr-realtime.md#q15): 6 савол
+- [19. Observability ва логгиронӣ](19-observability-logging.md#q15): 6 савол
+- [20. Масъалаҳои live-coding](20-live-coding.md#q15): 6 савол
+- [21. Саволҳои behavioral ва soft skills](21-behavioral.md#q15): 7 савол
 
 </details>
