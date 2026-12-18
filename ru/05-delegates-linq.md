@@ -56,8 +56,6 @@
 **Делегат** — это типобезопасная ссылка на метод. Объявление делегата создаёт новый **тип** — класс-наследник `System.MulticastDelegate` с методом `Invoke` нужной сигнатуры. Экземпляр делегата хранит метод (`Method`) и объект, на котором его вызывать (`Target`; для статического метода — `null`).
 
 ```csharp
-public delegate int Operation(int a, int b);
-
 static int Add(int a, int b) => a + b;
 
 Operation op = Add;            // преобразование группы методов в делегат
@@ -65,6 +63,8 @@ int result = op(2, 3);         // то же, что op.Invoke(2, 3) → 5
 
 Operation? empty = null;
 empty?.Invoke(1, 2);           // без ?. вызов null-делегата бросит NullReferenceException
+
+public delegate int Operation(int a, int b);
 ```
 
 Зачем нужны делегаты:
@@ -370,6 +370,13 @@ foreach (Func<int> handler in f.GetInvocationList())
 `event` — это **инкапсуляция делегата**, реализующая паттерн «издатель — подписчик». С публичным полем-делегатом внешний код может сделать что угодно; с событием — только подписаться и отписаться.
 
 ```csharp
+var b = new Button();
+b.OnClickField = null;            // компилируется: можно затереть всех подписчиков
+b.OnClickField?.Invoke();         // компилируется: посторонний код «вызывает событие»
+b.Clicked += (s, e) => { };       // ок
+// b.Clicked = null;              // ошибка компиляции
+// b.Clicked?.Invoke(b, EventArgs.Empty); // ошибка компиляции
+
 public class Button
 {
     public Action? OnClickField;                  // поле-делегат
@@ -377,13 +384,6 @@ public class Button
 
     public void Click() => Clicked?.Invoke(this, EventArgs.Empty);
 }
-
-var b = new Button();
-b.OnClickField = null;            // компилируется: можно затереть всех подписчиков
-b.OnClickField?.Invoke();         // компилируется: посторонний код «вызывает событие»
-b.Clicked += (s, e) => { };       // ок
-// b.Clicked = null;              // ошибка компиляции
-// b.Clicked?.Invoke(b, EventArgs.Empty); // ошибка компиляции
 ```
 
 Что даёт `event`:
@@ -580,6 +580,8 @@ var bad = GetOrders().Where(o => o.Total > 100).Take(10).ToList(); // SELECT в�
 Собственный оператор — это **метод расширения** для `IEnumerable<T>`, обычно реализованный через `yield return`, чтобы сохранить отложенное и потоковое выполнение.
 
 ```csharp
+IEnumerable<string> names = new[] { "Ann", null, "Bob" }.WhereNotNull();
+
 public static class EnumerableExtensions
 {
     public static IEnumerable<T> WhereNotNull<T>(this IEnumerable<T?> source) where T : class
@@ -596,8 +598,6 @@ public static class EnumerableExtensions
         }
     }
 }
-
-IEnumerable<string> names = new[] { "Ann", null, "Bob" }.WhereNotNull();
 ```
 
 Почему метод разделён на две части: в методе-итераторе **весь код, включая проверку аргументов, откладывается** до первого `MoveNext()`. Если поставить `ThrowIfNull` прямо в метод с `yield`, ошибка всплывёт далеко от места вызова — при перечислении, возможно, в другом слое приложения. Внешний метод проверяет аргументы сразу, а локальная функция-итератор выполняет работу лениво. Так написаны операторы самой BCL.
@@ -836,7 +836,7 @@ private async Task RaiseOrderCreatedAsync(OrderCreated args)
 }
 ```
 
-2. Если издатель не должен ждать обработки — использовать не события, а **очередь**: `Channel<T>` + `BackgroundService`, уведомления MediatR, а между сервисами — outbox и брокер сообщений.
+2. Если издатель не должен ждать обработки — использовать не события, а **очередь**: `Channel<T>` + `BackgroundService`, а между сервисами — outbox и брокер сообщений. Уведомления MediatR — не очередь: `Publish` ждёт все обработчики в том же процессе и пробрасывает их исключения.
 3. Если `async void` неизбежен (события UI в WinForms/WPF), оборачивайте всё тело обработчика в `try/catch` с логированием.
 
 Выбор между `Task.WhenAll` и последовательным вызовом — это выбор между скоростью и предсказуемостью: параллельные обработчики не должны разделять незащищённое состояние, а при последовательном вызове один медленный подписчик задерживает всех.

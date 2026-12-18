@@ -61,6 +61,9 @@
 - **Polymorphism** — code works with a base type, while the concrete behavior is determined by the object's actual type at run time.
 
 ```csharp
+Shape[] shapes = [new Circle(1), new Circle(2)];
+double total = shapes.Sum(s => s.Area());   // the calling code doesn't know concrete types
+
 public abstract class Shape                 // abstraction: "a shape has an area"
 {
     public abstract double Area();
@@ -74,9 +77,6 @@ public sealed class Circle : Shape          // inheritance
 
     public override double Area() => Math.PI * _radius * _radius; // polymorphism
 }
-
-Shape[] shapes = [new Circle(1), new Circle(2)];
-double total = shapes.Sum(s => s.Area());   // the calling code doesn't know concrete types
 ```
 
 A common follow-up is **abstraction vs encapsulation**. Abstraction answers *what* an object does (which contract to expose — a design-level concern). Encapsulation is about *how* to hide the implementation and protect the state (an implementation-level concern: `private`, properties, checks). They don't compete; they complement each other.
@@ -158,6 +158,11 @@ C# rules and limitations:
 Initialization order is a frequent interview trap:
 
 ```csharp
+new Derived();
+// Derived field initializer
+// Base ctor
+// Derived ctor
+
 class Base
 {
     public Base() => Console.WriteLine("Base ctor");
@@ -170,11 +175,6 @@ class Derived : Base
 
     private static string Log(string s) { Console.WriteLine(s); return s; }
 }
-
-new Derived();
-// Derived field initializer
-// Base ctor
-// Derived ctor
 ```
 
 First the **derived class's field initializers** run, then the base constructor (together with its own field initializers), and only then the derived constructor body. Java differs: derived field initializers run after `super()`.
@@ -214,12 +214,15 @@ static T Max<T>(T a, T b) where T : IComparable<T> => a.CompareTo(b) >= 0 ? a : 
 A classic trap: an overload is selected by the **static** type, not the actual one:
 
 ```csharp
-static void Print(object o) => Console.WriteLine("object");
-static void Print(string s) => Console.WriteLine("string");
-
 object x = "hello";
-Print(x);            // "object" — the compiler only sees type object
-Print((dynamic)x);   // "string" — overload resolution moved to run time
+Printer.Print(x);            // "object" — the compiler only sees type object
+Printer.Print((dynamic)x);   // "string" — overload resolution moved to run time
+
+static class Printer
+{
+    public static void Print(object o) => Console.WriteLine("object");
+    public static void Print(string s) => Console.WriteLine("string");
+}
 ```
 
 That's why overloading and overriding are different mechanisms: the former is resolved at compile time, the latter through the virtual method table at run time. Polymorphism is the foundation of OCP: new behavior comes as a new class, not as `if (obj is X)` checks scattered across the code.
@@ -254,6 +257,10 @@ That's why overloading and overriding are different mechanisms: the former is re
 **Default interface methods** (C# 8, .NET Core 3.0+ only) let you add a method to an interface without breaking existing implementations:
 
 ```csharp
+var email = new EmailNotifier();
+// email.SendMany(["a"]);                  // CS1061: the class has no such method
+((INotifier)email).SendMany(["a", "b"]);   // works only through the interface
+
 public interface INotifier
 {
     void Send(string message);
@@ -268,10 +275,6 @@ public class EmailNotifier : INotifier
 {
     public void Send(string message) { /* SMTP */ }
 }
-
-var email = new EmailNotifier();
-// email.SendMany(["a"]);                  // CS1061: the class has no such method
-((INotifier)email).SendMany(["a", "b"]);   // works only through the interface
 ```
 
 The catch: a DIM is **not inherited by the class** — it's available only through an interface reference. An interface still can't hold instance state, so it can't fully replace an abstract class.
@@ -292,6 +295,11 @@ The catch: a DIM is **not inherited by the class** — it's available only throu
 <summary><b>Show answer</b></summary>
 
 ```csharp
+A obj = new B();
+Console.WriteLine(obj.Who());        // B
+Console.WriteLine(obj.Name());       // A
+Console.WriteLine(((B)obj).Name());  // B
+
 class A
 {
     public virtual string Who() => "A";
@@ -303,16 +311,11 @@ class B : A
     public override string Who() => "B";
     public new string Name() => "B";
 }
-
-A obj = new B();
-Console.WriteLine(obj.Who());        // B
-Console.WriteLine(obj.Name());       // A
-Console.WriteLine(((B)obj).Name());  // B
 ```
 
 - **`virtual`** allows derived classes to override a method. **`override`** writes a new implementation into the same slot of the virtual method table, so a call through a base-type reference reaches the derived implementation — the **actual object type** decides.
 - **`new`** means **hiding**: the derived class gets a *different* method with the same name, unrelated to the base one. Which one is called is decided by the **static type of the reference** at compile time. Polymorphism breaks.
-- If you specify neither `override` nor `new`, the compiler issues warning **CS0108** and behaves as if `new` were used.
+- If you specify neither `override` nor `new`, the compiler issues warning **CS0114** (for a virtual base method; **CS0108** if the base method is not virtual) and behaves as if `new` were used.
 
 Also:
 - `abstract` methods are implicitly virtual; non-virtual and `static` methods can't be overridden.
@@ -487,6 +490,13 @@ Extension mechanisms in .NET: polymorphism and strategies, DI (injecting `IEnume
 The classic example:
 
 ```csharp
+void Resize(Rectangle r)
+{
+    r.Width = 5;
+    r.Height = 4;
+    Console.WriteLine(r.Area);    // Rectangle: 20, Square: 16 — the client's expectation is broken
+}
+
 public class Rectangle
 {
     public virtual int Width { get; set; }
@@ -498,13 +508,6 @@ public class Square : Rectangle   // geometrically, "a square is a rectangle"...
 {
     public override int Width  { set { base.Width = base.Height = value; } }
     public override int Height { set { base.Width = base.Height = value; } }
-}
-
-void Resize(Rectangle r)
-{
-    r.Width = 5;
-    r.Height = 4;
-    Console.WriteLine(r.Area);    // Rectangle: 20, Square: 16 — the client's expectation is broken
 }
 ```
 
@@ -619,7 +622,7 @@ public class OrderService(IOrderRepository repository, INotifier notifier)
 
 // Infrastructure implements it; wiring happens in the composition root (Program.cs)
 public class SqlOrderRepository(AppDbContext db) : IOrderRepository { /* ... */ }
-builder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();
+// builder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();   // Program.cs
 ```
 
 **DIP vs DI vs IoC:**
@@ -654,11 +657,10 @@ Problems with inheritance:
 - **Combinatorial explosion** — every combination of features needs a separate class.
 
 ```csharp
-// ❌ Inheritance: every combination of features is a new class
-class CachedSqlRepository : SqlRepository { }
-class LoggedCachedSqlRepository : CachedSqlRepository { }  // what about logging without caching?
-
 // ✅ Composition: features are assembled like building blocks (Decorator pattern)
+IProductRepository repo = new LoggingProductRepository(
+    new CachedProductRepository(new SqlProductRepository(), cache), logger);
+
 public interface IProductRepository { Task<Product?> GetAsync(int id); }
 
 public class SqlProductRepository : IProductRepository { /* ... */ }
@@ -666,12 +668,21 @@ public class SqlProductRepository : IProductRepository { /* ... */ }
 public class CachedProductRepository(IProductRepository inner, IMemoryCache cache)
     : IProductRepository
 {
-    public Task<Product?> GetAsync(int id) =>
-        cache.GetOrCreateAsync($"product:{id}", _ => inner.GetAsync(id));
+    public async Task<Product?> GetAsync(int id)
+    {
+        if (cache.TryGetValue($"product:{id}", out Product? cached))
+            return cached;
+
+        var product = await inner.GetAsync(id);
+        if (product is not null)   // don't cache "not found"
+            cache.Set($"product:{id}", product, TimeSpan.FromMinutes(5));   // TTL: data doesn't go stale forever
+        return product;
+    }
 }
 
-IProductRepository repo = new LoggingProductRepository(
-    new CachedProductRepository(new SqlProductRepository(), cache), logger);
+// ❌ Inheritance: every combination of features is a new class
+class CachedSqlRepository : SqlRepository { }
+class LoggedCachedSqlRepository : CachedSqlRepository { }  // what about logging without caching?
 ```
 
 Composition is black-box reuse: an object uses another only through its public contract; parts can be swapped, tested separately and combined in any order.
@@ -741,7 +752,7 @@ Every heap object has a header and a pointer to its **MethodTable** — the type
 A virtual call `shape.Area()` in .NET 9 (x64, Linux) compiles to:
 
 ```asm
-mov  rax, qword ptr [rdi]        ; MethodTable* from the object header
+mov  rax, qword ptr [rdi]        ; MethodTable* — the object's first field (the header lies before it)
 mov  rax, qword ptr [rax+0x40]   ; vtable slot chunk
 call [rax+0x20]                  ; indirect call of the method in the slot
 ```
@@ -990,16 +1001,16 @@ The cost: indirection hurts navigation (Go to Implementation through five layers
 The **expression problem** is a strong interview argument: OOP polymorphism makes adding new **types** easy, but every new **operation** requires editing all classes. Pattern matching is the opposite. For a closed set of types with frequently added operations, this is simpler:
 
 ```csharp
-public abstract record Shape;
-public sealed record Circle(double R) : Shape;
-public sealed record Rect(double W, double H) : Shape;
-
 static double Area(Shape s) => s switch
 {
     Circle c => Math.PI * c.R * c.R,
     Rect r   => r.W * r.H,
     _        => throw new UnreachableException()
 };
+
+public abstract record Shape;
+public sealed record Circle(double R) : Shape;
+public sealed record Rect(double W, double H) : Shape;
 ```
 
 The choice depends on which axis of change is actually active in your domain.

@@ -184,6 +184,8 @@ DbParameter parameter = factory.CreateParameter()!;
 - при сборке нужна валидация инвариантов, которую удобно выполнить один раз в `Build()`.
 
 ```csharp
+var email = new EmailBuilder().To("ann@mail.com").Subject("Hi").Attach("a.pdf").Build();
+
 public sealed class EmailMessage
 {
     public required string To { get; init; }
@@ -207,8 +209,6 @@ public sealed class EmailBuilder
         Attachments = _attachments.ToArray()     // копия: builder можно переиспользовать
     };
 }
-
-var email = new EmailBuilder().To("ann@mail.com").Subject("Hi").Attach("a.pdf").Build();
 ```
 
 Builder в .NET: `WebApplication.CreateBuilder()` → `builder.Build()`, `HostBuilder`, `StringBuilder`, `UriBuilder`, `SqlConnectionStringBuilder`, `ModelBuilder` в EF Core. В тестах широко используется **Test Data Builder**.
@@ -238,8 +238,6 @@ Builder в .NET: `WebApplication.CreateBuilder()` → `builder.Build()`, `HostBu
 Классический вопрос на собеседовании:
 
 ```csharp
-public record Order(string Customer, List<string> Items);
-
 var a = new Order("Ann", ["Book"]);
 var b = a with { Customer = "Bob" };   // поверхностная копия
 b.Items.Add("Pen");
@@ -247,6 +245,8 @@ b.Items.Add("Pen");
 Console.WriteLine(a.Items.Count);                      // 2 — список общий!
 Console.WriteLine(ReferenceEquals(a.Items, b.Items));  // True
 Console.WriteLine(a == b);                             // False — Customer отличается
+
+public record Order(string Customer, List<string> Items);
 ```
 
 Почему `ICloneable` не рекомендуют: из контракта непонятно, глубокая копия или поверхностная, а `Clone()` возвращает `object`, требующий приведения. Лучше явный метод `DeepClone()` или копирующий конструктор, а ещё лучше — **неизменяемые типы**: если вместо `List<string>` в record хранить `ImmutableList<string>`, разделять вложенные объекты безопасно.
@@ -361,12 +361,17 @@ public sealed class CheckoutFacade(IInventory inventory, IPaymentGateway payment
                                    IShipping shipping, IEmailSender email)
 {
     // Один простой метод вместо работы с четырьмя подсистемами
-    public async Task PlaceOrderAsync(Order order)
+    public async Task<bool> PlaceOrderAsync(Order order)
     {
         await inventory.ReserveAsync(order.Items);
-        await payments.ChargeAsync(order.Total, order.CardToken);
+        if (!await payments.ChargeAsync(order.Total, order.CardToken))
+        {
+            await inventory.ReleaseAsync(order.Items);   // компенсируем резерв
+            return false;                                // платёж отклонён: ничего не отправляем
+        }
         await shipping.ScheduleAsync(order);
         await email.SendAsync(order.CustomerEmail, "Order placed");
+        return true;
     }
 }
 ```
@@ -508,8 +513,17 @@ Trade-off: Template Method убирает дублирование общего 
 public sealed class CachedProductRepository(IProductRepository inner, IMemoryCache cache)
     : IProductRepository
 {
-    public Task<Product?> GetByIdAsync(int id) =>
-        cache.GetOrCreateAsync($"product:{id}", _ => inner.GetByIdAsync(id));
+    public async Task<Product?> GetByIdAsync(int id)
+    {
+        var key = $"product:{id}";
+        if (cache.TryGetValue(key, out Product? cached))
+            return cached;
+
+        var product = await inner.GetByIdAsync(id);
+        if (product is not null)                                 // «не найдено» не кэшируем
+            cache.Set(key, product, TimeSpan.FromMinutes(5));    // TTL: устаревшие данные живут не дольше 5 минут
+        return product;
+    }
 }
 ```
 
@@ -521,7 +535,7 @@ services.Decorate<IProductRepository, CachedProductRepository>();   // обор�
 services.Decorate<IProductRepository, LoggingProductRepository>();  // самый внешний слой
 ```
 
-Порядок важен: последний `Decorate` — внешний слой (здесь логирование выполнится до обращения к кэшу). Без Scrutor декоратор собирают вручную через фабрику: `services.AddScoped<IProductRepository>(sp => new CachedProductRepository(sp.GetRequiredService<ProductRepository>(), ...))`.
+Порядок важен: последний `Decorate` — внешний слой (здесь логирование выполнится до обращения к кэшу). Без Scrutor декоратор собирают вручную: регистрируют сам конкретный тип (`services.AddScoped<ProductRepository>()`, иначе `GetRequiredService` бросит исключение) и добавляют фабрику: `services.AddScoped<IProductRepository>(sp => new CachedProductRepository(sp.GetRequiredService<ProductRepository>(), ...))`.
 
 Decorator в .NET: `BufferedStream`, `GZipStream`, `CryptoStream` оборачивают `Stream`.
 
@@ -548,6 +562,11 @@ Decorator в .NET: `BufferedStream`, `GZipStream`, `CryptoStream` оборачи
 Пример — правила скидок, где правило может быть простым или состоять из других правил:
 
 ```csharp
+IDiscountRule rule = new CompositeDiscount([
+    new PercentDiscount(0.05m),
+    new CompositeDiscount([new PercentDiscount(0.02m), new PercentDiscount(0.01m)])
+]);
+
 public interface IDiscountRule
 {
     decimal Apply(Order order);
@@ -563,11 +582,6 @@ public sealed class CompositeDiscount(IEnumerable<IDiscountRule> rules) : IDisco
     // Группа ведёт себя как одно правило: суммирует вложенные
     public decimal Apply(Order order) => rules.Sum(r => r.Apply(order));
 }
-
-IDiscountRule rule = new CompositeDiscount([
-    new PercentDiscount(0.05m),
-    new CompositeDiscount([new PercentDiscount(0.02m), new PercentDiscount(0.01m)])
-]);
 ```
 
 Клиенту всё равно, получил он одно правило или дерево правил: он просто вызывает `Apply`.
@@ -604,6 +618,10 @@ IDiscountRule rule = new CompositeDiscount([
 **MediatR** сочетает обе идеи: команда или запрос — это объект (`IRequest<T>`), обработчик — отдельный класс, а `ISender`/`IMediator` находит обработчик и вызывает его. Библиотеку часто используют для **CQRS**:
 
 ```csharp
+// Endpoint знает только о команде, а не о сервисах
+app.MapPost("/orders", async (CreateOrderCommand cmd, ISender sender) =>
+    Results.Ok(await sender.Send(cmd)));
+
 public sealed record CreateOrderCommand(int CustomerId, List<int> ProductIds) : IRequest<int>;
 
 public sealed class CreateOrderHandler(AppDbContext db) : IRequestHandler<CreateOrderCommand, int>
@@ -616,10 +634,6 @@ public sealed class CreateOrderHandler(AppDbContext db) : IRequestHandler<Create
         return order.Id;
     }
 }
-
-// Endpoint знает только о команде, а не о сервисах
-app.MapPost("/orders", async (CreateOrderCommand cmd, ISender sender) =>
-    Results.Ok(await sender.Send(cmd)));
 ```
 
 Строго говоря, MediatR — это скорее in-process диспетчер сообщений, чем классический GoF Mediator, который координирует конкретных «коллег» (например, элементы формы).
@@ -704,6 +718,11 @@ Trade-off: цепочка гибкая и расширяемая, но пото�
 **Options pattern** — работа с конфигурацией через **строго типизированные классы**, а не через строки вида `configuration["Smtp:Host"]`. Каждая группа связанных настроек получает свой класс, и сервис зависит только от нужных ему настроек (Interface Segregation для конфигурации).
 
 ```csharp
+builder.Services.AddOptions<SmtpOptions>()
+    .Bind(builder.Configuration.GetSection(SmtpOptions.Section))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();          // ошибка конфигурации — при старте, а не при первом письме
+
 public sealed class SmtpOptions
 {
     public const string Section = "Smtp";
@@ -711,11 +730,6 @@ public sealed class SmtpOptions
     [Required] public string Host { get; set; } = "";
     [Range(1, 65535)] public int Port { get; set; } = 587;
 }
-
-builder.Services.AddOptions<SmtpOptions>()
-    .Bind(builder.Configuration.GetSection(SmtpOptions.Section))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();          // ошибка конфигурации — при старте, а не при первом письме
 
 public sealed class EmailSender(IOptionsMonitor<SmtpOptions> options)
 {
@@ -868,6 +882,11 @@ public interface IUnitOfWork                   // реализуется сам�
 Ключевой момент в .NET — хранить критерий как **`Expression<Func<T, bool>>`**, а не `Func<T, bool>`. Тогда EF Core переведёт его в SQL `WHERE`, а не загрузит всю таблицу в память и не отфильтрует её на клиенте.
 
 ```csharp
+// Один критерий — и в SQL-запросе, и в доменной проверке
+var spec = new ActivePremiumCustomerSpec();
+var customers = await db.Customers.Where(spec.ToExpression()).ToListAsync();
+bool ok = spec.IsSatisfiedBy(customer);
+
 public abstract class Specification<T>
 {
     private Func<T, bool>? _compiled;
@@ -883,11 +902,6 @@ public sealed class ActivePremiumCustomerSpec : Specification<Customer>
     public override Expression<Func<Customer, bool>> ToExpression() =>
         c => c.IsActive && c.Tier == CustomerTier.Premium;
 }
-
-// Один критерий — и в SQL-запросе, и в доменной проверке
-var spec = new ActivePremiumCustomerSpec();
-var customers = await db.Customers.Where(spec.ToExpression()).ToListAsync();
-bool ok = spec.IsSatisfiedBy(customer);
 ```
 
 Нюансы:

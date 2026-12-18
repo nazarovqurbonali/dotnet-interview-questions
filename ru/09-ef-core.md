@@ -97,6 +97,10 @@ var orders = await db.Orders
 **`DbSet<TEntity>`** — коллекция сущностей одного типа (по сути таблица). Он реализует `IQueryable<TEntity>`, поэтому через него строятся LINQ-запросы, а ещё даёт методы `Add`, `Remove`, `Find`.
 
 ```csharp
+// Program.cs
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<Order> Orders => Set<Order>();
@@ -108,10 +112,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 }
-
-// Program.cs
-builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 ```
 
 Важные детали:
@@ -250,7 +250,7 @@ Console.WriteLine(db.Entry(customer).State); // Deleted
 
 После успешного `SaveChanges` сущности переходят в `Unchanged`, а удалённые — в `Detached`.
 
-Нюансы: `Update(entity)` помечает **весь граф** как `Modified`, и EF обновит все колонки; `Attach` помечает граф как `Unchanged`. Долгоживущий контекст накапливает тысячи отслеживаемых объектов, и `DetectChanges` становится медленным.
+Нюансы: `Update(entity)` обходит **весь граф**: сущности с заданным ключом становятся `Modified` (EF обновит все колонки), а сущности с генерируемым и не заданным ключом — `Added`; `Attach` помечает сущности с ключом как `Unchanged`, а без ключа — тоже как `Added`. Долгоживущий контекст накапливает тысячи отслеживаемых объектов, и `DetectChanges` становится медленным.
 
 **💡 Что проверяет интервьюер:** Понимает ли кандидат, откуда EF «знает», какие SQL-команды сгенерировать.
 
@@ -464,13 +464,17 @@ var bigOrders = orders.Where(o => o.Total > 1000).ToList();
 **Client evaluation.** Начиная с EF Core 3.0, если выражение нельзя перевести в SQL где-либо, кроме финального `Select`, EF бросает исключение (раньше молча тянул данные в память):
 
 ```csharp
-bool IsVip(Customer c) => c.Orders.Sum(o => o.Total) > 10_000;
-
-db.Customers.Where(c => IsVip(c)).ToList();
+db.Customers.Where(c => CustomerRules.IsVip(c)).ToList();
 // InvalidOperationException: The LINQ expression ... could not be translated
 
-db.Customers.Select(c => new { c.Id, Label = FormatName(c.FirstName, c.LastName) }).ToList();
+db.Customers.Select(c => new { c.Id, Label = CustomerRules.FormatName(c.FirstName, c.LastName) }).ToList();
 // OK: client evaluation разрешена в финальной проекции
+
+static class CustomerRules
+{
+    public static bool IsVip(Customer c) => c.Orders.Sum(o => o.Total) > 10_000;
+    public static string FormatName(string first, string last) => $"{last} {first}";
+}
 ```
 
 Полезные инструменты: `query.ToQueryString()` показывает SQL без выполнения запроса; `EF.Functions.Like` и провайдер-специфичные функции дают доступ к возможностям СУБД. И помните об отложенном выполнении: каждое повторное перечисление `IQueryable` — новый запрос к БД.
@@ -539,7 +543,7 @@ options.UseSqlServer(cs, sql => sql.UseQuerySplittingBehavior(QuerySplittingBeha
 Для случаев, которые LINQ не покрывает (CTE, оконные функции, хинты, хранимые процедуры), есть:
 - `FromSql` / `FromSqlInterpolated` — запрос, возвращающий сущности;
 - `FromSqlRaw` — то же самое, но со строкой и явными параметрами;
-- `Database.SqlQuery<T>` — скаляры и произвольные (unmapped) типы, например DTO (EF Core 8+);
+- `Database.SqlQuery<T>` — скаляры (EF Core 7+) и произвольные (unmapped) типы, например DTO (EF Core 8+);
 - `Database.ExecuteSql` / `ExecuteSqlRaw` — команды без результата.
 
 Какие строки уязвимы для SQL injection?
@@ -594,14 +598,16 @@ await db.Products
 await tx.CommitAsync(ct);        // без Commit при Dispose будет откат
 ```
 
-**Execution strategy и транзакции.** Если включён `EnableRetryOnFailure`, код выше упадёт с исключением: стратегия не умеет повторять пользовательские транзакции. Весь блок нужно обернуть, и он должен быть идемпотентным, потому что может выполниться повторно:
+**Execution strategy и транзакции.** Если включён `EnableRetryOnFailure`, код выше упадёт с исключением: стратегия не умеет повторять пользовательские транзакции. Весь блок нужно обернуть, и он должен быть идемпотентным, потому что может выполниться повторно. Каждая попытка должна использовать **новый контекст** (`IDbContextFactory`): change tracker не откатывается вместе с транзакцией, и при повторе старый контекст содержал бы состояние неудачной попытки. Альтернатива — `SaveChangesAsync(acceptAllChangesOnSuccess: false)` и `AcceptAllChanges()` после коммита:
 
 ```csharp
 var strategy = db.Database.CreateExecutionStrategy();
 await strategy.ExecuteAsync(async () =>
 {
-    await using var tx = await db.Database.BeginTransactionAsync(ct);
-    // ... SaveChanges, ExecuteUpdate ...
+    // новый контекст на каждую попытку: без остатков от неудачной
+    await using var ctx = await dbFactory.CreateDbContextAsync(ct);
+    await using var tx = await ctx.Database.BeginTransactionAsync(ct);
+    // ... ctx.SaveChangesAsync, ExecuteUpdate ...
     await tx.CommitAsync(ct);
 });
 ```
@@ -779,24 +785,24 @@ builder.Services.AddDbContextPool<AppDbContext>(o => o.UseNpgsql(cs), poolSize: 
 
 **1. Value conversions** — одно свойство ↔ одна колонка:
 ```csharp
-public readonly record struct OrderId(Guid Value);   // strongly-typed ID
-
 modelBuilder.Entity<Order>(b =>
 {
     b.Property(o => o.Id).HasConversion(id => id.Value, v => new OrderId(v));
     b.Property(o => o.Status).HasConversion<string>();   // enum хранится строкой
 });
+
+public readonly record struct OrderId(Guid Value);   // strongly-typed ID
 ```
 
 **2. Owned types** (`OwnsOne`/`OwnsMany`) — объект из нескольких свойств; хранится в колонках таблицы владельца, в отдельной таблице или в JSON-колонке (`ToJson()`, EF Core 7+):
 ```csharp
-public record Money(decimal Amount, string Currency);
-
 modelBuilder.Entity<Order>().OwnsOne(o => o.Total, m =>
 {
     m.Property(x => x.Amount).HasColumnName("TotalAmount").HasPrecision(18, 2);
     m.Property(x => x.Currency).HasColumnName("TotalCurrency").HasMaxLength(3);
 });
+
+public record Money(decimal Amount, string Currency);
 ```
 
 **3. Complex types** (EF Core 8+, `ComplexProperty`) — «настоящие» value objects без скрытого ключа.
@@ -824,6 +830,9 @@ modelBuilder.Entity<Order>().OwnsOne(o => o.Total, m =>
 **Global query filter** — условие, которое EF автоматически добавляет к **каждому** запросу к сущности, включая `Include` и загрузку навигаций:
 
 ```csharp
+// Админка или восстановление удалённых записей:
+var all = await db.Orders.IgnoreQueryFilters().ToListAsync();
+
 public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenant)
     : DbContext(options)
 {
@@ -836,12 +845,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             .HasQueryFilter(o => !o.IsDeleted && o.TenantId == _tenantId);
     }
 }
-
-// Админка или восстановление удалённых записей:
-var all = await db.Orders.IgnoreQueryFilters().ToListAsync();
 ```
 
-**Soft delete** обычно реализуют через `SaveChangesInterceptor`: состояние `Deleted` меняют на `Modified` и ставят `IsDeleted = true`. Уникальные индексы делают фильтрованными (`HasFilter("[IsDeleted] = 0")`), иначе удалённая запись помешает создать новую с тем же значением.
+**Soft delete** обычно реализуют через `SaveChangesInterceptor`: состояние `Deleted` меняют на `Modified` и ставят `IsDeleted = true`. Уникальные индексы делают фильтрованными (`HasFilter("\"IsDeleted\" = false")` в PostgreSQL, `HasFilter("[IsDeleted] = 0")` в SQL Server — фильтр пишется на SQL конкретного провайдера), иначе удалённая запись помешает создать новую с тем же значением.
 
 Подводные камни:
 - **Модель строится один раз и кэшируется.** Если в фильтре захватить локальную переменную или статическое значение, первый tenant «запечётся» навсегда — утечка данных между клиентами. Ссылаться можно только на члены `DbContext`.
@@ -877,6 +883,12 @@ var all = await db.Orders.IgnoreQueryFilters().ToListAsync();
 | `IMaterializationInterceptor` (EF 7+) | создание сущностей из данных | постобработка, внедрение сервисов |
 
 ```csharp
+builder.Services.AddSingleton(TimeProvider.System);   // AuditInterceptor зависит от TimeProvider
+builder.Services.AddSingleton<AuditInterceptor>();
+builder.Services.AddDbContext<AppDbContext>((sp, o) => o
+    .UseNpgsql(cs)
+    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+
 public sealed class AuditInterceptor(TimeProvider clock) : SaveChangesInterceptor
 {
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
@@ -894,11 +906,6 @@ public sealed class AuditInterceptor(TimeProvider clock) : SaveChangesIntercepto
         return base.SavingChangesAsync(eventData, result, ct);
     }
 }
-
-builder.Services.AddSingleton<AuditInterceptor>();
-builder.Services.AddDbContext<AppDbContext>((sp, o) => o
-    .UseNpgsql(cs)
-    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
 ```
 
 Подводные камни:

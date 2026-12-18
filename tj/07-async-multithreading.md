@@ -151,7 +151,7 @@ Exception дар дохили методи async ҳангоми даъват п�
 **💡 Мусоҳибагир чиро месанҷад:** Оё номзад мефаҳмад, ки `await` — ин интизории бе блок бо continuation аст, на оғози thread-и нав.
 
 **🔁 Саволҳои иловагӣ:**
-- Агар дар методи async ягон `await` набошад, чӣ мешавад? (огоҳии CS1998, метод синхронӣ иҷро мешавад)
+- Агар дар методи async ягон `await` набошад, чӣ мешавад? (метод синхронӣ иҷро мешавад; SDK-ҳо то .NET 9 огоҳии CS1998 медоданд, компилятори .NET 10 онро дигар намедиҳад)
 - Оё `Task`-ро бе `async/await` мустақиман баргардонидан мумкин аст ва хатари он чист (exception-ҳо, `using`)?
 - Иҷрои метод то аввалин `await` аз иҷрои баъди он чӣ фарқ дорад?
 
@@ -372,7 +372,7 @@ var result = awaiter.GetResult(); // натиҷа ё exception
 - **Роҳи тез**: агар task аллакай анҷом ёфта бошад (`IsCompleted == true`), иҷро синхронӣ идома меёбад — бе ҷудо кардани хотира (allocation) ва бе иваз шудани thread.
 - **Роҳи суст**: ҳангоми аввалин таваққуфи воқеӣ state machine ба heap нусхабардорӣ мешавад (boxing), ва continuation дар task ба қайд гирифта мешавад. Вақте ки амалиёт анҷом меёбад, continuation тавассути `SynchronizationContext`/`TaskScheduler`-и гирифташуда ё дар thread pool оғоз мешавад.
 - `GetResult()` exception-ро бо нигоҳ доштани stack trace (`ExceptionDispatchInfo`) дубора мепартояд; агар дар task `AggregateException` бошад, аввалин exception-и дохилӣ партофта мешавад.
-- `await` **аз рӯи паттерн** кор мекунад, на аз рӯи интерфейс: ҳар навъе, ки методи `GetAwaiter()` дошта, объекти дорои `IsCompleted`, `OnCompleted` ва `GetResult()`-ро баргардонад, мувофиқ аст.
+- `await` **аз рӯи паттерн** кор мекунад: ҳар навъе, ки методи `GetAwaiter()` (методи instance ё extension) дорад, мувофиқ аст, агар он awaiter-и дорои `IsCompleted` ва `GetResult()`-ро баргардонад, ки интерфейси `INotifyCompletion` (`OnCompleted`)-ро амалӣ мекунад, вагарна хатои CS4027; `ICriticalNotifyCompletion` (`UnsafeOnCompleted`) ихтиёрӣ аст.
 
 Хулосаҳои амалӣ: ҳар методи async хароҷоти иловагӣ дорад (state machine, builder), бинобар ин печонандаҳои тунук баъзан `Task`-ро мустақиман бармегардонанд. Ва то даме ки I/O интизор аст, **ягон thread банд нест** — танҳо continuation-и ба қайд гирифташуда вуҷуд дорад.
 
@@ -497,7 +497,9 @@ public async Task<AccessToken> GetTokenAsync(CancellationToken ct)
     await _gate.WaitAsync(ct);
     try
     {
-        return _cached ??= await _authClient.RequestTokenAsync(ct);
+        if (_cached is null || _cached.ExpiresAt <= DateTimeOffset.UtcNow.AddMinutes(1))
+            _cached = await _authClient.RequestTokenAsync(ct);   // як дақиқа пеш аз ба охир расидан нав мекунем
+        return _cached;
     }
     finally
     {
@@ -807,7 +809,7 @@ protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     await foreach (var evt in _channel.Reader.ReadAllAsync(stoppingToken))
     {
         try { await _handler.HandleAsync(evt, stoppingToken); }
-        catch (Exception ex) { _logger.LogError(ex, "Failed to handle {EventId}", evt.Id); }
+        catch (Exception ex) when (!stoppingToken.IsCancellationRequested) { _logger.LogError(ex, "Failed to handle {EventId}", evt.Id); }
     }
 }
 ```
@@ -816,7 +818,7 @@ protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 - **Bounded ё Unbounded.** Unbounded соддатар аст, вале агар истеъмолкунанда аз истеҳсолкунанда сусттар бошад, хотира бемаҳдуд меафзояд. Bounded **backpressure** медиҳад; режимҳои `FullMode`: `Wait`, `DropOldest`, `DropNewest`, `DropWrite`. Барои телеметрия гум шудани маълумот баъзан ҷоиз аст, барои фармоишҳо — не.
 - **Якчанд истеъмолкунанда** — N task як `Reader`-ро мехонанд (он гоҳ `SingleReader = false`): миқёсгирии оддӣ дар дохили process, вале тартиби коркард кафолат дода намешавад.
 - **Анҷомдиҳӣ**: `Writer.Complete()` хабар медиҳад, ки «дигар маълумот намеояд», ва `ReadAllAsync` пас аз холӣ шудани канал анҷом меёбад — graceful shutdown ҳамин тавр амалӣ мешавад.
-- **Хатоҳо**: аз .NET 6 сар карда exception-и коркарднашуда дар `BackgroundService` ба таври пешфарз host-ро қатъ мекунад, бинобар ин коркарди ҳар паём дар `try/catch` печонида мешавад.
+- **Хатоҳо**: аз .NET 6 сар карда exception-и коркарднашуда дар `BackgroundService` ба таври пешфарз host-ро қатъ мекунад, бинобар ин коркарди ҳар паём дар `try/catch` печонида мешавад; филтри `when (!stoppingToken.IsCancellationRequested)` намегузорад, ки бекоркунӣ ҳангоми қатъ ҳамчун хато log шавад.
 
 Маҳдудиятҳо: канал **дар хотираи process** зиндагӣ мекунад — ҳангоми афтидан ё deploy маълумот гум мешавад. Агар гум шудан қобили қабул набошад, брокер (RabbitMQ, Kafka) ё паттерни Outbox лозим аст. Ғайр аз ин, `BackgroundService` singleton аст, бинобар ин вобастагиҳои scoped (`DbContext`)-ро барои ҳар паём тавассути `IServiceScopeFactory` мегиранд.
 
@@ -859,7 +861,7 @@ if (_lock.TryEnter(TimeSpan.FromMilliseconds(50)))
 Чаро ин беҳтар аст: `Monitor` метавонад **ҳар гуна** объектро lock кунад, бинобар ин ҳолати lock-ро дар сарлавҳаи (header) объект нигоҳ медорад (thin lock), ва ҳангоми рақобат, интизорӣ ё агар дар сарлавҳа аллакай hash code бошад, онро то сабт дар **ҷадвали sync block-ҳо** «варам мекунонад». `Lock` — объекти махсус бо ҳолати худ: амалисозӣ соддатар аст, sync block-ҳо лозим нестанд, зери сарборӣ тезтар аст, ва ният дар код возеҳ аст. `EnterScope()` `ref struct Scope`-ро бармегардонад, ва `Dispose`-и он озод кардани lock-ро кафолат медиҳад.
 
 Домҳо:
-- агар `Lock`-ро ба `object` табдил диҳед (майдони навъи `object`, параметри generic-и `T`, интиқол ҳамчун `object`), `lock` бесадо ба `Monitor` дар объекти `Lock` бармегардад. Компилятор огоҳии **CS9216** медиҳад, вале огоҳиҳоро баъзан нодида мегиранд;
+- агар `Lock`-ро ба `object` табдил диҳед (майдони навъи `object`, параметри generic-и `T`, интиқол ҳамчун `object`), `lock` бесадо ба `Monitor` дар объекти `Lock` бармегардад. Табдил ба `object` ё интерфейс огоҳии **CS9216** медиҳад (огоҳиҳоро баъзан нодида мегиранд), вале интиқол ҳамчун generic-и `T` ҳеҷ огоҳӣ намедиҳад;
 - `Monitor` ва `Lock` якдигарро истисно намекунанд — омехта кардани онҳо барои муҳофизати ҳамон маълумот мумкин нест;
 - қоидаҳо тағйир наёфтанд: `await` дар дохили `lock` манъ аст, қисмати критикӣ бояд кӯтоҳ бошад;
 - гузариш аз `object _sync` ба `Lock _sync` одатан механикӣ аст, вале санҷед, ки оё `Monitor.Wait/Pulse` истифода мешаванд — `Lock` онҳоро надорад.

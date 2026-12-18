@@ -128,6 +128,7 @@ SELECT o.CustomerId, COUNT(*) AS OrdersCount, SUM(o.Total) AS Revenue
 FROM Orders o
 WHERE o.Status = 'Paid'                 -- first discard unneeded rows
   AND o.CreatedAt >= '2025-01-01'
+  AND o.CreatedAt <  '2026-01-01'
 GROUP BY o.CustomerId
 HAVING COUNT(*) > 5                     -- then discard groups
 ORDER BY Revenue DESC;                  -- an alias is allowed in ORDER BY
@@ -403,10 +404,10 @@ ORDER BY CreatedAt DESC;
 -- Equality → range; INCLUDE makes the index covering (SQL Server, PostgreSQL 11+)
 CREATE INDEX IX_Orders_Customer_Created
     ON Orders (CustomerId, CreatedAt DESC)
-    INCLUDE (Total);
+    INCLUDE (Total, Id);                -- Id: needed explicitly in PostgreSQL
 ```
 
-A **covering index** contains every column the query needs, so the table doesn't have to be read: no Key Lookup, and in PostgreSQL an **Index Only Scan** becomes possible. `INCLUDE` columns are stored only in the leaves and don't participate in sorting, so the index stays more compact.
+A **covering index** contains every column the query needs, so the table doesn't have to be read: no Key Lookup, and in PostgreSQL an **Index Only Scan** becomes possible. In SQL Server every nonclustered index already carries the clustered key (`Id`), while in PostgreSQL the index stores only its own columns, so `Id` has to be listed in `INCLUDE` explicitly. `INCLUDE` columns are stored only in the leaves and don't participate in sorting, so the index stays more compact.
 
 **SARGable** (Search ARGument ABLE) is a predicate for which the database can perform an index seek. Non-SARGable predicates force a scan:
 
@@ -501,7 +502,7 @@ Real databases differ from the standard:
 ```sql
 -- PostgreSQL
 BEGIN ISOLATION LEVEL REPEATABLE READ;
-SELECT Balance FROM Accounts WHERE Id = 1;  -- all reads see the snapshot taken at transaction start
+SELECT Balance FROM Accounts WHERE Id = 1;  -- the snapshot is taken at the first statement, not at BEGIN; all later reads see it
 -- ...
 COMMIT;
 ```

@@ -191,9 +191,6 @@ public async Task<IActionResult> Pay(int id, PayRequest request, CancellationTok
 4. **Шартнома ба схемаи пойгоҳи маълумот баста аст** — сутунро иваз кардед ва клиентҳои мобилӣ вайрон шуданд. API бояд аз нигоҳдорӣ мустақилона версиябандӣ шавад.
 
 ```csharp
-public record CreateUserRequest(string Email, string Name);       // воридот
-public record UserResponse(Guid Id, string Email, string Name);   // хуруҷ
-
 app.MapPost("/users", async (CreateUserRequest req, AppDbContext db) =>
 {
     var user = new User(req.Email, req.Name);   // клиент IsAdmin-ро муқаррар карда наметавонад
@@ -204,6 +201,9 @@ app.MapPost("/users", async (CreateUserRequest req, AppDbContext db) =>
 
 // Хондан: проексия мустақиман ба DTO — EF танҳо сутунҳои лозимиро интихоб мекунад, бе tracking
 var users = await db.Users.Select(u => new UserResponse(u.Id, u.Email, u.Name)).ToListAsync();
+
+public record CreateUserRequest(string Email, string Name);       // воридот
+public record UserResponse(Guid Id, string Email, string Name);   // хуруҷ
 ```
 
 Нархи DTO — коди маппинг. Вариантҳо: дастӣ (дароз, вале равшан ва зуд), source generator (Mapperly — хатоҳо ҳангоми компилятсия намоён мешаванд), AutoMapper/Mapster (хатоҳои маппинг танҳо дар runtime пайдо мешаванд; AutoMapper аз соли 2025 бо литсензияи тиҷоратӣ паҳн мешавад).
@@ -289,7 +289,7 @@ internal sealed class EfOrderRepository(ShopDbContext db) : IOrderRepository
 }
 ```
 
-`Shop.Api` ба Infrastructure танҳо барои сабти татбиқҳо дар DI истинод мекунад (ин **Composition Root** аст); коди бизнес ба он вобаста нест.
+`Shop.Api` ба Infrastructure танҳо барои сабти татбиқҳо дар DI тавассути методи васеъкунандаи public-и `AddInfrastructure()`, ки дар худи Infrastructure эълон шудааст, истинод мекунад — классҳои `internal` аз Api намоён нестанд (ин **Composition Root** аст); коди бизнес ба он вобаста нест.
 
 Ин чӣ медиҳад: домен ва use case-ҳо бе пойгоҳи маълумот санҷида мешаванд; инфрасохторро (пойгоҳи маълумот, брокер, сервиси почта) бе дахл ба қоидаҳои бизнес иваз кардан мумкин аст; мантиқ дар контроллерҳо ва SQL «пароканда» намешавад. Нархаш — лоиҳаҳо, интерфейсҳо ва маппинги бештар. Барои CRUD-и оддӣ ин аксар вақт зиёдатист.
 
@@ -328,8 +328,18 @@ public interface IPaymentGateway
 // Адаптер — дар Infrastructure
 internal sealed class StripePaymentGateway(HttpClient http) : IPaymentGateway { /* ... */ }
 
-// Composition Root (Program.cs)
-builder.Services.AddHttpClient<IPaymentGateway, StripePaymentGateway>();
+// Бақайдгирӣ — дар ҳамон assembly: дар ин ҷо типи internal намоён аст
+public static class InfrastructureServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    {
+        services.AddHttpClient<IPaymentGateway, StripePaymentGateway>();
+        return services;
+    }
+}
+
+// Composition Root (Program.cs): Api танҳо методи васеъкунандаи public-ро мебинад
+builder.Services.AddInfrastructure();
 ```
 
 Қоидаро дар .NET чӣ тавр **риоя** бояд кард: бо самти истинодҳои байни лоиҳаҳо (Domain ба ҳеҷ чиз истинод намекунад), `internal` барои татбиқҳо ва **тестҳои меъморӣ** дар CI (NetArchTest, ArchUnitNET):
@@ -366,16 +376,16 @@ Assert.True(result.IsSuccessful);
 - худвалидатсия: объекти нодурустро сохтан мумкин нест.
 
 ```csharp
+Console.WriteLine(new MoneyClass(10, "USD") == new MoneyClass(10, "USD"));  // False
+Console.WriteLine(new Money(10, "USD") == new Money(10, "USD"));            // True
+Console.WriteLine(new Money(10m, "USD") == new Money(10.00m, "USD"));       // True
+
 public class MoneyClass(decimal amount, string currency)
 {
     public decimal Amount { get; } = amount;
     public string Currency { get; } = currency;
 }
 public record Money(decimal Amount, string Currency);
-
-Console.WriteLine(new MoneyClass(10, "USD") == new MoneyClass(10, "USD"));  // False
-Console.WriteLine(new Money(10, "USD") == new Money(10, "USD"));            // True
-Console.WriteLine(new Money(10m, "USD") == new Money(10.00m, "USD"));       // True
 ```
 
 `class` аз рӯи истинод муқоиса мешавад, `record` бошад `Equals`, `GetHashCode` ва `==`-ро аз рӯи арзишҳои ҳамаи хосиятҳо тавлид мекунад — бинобар ин record барои VO қулай аст. Сатри сеюм: `10m` ва `10.00m` ҳамчун `decimal` баробаранд, гарчанде `ToString()`-и онҳо фарқ мекунад.

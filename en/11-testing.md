@@ -696,7 +696,7 @@ Typical causes:
 - **shared state**: static fields, caches, singletons, a shared database without cleanup — tests depend on execution order and parallel runs;
 - **concurrency**: races in the code or in the test, fire-and-forget tasks that are never awaited;
 - **external dependencies**: the real network, third-party APIs, a slow container start;
-- **non-deterministic ordering**: SQL without `ORDER BY`, `Random` without a seed, iterating a `HashSet<string>` — string hashing in .NET is randomized per process;
+- **non-deterministic ordering**: SQL without `ORDER BY`, `Random` without a seed, iterating an `ImmutableHashSet<string>` or sorting by `string.GetHashCode()` — string hashing in .NET is randomized per process (a `HashSet`/`Dictionary` enumerates in insertion order and is stable across runs, but that order is not a contract either);
 - **environment**: `ToString()`/`Parse` depend on `CurrentCulture` (`1,5` versus `1.5`), path casing on Linux versus Windows.
 
 How to fight them:
@@ -719,7 +719,7 @@ Automatically re-running failed tests is only a temporary measure: it masks real
 **💡 What the interviewer checks:** production experience — whether the candidate diagnoses instability systematically instead of treating the symptoms with retries.
 
 **🔁 Follow-up questions:**
-- Why can the order of elements in a `HashSet<string>` differ between runs?
+- Why can the order of an `ImmutableHashSet<string>` differ between runs while a `HashSet<string>` stays the same?
 - What flaky-test policy would you introduce in a team?
 
 </details>

@@ -259,7 +259,7 @@ public class Settings
 **Pitfalls:**
 
 - **Versioning.** If a library declares `public const int MaxSize = 100` and later changes the value to 200, consumer assemblies keep using 100 until they are recompiled. For public values that may change, use `static readonly`.
-- **`readonly` protects the reference, not the object:** you can still add items to a `readonly List<T>`. For real immutability use `IReadOnlyList<T>`, `ImmutableArray<T>`, `FrozenSet<T>`.
+- **`readonly` protects the reference, not the object:** you can still add items to a `readonly List<T>`. For real immutability use `ImmutableArray<T>`, `ImmutableList<T>`, `FrozenSet<T>`; `IReadOnlyList<T>` is only a read-only view: it can be cast back to `List<T>`, and the owner's changes are visible through it.
 
 **💡 What the interviewer checks:** understanding of compile-time vs runtime constants and awareness of the versioning trap.
 
@@ -429,7 +429,7 @@ By default **all arguments are passed by value**: for value types the value is c
 
 - **`ref`** — pass by reference: the variable must be initialized, and the method can read and overwrite it.
 - **`out`** — the method **must** assign a value before returning; the caller does not need to initialize the variable. The classic is the Try pattern: `int.TryParse(s, out var n)`.
-- **`in`** — read-only pass by reference: avoids copying large structs, and the method cannot modify the argument. C# 12 added `ref readonly` parameters — the same, but the caller explicitly writes `ref` or `in`, and only a variable can be passed.
+- **`in`** — read-only pass by reference: avoids copying large structs, and the method cannot modify the argument. C# 12 added `ref readonly` parameters — the same, but the caller is expected to write `ref` or `in` and pass a variable; violations (no modifier, passing an rvalue) produce warnings (CS9192, CS9193), not errors.
 
 ```csharp
 var list = new List<int> { 1 };
@@ -485,7 +485,7 @@ static void ReassignByRef(ref List<int> items) => items = new List<int>();
 
 - `class` — entities with identity and behavior: services, EF Core entities;
 - `record` — DTOs, messages, events, value objects — immutable data compared by value;
-- `struct` — small (rule of thumb — up to 16 bytes), immutable, frequently created values: coordinates, `Money`, composite keys. It saves allocations but handles frequent copying and boxing poorly.
+- `struct` — small (rule of thumb — up to 16 bytes; the `Money` below is 24 bytes — `decimal` 16 + a reference 8 — acceptable for a `readonly struct` that is rarely copied or passed via `in`, but that is a trade-off to confirm with benchmarks), immutable, frequently created values: coordinates, `Money`, composite keys. It saves allocations but handles frequent copying and boxing poorly.
 
 ```csharp
 var a = new OrderDto(1, 100m);
@@ -751,7 +751,7 @@ public class Product
 
 **Pitfalls (the production view):**
 
-- **Primary constructor parameters are not `readonly` fields.** They are captured variables and can be accidentally overwritten inside the class. If a parameter is both passed to the base class and used in the body, the state is stored twice (warning CS9124).
+- **Primary constructor parameters are not `readonly` fields.** They are captured variables and can be accidentally overwritten inside the class. If a parameter is both passed to the base class and used in the body, the state is stored twice (warning CS9107).
 - **The language version is tied to the TFM:** by default C# 12 for `net8.0`, C# 13 for `net9.0`, C# 14 for `net10.0`. `<LangVersion>latest</LangVersion>` on an older TFM is risky — some features require runtime and BCL support (`Lock`, inline arrays, `params Span`).
 - New features are introduced in a team through code style rules and analyzers, not "because we can".
 
@@ -898,7 +898,7 @@ public readonly struct Money(decimal amount, string currency)
 
 **Cost.** Throwing an exception is expensive: capturing the stack trace and unwinding the stack in two passes — first searching for a handler (running `when` filters along the way), then unwinding while running `finally` blocks. That is microseconds versus nanoseconds for a plain `return`. In .NET 9 exception handling was rewritten in managed code (as in NativeAOT) and became 2–4 times faster, but the rule stands: **do not use exceptions for expected situations** in hot code — use the Try pattern (`TryParse`, `TryGetValue`) and Result types instead.
 
-**`when` filters** run **before** the stack is unwound: the original context is visible in a dump, and a filter with a side effect lets you log an exception without catching it.
+**`when` filters** run **before** the stack is unwound: in synchronous code the throwing frames are still on the stack (visible in a dump), and a filter with a side effect lets you log an exception without catching it. With `await` there are no such frames any more: the async state machine has already caught the exception into the `Task`, and `await` rethrows it — the filter sees only `ex.StackTrace` (preserved via `ExceptionDispatchInfo`).
 
 **`ExceptionDispatchInfo.Capture(ex).Throw()`** rethrows an exception elsewhere (for example, on another thread) **while preserving the original stack trace**; `await` is built on this mechanism.
 
@@ -914,7 +914,7 @@ catch (Exception ex) when (LogAndContinueSearch(ex))
 
 static bool LogAndContinueSearch(Exception ex)
 {
-    Log.Error(ex, "ProcessAsync failed");   // the stack is not unwound yet — full context
+    Log.Error(ex, "ProcessAsync failed");   // logged without catching; ex.StackTrace is preserved
     return false;                           // the exception keeps propagating
 }
 
@@ -954,7 +954,7 @@ captured?.Throw();
 **Comparison is the main source of bugs.** `==` and `string.Equals(a, b)` compare **ordinally** (character by character). But `string.Compare`, `CompareTo`, `StartsWith(string)`, `EndsWith(string)`, `IndexOf(string)`, `ToUpper()` and `ToLower()` use the **current culture** by default:
 
 - the result depends on the server's locale — the "Turkish I": in `tr-TR`, `"file".ToUpper()` gives `"FİLE"`;
-- since .NET 5, culture-sensitive comparison on Windows and Linux goes through ICU, and the behavior changed: `"\r\n".IndexOf("\n")` returns `-1`;
+- Linux has always used ICU, and Windows switched from NLS to ICU in .NET 5, so culture-sensitive results depend on the OS and ICU version (on .NET 5 even `"\r\n".IndexOf("\n")` returned `-1`; current versions return `1`); ignorable characters are skipped: `"abc".IndexOf("\u00AD")` (soft hyphen) returns `0`;
 - culture-sensitive comparison is slower than ordinal.
 
 **Rule:** for identifiers, keys, protocols, paths and headers — `StringComparison.Ordinal` / `OrdinalIgnoreCase`; culture-sensitive comparison only for text that is sorted and shown to people. For dictionaries — `StringComparer.OrdinalIgnoreCase`. Analyzers CA1307, CA1309 and CA1310 flag implicit culture usage.
@@ -964,16 +964,16 @@ var turkish = new CultureInfo("tr-TR");
 Console.WriteLine("file".ToUpper(turkish));                        // FİLE — the Turkish dotted "İ"
 Console.WriteLine("FILE".Equals("file", StringComparison.OrdinalIgnoreCase)); // True
 
-Console.WriteLine("\r\n".IndexOf("\n"));                           // -1 on .NET 5+ with ICU
-Console.WriteLine("\r\n".IndexOf('\n'));                           // 1 — the char overload is always ordinal
-Console.WriteLine("\r\n".IndexOf("\n", StringComparison.Ordinal)); // 1
+Console.WriteLine("abc".IndexOf("\u00AD"));                        // 0 — the soft hyphen is ignored by linguistic comparison
+Console.WriteLine("abc".IndexOf('\u00AD'));                        // -1 — the char overload is always ordinal
+Console.WriteLine("abc".IndexOf("\u00AD", StringComparison.Ordinal)); // -1
 
 var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 ```
 
 **String hashes** are randomized per process — never store `string.GetHashCode()` in a database or a distributed cache.
 
-**Allocation-free techniques:** `string.Create` (writing directly into the new string's buffer), interpolated string handlers (C# 10: `$"..."` without boxing arguments; logging may skip formatting entirely when the level is disabled), APIs on `ReadOnlySpan<char>`, `SearchValues<char>` (.NET 8) for fast `IndexOfAny`, UTF-8 literals `"..."u8`.
+**Allocation-free techniques:** `string.Create` (writing directly into the new string's buffer), interpolated string handlers (C# 10: `$"..."` without boxing arguments; a handler can skip formatting entirely, as `Debug.Assert` does; but `ILogger` has no handler overloads — `$"..."` passed to `LogInformation` is always formatted, so use message templates or the `[LoggerMessage]` source generator), APIs on `ReadOnlySpan<char>`, `SearchValues<char>` (.NET 8) for fast `IndexOfAny`, UTF-8 literals `"..."u8`.
 
 **💡 What the interviewer checks:** understanding of string comparison semantics in production and of ways to reduce allocations.
 

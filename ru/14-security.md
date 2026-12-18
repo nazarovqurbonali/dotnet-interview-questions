@@ -78,7 +78,7 @@ app.MapGet("/health", () => "ok").AllowAnonymous();
 Типичные ошибки:
 - `UseAuthorization()` раньше `UseAuthentication()` — пользователь на этапе авторизации всегда анонимен.
 - Считать, что `[Authorize]` проверяет права на **конкретный ресурс**. Он проверяет только «аутентифицирован / роль / политика»; то, что заказ принадлежит пользователю, нужно проверять отдельно.
-- Для API с cookie-аутентификацией по умолчанию приходит **302 на страницу логина** вместо 401 — это надо переопределить.
+- До .NET 10 для API с cookie-аутентификацией по умолчанию приходит **302 на страницу логина** вместо 401 — это приходилось переопределять (`OnRedirectToLogin`). С .NET 10 cookie-аутентификация сама возвращает 401/403 для известных API-эндпоинтов (`[ApiController]`, Minimal API, работающие с JSON, SignalR); остальные эндпоинты по-прежнему получают редирект.
 
 Иногда сознательно возвращают **404** вместо 403, чтобы не раскрывать само существование ресурса.
 
@@ -151,10 +151,15 @@ string hash = hasher.HashPassword(user, password);          // строка со
 var result = hasher.VerifyHashedPassword(user, hash, attempt);
 // Success / Failed / SuccessRehashNeeded — пересчитать хеш при входе, если параметры устарели
 
-// Вручную
+// Вручную. Регистрация: новая случайная соль
 byte[] salt = RandomNumberGenerator.GetBytes(16);
 byte[] key = Rfc2898DeriveBytes.Pbkdf2(password, salt, 600_000, HashAlgorithmName.SHA256, 32);
-bool ok = CryptographicOperations.FixedTimeEquals(key, storedKey);   // сравнение за постоянное время
+// сохраняем salt, число итераций (600_000) и key в записи пользователя
+
+// Проверка: СОХРАНЁННЫЕ соль и итерации, никогда не новая соль
+byte[] attemptKey = Rfc2898DeriveBytes.Pbkdf2(attempt, stored.Salt, stored.Iterations,
+                                              HashAlgorithmName.SHA256, 32);
+bool ok = CryptographicOperations.FixedTimeEquals(attemptKey, stored.Key);   // сравнение за постоянное время
 ```
 
 Типичные ошибки: самописный «алгоритм» вроде `SHA256(password + "secret")`; одна соль на всех; сравнение хешей через `==` или `SequenceEqual` (timing attack); `Random` вместо `RandomNumberGenerator`; слишком мало итераций.
@@ -256,7 +261,7 @@ var cmd = new SqlCommand("SELECT * FROM Users WHERE Name = '" + name + "'", conn
 <details>
 <summary><b>Показать ответ</b></summary>
 
-**Cookie-based.** После логина сервер выдаёт cookie, и браузер **автоматически** отправляет её с каждым запросом к домену. В ASP.NET Core в cookie лежит сам `ClaimsPrincipal`, зашифрованный Data Protection (или только Id сессии, если данные на сервере). Плюсы: флаг `HttpOnly` (недоступна JS), сессию легко отозвать. Минусы: уязвимость к **CSRF** (нужны SameSite и antiforgery), привязка к домену, неудобно для мобильных клиентов и межсервисных вызовов.
+**Cookie-based.** После логина сервер выдаёт cookie, и браузер **автоматически** отправляет её с каждым запросом к домену. В ASP.NET Core в cookie лежит сам `ClaimsPrincipal`, зашифрованный Data Protection (или только Id сессии, если данные на сервере). Плюсы: флаг `HttpOnly` (недоступна JS), браузер сам её отправляет и удаляет по истечении срока. Отзыв не бесплатен: по умолчанию весь тикет лежит в cookie (stateless, 14 дней со скользящим продлением), поэтому он действителен до истечения срока — как JWT. Для отзыва нужны серверные сессии (`ITicketStore`), проверка в `OnValidatePrincipal` или валидация security stamp в Identity. Минусы: уязвимость к **CSRF** (нужны SameSite и antiforgery), привязка к домену, неудобно для мобильных клиентов и межсервисных вызовов.
 
 **Token-based (обычно JWT).** Клиент хранит токен и сам отправляет заголовок `Authorization: Bearer <token>`. Плюсы: stateless — любой сервис проверяет подпись без обращения к БД; подходит для мобильных приложений, микросервисов, разных доменов; CSRF не страшен — браузер не прикладывает заголовок сам. Минусы: токен трудно **отозвать** до истечения срока; на клиенте его нужно где-то безопасно хранить (риск XSS).
 
@@ -430,17 +435,25 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 ```csharp
 var hash = Sha256(request.RefreshToken);
-var stored = await db.RefreshTokens.SingleOrDefaultAsync(t => t.Hash == hash, ct);
+var stored = await db.RefreshTokens.AsNoTracking()
+    .SingleOrDefaultAsync(t => t.Hash == hash, ct);
 if (stored is null || stored.ExpiresAt < now) return Results.Unauthorized();
-if (stored.UsedAt is not null)                        // reuse → токен украден
+
+// Атомарный захват: из двух параллельных запросов только один переведёт UsedAt из null в now
+int claimed = await db.RefreshTokens
+    .Where(t => t.Id == stored.Id && t.UsedAt == null && t.Family.RevokedAt == null)
+    .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now), ct);
+if (claimed == 0)                                     // уже использован или семья отозвана → reuse, токен украден
 {
-    await RevokeFamilyAsync(stored.FamilyId, ct);
+    await db.RefreshTokenFamilies                     // отзываем всю семью
+        .Where(f => f.Id == stored.FamilyId)
+        .ExecuteUpdateAsync(s => s.SetProperty(f => f.RevokedAt, now), ct);
     return Results.Unauthorized();
 }
-stored.UsedAt = now;
-var tokens = IssueTokens(stored.UserId, stored.FamilyId);   // новая пара, та же семья
-await db.SaveChangesAsync(ct);
+var tokens = await IssueTokensAsync(stored.UserId, stored.FamilyId, ct);   // новая пара, та же семья
 ```
+
+Последовательности «прочитать, проверить `UsedAt`, сохранить» недостаточно: два параллельных запроса с одним токеном оба видят `UsedAt == null` и получают две пары. Поэтому токен захватывается одним условным `UPDATE`; 0 строк — это reuse. Отзыв хранится на семье и проверяется в том же `UPDATE`, так что токены, уже выданные вору, тоже перестают работать.
 
 **Как отозвать access JWT** (компромисс между stateless и контролем):
 - короткий срок жизни + отзыв refresh token — самый частый вариант;
@@ -518,6 +531,8 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddSingleton<IAuthorizationHandler, MinimumAgeHandler>();
 
+app.MapGet("/reports", () => "...").RequireAuthorization("FinanceOnly");
+
 public sealed record MinimumAgeRequirement(int Age) : IAuthorizationRequirement;
 
 public sealed class MinimumAgeHandler : AuthorizationHandler<MinimumAgeRequirement>
@@ -532,8 +547,6 @@ public sealed class MinimumAgeHandler : AuthorizationHandler<MinimumAgeRequireme
         return Task.CompletedTask;   // Fail не вызываем: другой handler ещё может вызвать Succeed
     }
 }
-
-app.MapGet("/reports", () => "...").RequireAuthorization("FinanceOnly");
 ```
 
 Важные детали:
@@ -665,7 +678,7 @@ app.MapGet("/orders/{id:int}", async (int id, ClaimsPrincipal user, AppDb db) =>
 Точечные исправления не масштабируются — нужен системный подход:
 - **Deny by default**: `FallbackPolicy` требует аутентификации, публичные endpoint'ы помечаются явно.
 - **Resource-based авторизация**: `IAuthorizationService.AuthorizeAsync(user, order, "CanEdit")` и handler `AuthorizationHandler<TRequirement, Order>` — правило живёт в одном месте, а не в `if` в каждом контроллере.
-- **Мультиарендность**: EF Core **global query filters** (`HasQueryFilter(o => o.TenantId == _tenant.Id)`) скрывают чужие данные даже при забытой проверке. Осторожно с `IgnoreQueryFilters()` и сырым SQL — они фильтр обходят.
+- **Мультиарендность**: EF Core **global query filters** (`HasQueryFilter(o => o.TenantId == _tenant.Id)`) скрывают чужие данные даже при забытой проверке. Осторожно с `IgnoreQueryFilters()` и SQL, выполняемым мимо EF (Dapper, ADO.NET), — они фильтр обходят; `FromSql` остаётся компонуемым, и фильтр применяется поверх него.
 - **GUID вместо последовательных int** усложняет перебор, но контролем доступа **не является**.
 - **Mass assignment**: входные DTO без `OwnerId`, `Role`, `TenantId` — иначе пользователь «назначит» себе чужой объект или права.
 - Права проверяются **на сервере**: скрытая кнопка в UI — не защита.
@@ -711,6 +724,7 @@ app.MapPost("/avatar/import", async (string url, HttpClient http) => await http.
 var handler = new SocketsHttpHandler
 {
     AllowAutoRedirect = false,
+    UseProxy = false,   // иначе ConnectCallback проверит IP прокси, а не цели
     ConnectCallback = async (ctx, ct) =>
     {
         var addresses = await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host, ct);
@@ -718,8 +732,16 @@ var handler = new SocketsHttpHandler
             throw new HttpRequestException("Destination is not allowed");
 
         var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-        await socket.ConnectAsync(new IPEndPoint(addresses[0], ctx.DnsEndPoint.Port), ct);
-        return new NetworkStream(socket, ownsSocket: true);   // подключаемся к проверенному IP
+        try
+        {
+            await socket.ConnectAsync(new IPEndPoint(addresses[0], ctx.DnsEndPoint.Port), ct);
+            return new NetworkStream(socket, ownsSocket: true);   // подключаемся к проверенному IP
+        }
+        catch
+        {
+            socket.Dispose();   // при таймауте/отказе сокет утёк бы
+            throw;
+        }
     }
 };
 ```
@@ -841,6 +863,9 @@ builder.Services.AddDataProtection()
 Защита: логировать **идентификаторы, а не данные** (`UserId` вместо email); явный allowlist полей в HTTP logging; автоматическая **редакция** по классификации данных — `Microsoft.Extensions.Compliance.Redaction` (.NET 8+):
 
 ```csharp
+builder.Logging.EnableRedaction();
+builder.Services.AddRedaction(r => r.SetRedactor<ErasingRedactor>(new DataClassificationSet(Taxonomy.Pii)));
+
 public static class Taxonomy
 {
     public static DataClassification Pii { get; } = new("Shop", "PII");
@@ -848,9 +873,6 @@ public static class Taxonomy
 public sealed class PiiAttribute() : DataClassificationAttribute(Taxonomy.Pii);
 
 public sealed record Customer(Guid Id, [property: Pii] string Email);
-
-builder.Logging.EnableRedaction();
-builder.Services.AddRedaction(r => r.SetRedactor<ErasingRedactor>(new DataClassificationSet(Taxonomy.Pii)));
 
 [LoggerMessage(LogLevel.Information, "Customer registered")]
 static partial void LogRegistered(ILogger logger, [LogProperties] Customer customer);   // Email будет стёрт

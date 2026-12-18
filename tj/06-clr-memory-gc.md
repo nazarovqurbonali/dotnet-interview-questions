@@ -171,8 +171,6 @@ public class Api
 - типи арзишӣ ҳангоми **boxing** (печондан ба объект), ҳангоми забт дар closure, инчунин дар тағйирёбандаҳои маҳаллии методҳои `async` ва итераторҳо (онҳо майдонҳои state machine мегарданд) ба heap меафтад.
 
 ```csharp
-class Order { public int Id; }      // Id дар heap дар дохили объекти Order нигоҳ дошта мешавад
-
 void M()
 {
     int x = 5;                  // стек (ё регистр)
@@ -181,6 +179,8 @@ void M()
     int y = 10;
     Func<int> f = () => y;      // y дар майдони display class дар heap зиндагӣ мекунад, на дар стек
 }
+
+class Order { public int Id; }      // Id дар heap дар дохили объекти Order нигоҳ дошта мешавад
 ```
 
 Таъкиди дуруст дар мусоҳиба: ҷои нигоҳдорӣ ҷузъиёти татбиқ (implementation detail) аст, муҳимтараш **семантика** мебошад: типҳои арзишӣ аз рӯи арзиш нусхабардорӣ мешаванд, дар типҳои истинодӣ бошад танҳо истинод нусхабардорӣ мешавад.
@@ -406,7 +406,7 @@ byte[] buffer = GC.AllocateArray<byte>(4096, pinned: true); // фавран да
 
 ```xml
 <PropertyGroup>
-  <ServerGarbageCollector>true</ServerGarbageCollector>
+  <ServerGarbageCollection>true</ServerGarbageCollection>
   <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
 </PropertyGroup>
 ```
@@ -626,9 +626,9 @@ int written = Encoding.UTF8.GetBytes("hello", buffer);
 **Write barrier ва card table.** Ҳар навишти истинод ба майдони объект дар heap (`obj.Field = other`) аз **write barrier** мегузарад — функсияи хурде, ки «корт» (қитъаи хотира)-ро ифлос (dirty) қайд мекунад, агар ба он ҷо истинод ба объекти эфемерӣ навишта шуда бошад. Ҳангоми ҷамъоварии gen 0 GC кортҳои ифлоси наслҳои калонтарро ҳамчун решаҳои иловагӣ скан мекунад.
 
 ```csharp
-class Cache { public object?[] Items = new object?[1_000_000]; }   // кайҳо боз дар gen 2 зиндагӣ мекунад
-
 cache.Items[i] = new Payload();   // write barrier + корти ифлос → кори бештар барои ҳар ҷамъоварии gen 0
+
+class Cache { public object?[] Items = new object?[1_000_000]; }   // кайҳо боз дар gen 2 зиндагӣ мекунад
 ```
 
 Оқибатҳо барои код:
@@ -762,7 +762,11 @@ try { Format(chars[..length]); }
 finally { if (rented is not null) ArrayPool<char>.Shared.Return(rented); }
 
 // 3. Сатр бе нусхаҳои мобайнӣ
-string id = string.Create(10, orderNo, static (span, n) => n.TryFormat(span, out _, "D10"));
+string id = string.Create(10, orderNo, static (span, n) =>
+{
+    if (!n.TryFormat(span, out int written, "D10") || written != span.Length)
+        throw new ArgumentOutOfRangeException(nameof(orderNo));   // манфӣ ё аз ҳад дароз
+});
 ```
 
 Усулҳои дигар:
@@ -841,11 +845,11 @@ public static Metadata GetMeta(object obj) => _meta.GetValue(obj, _ => new Metad
 **Структураҳо** бо пешфарз `LayoutKind.Sequential` (майдонҳо бо тартиби эълон) ва **ҳамтарозкунӣ (alignment)** доранд: ҳар майдон аз рӯи андозаи худ ҳамтароз карда мешавад, бинобар ин тартиби майдонҳо ба андоза таъсир мерасонад:
 
 ```csharp
-struct Bad  { public byte A; public long B; public byte C; }  // 1 + 7 (ҳамтарозкунӣ) + 8 + 1 + 7 = 24 байт
-struct Good { public long B; public byte A; public byte C; }  // 8 + 1 + 1 + 6 = 16 байт
-
 Console.WriteLine(Unsafe.SizeOf<Bad>());   // 24
 Console.WriteLine(Unsafe.SizeOf<Good>());  // 16
+
+struct Bad  { public byte A; public long B; public byte C; }  // 1 + 7 (ҳамтарозкунӣ) + 8 + 1 + 7 = 24 байт
+struct Good { public long B; public byte A; public byte C; }  // 8 + 1 + 1 + 6 = 16 байт
 
 [StructLayout(LayoutKind.Explicit)]
 struct IntOrFloat                          // «union»: майдонҳо ҳамдигарро мепӯшонанд

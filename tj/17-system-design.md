@@ -241,7 +241,7 @@ app.MapStaticAssets(); // .NET 9+: статика пешакӣ фишурда ш
 | Тақсимшуда | Redis тавассути `IDistributedCache` | ~0,5–1 мс | Барои ҳамаи инстансҳо умумӣ; шабака + сериализатсия |
 | Пойгоҳи маълумот | buffer pool, materialized views | — | Саҳифаҳои «гарм»-и маълумот дар RAM-и СУБД |
 
-Дар .NET 9+ **`HybridCache`** ҳаст: L1 дар хотира + L2 дар Redis, ҳимоя аз cache stampede (барои як калид — як дархост ба манбаъ) ва invalidation аз рӯи тегҳо.
+Дар .NET 9+ **`HybridCache`** ҳаст: L1 дар хотира + L2 дар Redis, ҳимоя аз cache stampede (барои як калид — як дархост ба манбаъ, аммо танҳо дар доираи як протсесс: ҳар нусха (instance) метавонад як маротибагӣ ба манбаъ муроҷиат кунад) ва invalidation аз рӯи тегҳо.
 
 ```csharp
 builder.Services.AddOutputCache(o =>
@@ -252,9 +252,9 @@ app.MapGet("/catalog", GetCatalog).CacheOutput("catalog");
 
 app.MapPost("/catalog/items", async (NewItem item, IOutputCacheStore cache, CancellationToken ct) =>
 {
-    // ... молро дар пойгоҳи маълумот захира кунед
+    var id = await SaveItemAsync(item, ct);     // молро дар пойгоҳи маълумот захира кунед
     await cache.EvictByTagAsync("catalog", ct); // ҷавобҳои кэшшудаи каталогро тоза кунед
-    return Results.NoContent();
+    return Results.Created($"/catalog/items/{id}", item);   // 201 + Location
 });
 ```
 
@@ -384,9 +384,13 @@ public async Task<string> GetRateAsync(string currency)
 builder.Services.AddHttpClient<RatesClient>(c =>
 {
     c.BaseAddress = new Uri("https://rates.example.com/");
-    c.Timeout = TimeSpan.FromSeconds(5);
+    // бе c.Timeout: тайм-аутҳоро pipeline-и resilience муқаррар мекунад
 })
-.AddStandardResilienceHandler(); // retry, circuit breaker, тайм-аутҳо (Microsoft.Extensions.Http.Resilience)
+.AddStandardResilienceHandler(o =>   // retry, circuit breaker, тайм-аутҳо (Microsoft.Extensions.Http.Resilience)
+{
+    o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+    o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(5);   // тамоми даъват, бо retry-ҳо
+});
 
 public sealed class RatesClient(HttpClient http)
 {
@@ -469,6 +473,9 @@ var items = await db.Orders
 **BenchmarkDotNet** инро ҳал мекунад: бенчмаркро дар протсесси алоҳида дар Release иҷро мекунад, pilot ва warmup мегузаронад, такрорҳои зиёд мекунад, оморро ҳисоб мекунад (Mean, Error, StdDev, Median), қиматҳои ғайримуқаррариро (outliers) хориҷ мекунад ва қиматҳои баргардондашударо барои пешгирии DCE «истеъмол» мекунад. `[MemoryDiagnoser]` аллокатсияҳо ва ҷамъовариҳои Gen0/1/2-ро нишон медиҳад; рантаймҳоро (.NET 8 ва .NET 9) муқоиса кардан ва хати асосӣ (baseline) муайян кардан мумкин аст.
 
 ```csharp
+// Program.cs, иҷро: dotnet run -c Release
+BenchmarkRunner.Run<ConcatBenchmarks>();
+
 [MemoryDiagnoser]
 public class ConcatBenchmarks
 {
@@ -495,9 +502,6 @@ public class ConcatBenchmarks
         return sb.ToString();
     }
 }
-
-// Program.cs, иҷро: dotnet run -c Release
-BenchmarkRunner.Run<ConcatBenchmarks>();
 ```
 
 **Муҳим:** микробенчмарк ба саволи «кадоме аз ду варианти код тезтар аст» ҷавоб медиҳад, на ба «чаро API суст кор мекунад». Барои система профилерҳо (`dotnet-trace`, `dotnet-counters`, PerfView, dotTrace/dotMemory) ва санҷишҳои сарборӣ (k6, NBomber) лозиманд. Тартиб: профил кардан → ёфтани роҳи «гарм» → муқоисаи вариантҳо бо бенчмарк → тасдиқ бо санҷиши сарборӣ.
@@ -528,7 +532,7 @@ BenchmarkRunner.Run<ConcatBenchmarks>();
 | **Leaky bucket** | Навбате, ки бо суръати доимӣ «мечакад» | Ҷараёни баромадро ҳамвор мекунад |
 | **Concurrency limiter** | Шумораи дархостҳои ҳамзамонро маҳдуд мекунад, на басомадро | Амалиётҳои суст ва гаронро ҳимоя мекунад |
 
-Дар ASP.NET Core (.NET 7+) ҳамаи ин дарунсохт аст:
+Дар ASP.NET Core (.NET 7+) fixed window, sliding window (ҳисобкунак), token bucket ва concurrency limiter дарунсохт мебошанд; sliding log ва leaky bucket дарунсохт нестанд (`PartitionedRateLimiter`-и худӣ ё API gateway):
 
 ```csharp
 builder.Services.AddRateLimiter(o =>
@@ -674,7 +678,7 @@ DROP TABLE events_2025_12;
 
 Хулоса: навиштанро як primary аз уҳда мебарояд, хондан кэши лента ва репликаҳоро талаб мекунад, ва пас аз чанд сол маълумот partitioning аз рӯи сана ё sharding-ро талаб хоҳад кард.
 
-**Домҳои маъмул:** авҷро фаромӯш мекунанд (сарбории миёна аз авҷ 3–10 маротиба пасттар аст), инчунин репликатсия ва индексҳоро (индексҳо метавонанд ба андозаи худи маълумот ҷой гиранд), ҳангоми баҳодиҳии трафик битҳо ва байтҳоро омехта мекунанд.
+**Домҳои маъмул:** авҷро фаромӯш мекунанд (авҷ одатан 2–5 маротиба аз миёна баландтар аст), инчунин репликатсия ва индексҳоро (индексҳо метавонанд ба андозаи худи маълумот ҷой гиранд), ҳангоми баҳодиҳии трафик битҳо ва байтҳоро омехта мекунанд.
 
 **💡 Мусоҳибагир чиро месанҷад:** оё шумо талаботро зуд ба рақамҳо ва рақамҳоро ба қарорҳои меъморӣ табдил дода метавонед.
 
@@ -941,18 +945,20 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
         var m = ctx.Message;
         var key = $"{m.NotificationId}:in-app";
 
-        if (!await dedup.TryAcquireAsync(key, TimeSpan.FromDays(1)))   // Redis: SET key 1 NX EX
-            return;                                                   // такрор аз брокери at-least-once
+        if (await dedup.IsDoneAsync(key))                                // Redis: EXISTS done:key
+            return;                                                      // аллакай фиристода шуд: такрор аз брокери at-least-once
+        if (!await dedup.TryAcquireAsync(key, TimeSpan.FromMinutes(1)))  // Redis: SET lock:key 1 NX EX 60 — иҷораи кӯтоҳ барои вақти коркард
+            throw new ConcurrentProcessingException(key);                // кӯшиши дигар идома дорад: баъдтар такрор кунед
 
-        try
+        try   // MassTransit такрор мекунад, баъд ба DLQ мефиристад
         {
             await hub.Clients.User(m.UserId).SendAsync("notification",
                 new { m.NotificationId, m.Title, m.Body }, ctx.CancellationToken);
+            await dedup.MarkDoneAsync(key, TimeSpan.FromDays(1));        // Redis: SET done:key 1 EX 86400 — "done" — танҳо баъди фиристодани муваффақ
         }
-        catch
+        finally
         {
-            await dedup.ReleaseAsync(key);   // ҳангоми retry расонидани такрориро иҷозат медиҳем
-            throw;                           // MassTransit такрор мекунад, баъд ба DLQ мефиристад
+            await dedup.ReleaseAsync(key);                               // иҷораро озод мекунем; баъди сукут он худ ба худ ба охир мерасад
         }
     }
 }
@@ -986,13 +992,13 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
 - `GET /api/orders/{id}` — ҳолат (мизоҷ давра ба давра мепурсад ё тавассути SignalR push мегирад)
 - `POST /webhooks/psp` — рӯйдодҳо аз PSP (санҷиши имзо, идемпотентӣ аз рӯи `event.id`)
 
-**4. Модели маълумот.** `orders (id, customer_id, status, total, version)`, `order_items`, `payments (id, order_id, psp_payment_id, status, amount)`, `idempotency_keys (key PK, request_hash, status_code, response_json, created_at)`, `outbox (id, type, payload, processed_at)`, `inventory (sku, available, reserved)`.
+**4. Модели маълумот.** `orders (id, customer_id, status, total, version)`, `order_items`, `payments (id, order_id, psp_payment_id, status, amount)`, `idempotency_keys (customer_id, key, request_hash, status_code, response_json, created_at; PK (customer_id, key))`, `outbox (id, type, payload, processed_at)`, `inventory (sku, available, reserved)`.
 
 **5. High-level.** Мизоҷ → API gateway → **Order Service** → PostgreSQL (фармоиш + outbox дар як транзаксия) → outbox relay → брокер → **оркестратори сага** (MassTransit state machine) → Inventory Service (захира) → Payment Service (гирифтани пул тавассути PSP) → тасдиқ → Notification. Ҷубронҳо (compensations): пардохт нагузашт → захираро бекор кардан ва фармоишро бекор кардан; захира пас аз пардохт муяссар нашуд → refund.
 
 **6. Deep dive: идемпотентӣ дар ҳар қадам.** Такрорҳо ногузиранд: тайм-аутҳо, retry-ҳои HTTP-клиент ва брокер, клики дукарата. Бинобар ин:
 1. **Мизоҷ** барои як амалиёти мантиқӣ `Idempotency-Key` месозад ва онро дар ҳамаи такрорҳо дубора истифода мебарад.
-2. **Сервер** калид (дар доираи мизоҷ беназир), хэши дархост ва *ҷавоб*-ро нигоҳ медорад. Такрор бо ҳамон калид → ҳамон ҷавоби захирашуда; ҳамон калид бо бадани дигар → `422`; такрори ҳамзамон → `409`. Калид, фармоиш ва рӯйдоди outbox дар **як транзаксия** захира мешаванд — вагарна фармоиш бе калид ё калид бе фармоиш пайдо шуданаш мумкин аст. TTL-и калидҳо — 24–72 соат.
+2. **Сервер** калид (дар доираи мизоҷ беназир: PK-и таркибии `(customer_id, key)`, ва ҷустуҷӯ ҳамеша аз рӯи мизоҷи аутентификатсияшуда филтр мешавад, то як мизоҷ ҷавоби мизоҷи дигарро нагирад), хэши дархост ва *ҷавоб*-ро нигоҳ медорад. Такрор бо ҳамон калид → ҳамон ҷавоби захирашуда; ҳамон калид бо бадани дигар → `422`; такрори ҳамзамон → `409`. Калид, фармоиш ва рӯйдоди outbox дар **як транзаксия** захира мешаванд — вагарна фармоиш бе калид ё калид бе фармоиш пайдо шуданаш мумкин аст. TTL-и калидҳо — 24–72 соат.
 3. **Даъвати PSP** низ идемпотентӣ аст: `Idempotency-Key = payment.Id`-ро мефиристем (Stripe инро дастгирӣ мекунад), ва такрор пас аз тайм-аут пулро бори дуюм намегирад.
 4. **Натиҷаи номаълум** (тайм-аут аз PSP) хато нест: ҳолати `Unknown`, тавассути API-и PSP аниқ мекунем ё webhook-ро интизор мешавем; **reconciliation**-и ҳаррӯза пардохтҳои моро бо ҳисоботи PSP муқоиса мекунад.
 5. **Консюмерҳо** паёмҳоро at-least-once мегиранд → inbox-ҷадвал (`message_id` UNIQUE) ё амалиётҳои идемпотентӣ.
@@ -1000,23 +1006,25 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
 
 ```csharp
 app.MapPost("/api/orders", async (CreateOrderRequest req,
-    [FromHeader(Name = "Idempotency-Key")] Guid key, AppDbContext db, CancellationToken ct) =>
+    [FromHeader(Name = "Idempotency-Key")] Guid key, ClaimsPrincipal user, AppDbContext db, CancellationToken ct) =>
 {
+    var customerId = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
     var hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(req)));
 
     // 1. Такрор? Ба ҷои фармоиши дуюм ҷавоби захирашударо бармегардонем
-    var saved = await db.IdempotencyKeys.AsNoTracking().FirstOrDefaultAsync(k => k.Key == key, ct);
+    var saved = await db.IdempotencyKeys.AsNoTracking()
+        .FirstOrDefaultAsync(k => k.CustomerId == customerId && k.Key == key, ct);   // калид — дар доираи мизоҷ
     if (saved is not null)
         return saved.RequestHash == hash
             ? Results.Content(saved.ResponseJson, "application/json", statusCode: saved.StatusCode)
             : Results.UnprocessableEntity("Idempotency-Key reused with a different payload");
 
     // 2. Фармоиш + рӯйдод дар outbox + калид бо ҷавоб: як SaveChanges = як транзаксия
-    var order = Order.Place(req);
+    var order = Order.Place(customerId, req);
     var response = new OrderCreatedResponse(order.Id, order.Status);
     db.Orders.Add(order);
     db.Outbox.Add(OutboxMessage.Create(new OrderPlaced(order.Id, order.Total)));
-    db.IdempotencyKeys.Add(new IdempotencyKey(key, hash, StatusCodes.Status201Created,
+    db.IdempotencyKeys.Add(new IdempotencyKey(customerId, key, hash, StatusCodes.Status201Created,
                                               JsonSerializer.Serialize(response)));
     try
     {

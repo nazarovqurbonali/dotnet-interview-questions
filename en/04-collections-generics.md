@@ -69,14 +69,14 @@ An **array (`T[]`)** is a contiguous block of memory with a fixed length: the le
 A subtle point with structs: an array element is a variable, while the `List<T>` indexer returns a **copy**.
 
 ```csharp
-struct Point { public int X; }
-
 var array = new Point[1];
 array[0].X = 5;                          // OK: modifies the element right inside the array
 
 var list = new List<Point> { new() };
 // list[0].X = 5;                        // CS1612: the indexer returned a copy
 var p = list[0]; p.X = 5; list[0] = p;   // correct: read, modify, write back
+
+struct Point { public int X; }
 ```
 
 One more difference: arrays of reference types are covariant (`object[] a = new string[1]` compiles), while `List<T>` isn't.
@@ -595,6 +595,8 @@ Constraints tell the compiler which operations are available on `T` and prevent 
 | `where T : allows ref struct` | C# 13: allows `ref struct` arguments such as `Span<T>` |
 
 ```csharp
+static unsafe int SizeOf<T>() where T : unmanaged => sizeof(T);
+
 public abstract class Entity
 {
     public Guid Id { get; init; } = Guid.NewGuid();
@@ -611,8 +613,6 @@ public class InMemoryRepository<T> where T : Entity, new()
         return entity;
     }
 }
-
-static unsafe int SizeOf<T>() where T : unmanaged => sizeof(T);
 ```
 
 An interface constraint on a value type (`where T : IComparable<T>`) lets you call methods **without boxing**: the JIT uses a constrained call and specialized code.
@@ -690,16 +690,16 @@ Implementation: IL contains one generic body, and **the JIT generates machine co
 - **one shared body for all reference types** (the canonical form `List<__Canon>`), since all references have the same size. Where the exact type is needed (`typeof(T)`, `new T()`, casts), it's looked up at run time in a **generic dictionary** — slightly slower.
 
 ```csharp
-static class TypeCache<T>
-{
-    public static readonly string Name = typeof(T).Name;   // a separate field per closed type
-}
-
 Console.WriteLine(typeof(List<int>) == typeof(List<string>)); // False
 Console.WriteLine(TypeCache<int>.Name);      // Int32
 Console.WriteLine(TypeCache<string>.Name);   // String
 
 static bool IsInt<T>() => typeof(T) == typeof(int);   // for value types the JIT folds this to a constant
+
+static class TypeCache<T>
+{
+    public static readonly string Name = typeof(T).Name;   // a separate field per closed type
+}
 ```
 
 **Production consequences:**
@@ -727,7 +727,7 @@ static bool IsInt<T>() => typeof(T) == typeof(int);   // for value types the JIT
 **`ConcurrentDictionary<TKey,TValue>`:**
 - **Lock striping**: an array of locks (by default one per core), each guarding its own subset of buckets; a write locks a single "stripe".
 - **Lock-free reads**: `TryGetValue` and enumeration don't take locks.
-- `Count`, `IsEmpty`, `Keys`, `Values`, `ToArray` acquire **all** locks — expensive in hot code.
+- `Count`, `Keys`, `Values`, `ToArray` acquire **all** locks — expensive in hot code. `IsEmpty` first checks the buckets lock-free and takes the locks only when the dictionary looks empty — prefer it to `Count == 0`.
 - Enumeration is safe (no exceptions) but isn't a snapshot: you may see some concurrent changes.
 - **`GetOrAdd(key, factory)` can invoke the factory several times** under a race (the factory runs outside the lock); only one result is stored. The same applies to `AddOrUpdate` delegates.
 

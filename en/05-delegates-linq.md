@@ -56,8 +56,6 @@
 A **delegate** is a type-safe reference to a method. Declaring a delegate creates a new **type** — a class derived from `System.MulticastDelegate` with an `Invoke` method of the required signature. A delegate instance stores the method (`Method`) and the object to call it on (`Target`; `null` for a static method).
 
 ```csharp
-public delegate int Operation(int a, int b);
-
 static int Add(int a, int b) => a + b;
 
 Operation op = Add;            // method group conversion to a delegate
@@ -65,6 +63,8 @@ int result = op(2, 3);         // same as op.Invoke(2, 3) → 5
 
 Operation? empty = null;
 empty?.Invoke(1, 2);           // without ?. invoking a null delegate throws NullReferenceException
+
+public delegate int Operation(int a, int b);
 ```
 
 Why we need delegates:
@@ -370,6 +370,13 @@ Important nuances:
 `event` is **encapsulation of a delegate** that implements the publisher–subscriber pattern. With a public delegate field, external code can do anything; with an event it can only subscribe and unsubscribe.
 
 ```csharp
+var b = new Button();
+b.OnClickField = null;            // compiles: you can wipe out all subscribers
+b.OnClickField?.Invoke();         // compiles: outside code "raises the event"
+b.Clicked += (s, e) => { };       // ok
+// b.Clicked = null;              // compile error
+// b.Clicked?.Invoke(b, EventArgs.Empty); // compile error
+
 public class Button
 {
     public Action? OnClickField;                  // delegate field
@@ -377,13 +384,6 @@ public class Button
 
     public void Click() => Clicked?.Invoke(this, EventArgs.Empty);
 }
-
-var b = new Button();
-b.OnClickField = null;            // compiles: you can wipe out all subscribers
-b.OnClickField?.Invoke();         // compiles: outside code "raises the event"
-b.Clicked += (s, e) => { };       // ok
-// b.Clicked = null;              // compile error
-// b.Clicked?.Invoke(b, EventArgs.Empty); // compile error
 ```
 
 What `event` gives you:
@@ -580,6 +580,8 @@ Also important:
 A custom operator is an **extension method** on `IEnumerable<T>`, usually implemented with `yield return` to preserve deferred and streaming execution.
 
 ```csharp
+IEnumerable<string> names = new[] { "Ann", null, "Bob" }.WhereNotNull();
+
 public static class EnumerableExtensions
 {
     public static IEnumerable<T> WhereNotNull<T>(this IEnumerable<T?> source) where T : class
@@ -596,8 +598,6 @@ public static class EnumerableExtensions
         }
     }
 }
-
-IEnumerable<string> names = new[] { "Ann", null, "Bob" }.WhereNotNull();
 ```
 
 Why the method is split in two: in an iterator method **all code, including argument validation, is deferred** until the first `MoveNext()`. If you put `ThrowIfNull` directly into the `yield` method, the error surfaces far from the call site — during enumeration, possibly in another layer of the application. The outer method validates arguments immediately, while the local iterator function does the work lazily. This is how the BCL operators are written.
@@ -836,7 +836,7 @@ private async Task RaiseOrderCreatedAsync(OrderCreated args)
 }
 ```
 
-2. If the publisher must not wait for processing, use a **queue** instead of events: `Channel<T>` + `BackgroundService`, MediatR notifications, and between services — an outbox and a message broker.
+2. If the publisher must not wait for processing, use a **queue** instead of events: `Channel<T>` + `BackgroundService`, and between services — an outbox and a message broker. MediatR notifications are not a queue: `Publish` awaits all handlers in-process and rethrows their exceptions.
 3. If `async void` is unavoidable (UI events in WinForms/WPF), wrap the entire handler body in `try/catch` with logging.
 
 Choosing between `Task.WhenAll` and sequential invocation is a choice between speed and predictability: parallel handlers must not share unprotected state, while with sequential invocation one slow subscriber delays everyone.

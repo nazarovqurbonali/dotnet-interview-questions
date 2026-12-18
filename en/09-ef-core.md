@@ -97,6 +97,10 @@ var orders = await db.Orders
 **`DbSet<TEntity>`** is a collection of entities of one type (essentially a table). It implements `IQueryable<TEntity>`, so LINQ queries are built on it, and it also provides `Add`, `Remove` and `Find` methods.
 
 ```csharp
+// Program.cs
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<Order> Orders => Set<Order>();
@@ -108,10 +112,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 }
-
-// Program.cs
-builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 ```
 
 Important details:
@@ -250,7 +250,7 @@ Console.WriteLine(db.Entry(customer).State); // Deleted
 
 After a successful `SaveChanges`, entities move to `Unchanged`, and deleted ones to `Detached`.
 
-Nuances: `Update(entity)` marks the **whole graph** as `Modified`, and EF will update all columns; `Attach` marks the graph as `Unchanged`. A long-lived context accumulates thousands of tracked objects, and `DetectChanges` becomes slow.
+Nuances: `Update(entity)` walks the **whole graph**: entities with a key set become `Modified` (EF will update all columns), and entities with a generated key that is not set become `Added`; `Attach` marks entities with a key as `Unchanged`, and those without a key as `Added` too. A long-lived context accumulates thousands of tracked objects, and `DetectChanges` becomes slow.
 
 **💡 What the interviewer checks:** Whether the candidate understands how EF "knows" which SQL commands to generate.
 
@@ -464,13 +464,17 @@ Here `Enumerable.Where` was called instead of `Queryable.Where`. The same happen
 **Client evaluation.** Since EF Core 3.0, if an expression cannot be translated to SQL anywhere except the final `Select`, EF throws an exception (previously it silently pulled the data into memory):
 
 ```csharp
-bool IsVip(Customer c) => c.Orders.Sum(o => o.Total) > 10_000;
-
-db.Customers.Where(c => IsVip(c)).ToList();
+db.Customers.Where(c => CustomerRules.IsVip(c)).ToList();
 // InvalidOperationException: The LINQ expression ... could not be translated
 
-db.Customers.Select(c => new { c.Id, Label = FormatName(c.FirstName, c.LastName) }).ToList();
+db.Customers.Select(c => new { c.Id, Label = CustomerRules.FormatName(c.FirstName, c.LastName) }).ToList();
 // OK: client evaluation is allowed in the final projection
+
+static class CustomerRules
+{
+    public static bool IsVip(Customer c) => c.Orders.Sum(o => o.Total) > 10_000;
+    public static string FormatName(string first, string last) => $"{last} {first}";
+}
 ```
 
 Useful tools: `query.ToQueryString()` shows the SQL without executing the query; `EF.Functions.Like` and provider-specific functions give access to DBMS features. And remember deferred execution: every re-enumeration of an `IQueryable` is a new database query.
@@ -539,7 +543,7 @@ Often the best alternative is a projection of only the needed fields or a filter
 For cases LINQ does not cover (CTEs, window functions, hints, stored procedures), there are:
 - `FromSql` / `FromSqlInterpolated` — a query returning entities;
 - `FromSqlRaw` — the same, but with a string and explicit parameters;
-- `Database.SqlQuery<T>` — scalars and arbitrary (unmapped) types such as DTOs (EF Core 8+);
+- `Database.SqlQuery<T>` — scalars (EF Core 7+) and arbitrary (unmapped) types such as DTOs (EF Core 8+);
 - `Database.ExecuteSql` / `ExecuteSqlRaw` — commands without results.
 
 Which lines are vulnerable to SQL injection?
@@ -594,14 +598,16 @@ await db.Products
 await tx.CommitAsync(ct);        // without Commit, Dispose rolls back
 ```
 
-**Execution strategies and transactions.** If `EnableRetryOnFailure` is enabled, the code above throws: the strategy cannot retry user-initiated transactions. The whole block must be wrapped, and it must be idempotent because it may run again:
+**Execution strategies and transactions.** If `EnableRetryOnFailure` is enabled, the code above throws: the strategy cannot retry user-initiated transactions. The whole block must be wrapped, and it must be idempotent because it may run again. Each attempt should use a **fresh context** (`IDbContextFactory`): the change tracker is not rolled back with the transaction, so on a retry the old context would hold the state of the failed attempt. The alternative is `SaveChangesAsync(acceptAllChangesOnSuccess: false)` and `AcceptAllChanges()` after the commit:
 
 ```csharp
 var strategy = db.Database.CreateExecutionStrategy();
 await strategy.ExecuteAsync(async () =>
 {
-    await using var tx = await db.Database.BeginTransactionAsync(ct);
-    // ... SaveChanges, ExecuteUpdate ...
+    // a fresh context per attempt: no leftovers from the failed one
+    await using var ctx = await dbFactory.CreateDbContextAsync(ct);
+    await using var tx = await ctx.Database.BeginTransactionAsync(ct);
+    // ... ctx.SaveChangesAsync, ExecuteUpdate ...
     await tx.CommitAsync(ct);
 });
 ```
@@ -779,24 +785,24 @@ In DDD, a **Value Object** (money, address, email) has no identity of its own an
 
 **1. Value conversions** — one property ↔ one column:
 ```csharp
-public readonly record struct OrderId(Guid Value);   // strongly-typed ID
-
 modelBuilder.Entity<Order>(b =>
 {
     b.Property(o => o.Id).HasConversion(id => id.Value, v => new OrderId(v));
     b.Property(o => o.Status).HasConversion<string>();   // the enum is stored as a string
 });
+
+public readonly record struct OrderId(Guid Value);   // strongly-typed ID
 ```
 
 **2. Owned types** (`OwnsOne`/`OwnsMany`) — an object with several properties; stored in the owner's table columns, in a separate table or in a JSON column (`ToJson()`, EF Core 7+):
 ```csharp
-public record Money(decimal Amount, string Currency);
-
 modelBuilder.Entity<Order>().OwnsOne(o => o.Total, m =>
 {
     m.Property(x => x.Amount).HasColumnName("TotalAmount").HasPrecision(18, 2);
     m.Property(x => x.Currency).HasColumnName("TotalCurrency").HasMaxLength(3);
 });
+
+public record Money(decimal Amount, string Currency);
 ```
 
 **3. Complex types** (EF Core 8+, `ComplexProperty`) — "real" value objects without a hidden key.
@@ -824,6 +830,9 @@ Pitfalls:
 A **global query filter** is a condition that EF automatically adds to **every** query for an entity, including `Include` and navigation loading:
 
 ```csharp
+// Admin panel or restoring deleted records:
+var all = await db.Orders.IgnoreQueryFilters().ToListAsync();
+
 public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenant)
     : DbContext(options)
 {
@@ -836,12 +845,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             .HasQueryFilter(o => !o.IsDeleted && o.TenantId == _tenantId);
     }
 }
-
-// Admin panel or restoring deleted records:
-var all = await db.Orders.IgnoreQueryFilters().ToListAsync();
 ```
 
-**Soft delete** is usually implemented with a `SaveChangesInterceptor`: the `Deleted` state is changed to `Modified` and `IsDeleted = true` is set. Unique indexes are made filtered (`HasFilter("[IsDeleted] = 0")`), otherwise a deleted record prevents creating a new one with the same value.
+**Soft delete** is usually implemented with a `SaveChangesInterceptor`: the `Deleted` state is changed to `Modified` and `IsDeleted = true` is set. Unique indexes are made filtered (`HasFilter("\"IsDeleted\" = false")` in PostgreSQL, `HasFilter("[IsDeleted] = 0")` in SQL Server — the filter is raw provider SQL), otherwise a deleted record prevents creating a new one with the same value.
 
 Pitfalls:
 - **The model is built once and cached.** If the filter captures a local variable or a static value, the first tenant gets "baked in" forever — a data leak between customers. Only members of the `DbContext` may be referenced.
@@ -877,6 +883,12 @@ For multi-tenancy, a filter is a convenience, not a security boundary: for criti
 | `IMaterializationInterceptor` (EF 7+) | creating entities from data | post-processing, injecting services |
 
 ```csharp
+builder.Services.AddSingleton(TimeProvider.System);   // AuditInterceptor depends on TimeProvider
+builder.Services.AddSingleton<AuditInterceptor>();
+builder.Services.AddDbContext<AppDbContext>((sp, o) => o
+    .UseNpgsql(cs)
+    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+
 public sealed class AuditInterceptor(TimeProvider clock) : SaveChangesInterceptor
 {
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
@@ -894,11 +906,6 @@ public sealed class AuditInterceptor(TimeProvider clock) : SaveChangesIntercepto
         return base.SavingChangesAsync(eventData, result, ct);
     }
 }
-
-builder.Services.AddSingleton<AuditInterceptor>();
-builder.Services.AddDbContext<AppDbContext>((sp, o) => o
-    .UseNpgsql(cs)
-    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
 ```
 
 Pitfalls:

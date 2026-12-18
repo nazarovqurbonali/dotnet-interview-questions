@@ -171,8 +171,6 @@ A popular myth: "value types are stored on the stack and reference types on the 
 - a value type ends up on the heap when **boxed**, when captured in a closure, and as a local variable of `async` methods and iterators (they become fields of the state machine).
 
 ```csharp
-class Order { public int Id; }      // Id is stored on the heap inside the Order object
-
 void M()
 {
     int x = 5;                  // stack (or register)
@@ -181,6 +179,8 @@ void M()
     int y = 10;
     Func<int> f = () => y;      // y lives in a display class field on the heap, not on the stack
 }
+
+class Order { public int Id; }      // Id is stored on the heap inside the Order object
 ```
 
 The right emphasis in an interview: the storage location is an implementation detail, and what really matters is **semantics**: value types are copied by value, while for reference types only the reference is copied.
@@ -406,7 +406,7 @@ Short-term pinning via `fixed` is cheap and still fine; the POH is meant specifi
 
 ```xml
 <PropertyGroup>
-  <ServerGarbageCollector>true</ServerGarbageCollector>
+  <ServerGarbageCollection>true</ServerGarbageCollection>
   <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
 </PropertyGroup>
 ```
@@ -626,9 +626,9 @@ A CoreCLR garbage collection goes through phases:
 **Write barrier and card table.** Every write of a reference into a field of a heap object (`obj.Field = other`) goes through a **write barrier** — a small function that marks a "card" (a memory range) as dirty if a reference to an ephemeral object was written there. During a gen 0 collection the GC scans the dirty cards of older generations as extra roots.
 
 ```csharp
-class Cache { public object?[] Items = new object?[1_000_000]; }   // has lived in gen 2 for a long time
-
 cache.Items[i] = new Payload();   // write barrier + dirty card → more work for every gen 0 collection
+
+class Cache { public object?[] Items = new object?[1_000_000]; }   // has lived in gen 2 for a long time
 ```
 
 Consequences for code:
@@ -762,7 +762,11 @@ try { Format(chars[..length]); }
 finally { if (rented is not null) ArrayPool<char>.Shared.Return(rented); }
 
 // 3. A string without intermediate copies
-string id = string.Create(10, orderNo, static (span, n) => n.TryFormat(span, out _, "D10"));
+string id = string.Create(10, orderNo, static (span, n) =>
+{
+    if (!n.TryFormat(span, out int written, "D10") || written != span.Length)
+        throw new ArgumentOutOfRangeException(nameof(orderNo));   // negative or too long
+});
 ```
 
 Other techniques:
@@ -841,11 +845,11 @@ The minimum object size is **24 bytes**, even for an empty `new object()`. An ar
 **Structs** use `LayoutKind.Sequential` by default (fields in declaration order) with **alignment**: each field is aligned to its size, so field order affects the size:
 
 ```csharp
-struct Bad  { public byte A; public long B; public byte C; }  // 1 + 7 (alignment) + 8 + 1 + 7 = 24 bytes
-struct Good { public long B; public byte A; public byte C; }  // 8 + 1 + 1 + 6 = 16 bytes
-
 Console.WriteLine(Unsafe.SizeOf<Bad>());   // 24
 Console.WriteLine(Unsafe.SizeOf<Good>());  // 16
+
+struct Bad  { public byte A; public long B; public byte C; }  // 1 + 7 (alignment) + 8 + 1 + 7 = 24 bytes
+struct Good { public long B; public byte A; public byte C; }  // 8 + 1 + 1 + 6 = 16 bytes
 
 [StructLayout(LayoutKind.Explicit)]
 struct IntOrFloat                          // a "union": the fields overlap

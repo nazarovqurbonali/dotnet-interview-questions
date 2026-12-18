@@ -184,6 +184,8 @@ A **Builder** separates the **step-by-step construction** of a complex object fr
 - assembly requires invariant validation that is convenient to run once in `Build()`.
 
 ```csharp
+var email = new EmailBuilder().To("ann@mail.com").Subject("Hi").Attach("a.pdf").Build();
+
 public sealed class EmailMessage
 {
     public required string To { get; init; }
@@ -207,8 +209,6 @@ public sealed class EmailBuilder
         Attachments = _attachments.ToArray()     // a copy: the builder can be reused
     };
 }
-
-var email = new EmailBuilder().To("ann@mail.com").Subject("Hi").Attach("a.pdf").Build();
 ```
 
 Builders in .NET: `WebApplication.CreateBuilder()` → `builder.Build()`, `HostBuilder`, `StringBuilder`, `UriBuilder`, `SqlConnectionStringBuilder`, `ModelBuilder` in EF Core. In tests, the **Test Data Builder** is widely used.
@@ -238,8 +238,6 @@ The key question is the **depth of the copy**:
 A classic interview question:
 
 ```csharp
-public record Order(string Customer, List<string> Items);
-
 var a = new Order("Ann", ["Book"]);
 var b = a with { Customer = "Bob" };   // shallow copy
 b.Items.Add("Pen");
@@ -247,6 +245,8 @@ b.Items.Add("Pen");
 Console.WriteLine(a.Items.Count);                      // 2 — the list is shared!
 Console.WriteLine(ReferenceEquals(a.Items, b.Items));  // True
 Console.WriteLine(a == b);                             // False — Customer differs
+
+public record Order(string Customer, List<string> Items);
 ```
 
 Why `ICloneable` is not recommended: its contract does not say whether the copy is deep or shallow, and `Clone()` returns `object`, which requires a cast. An explicit `DeepClone()` method or a copy constructor is better, and **immutable types** are better still: if the record holds an `ImmutableList<string>` instead of a `List<string>`, sharing nested objects is safe.
@@ -361,12 +361,17 @@ public sealed class CheckoutFacade(IInventory inventory, IPaymentGateway payment
                                    IShipping shipping, IEmailSender email)
 {
     // One simple method instead of working with four subsystems
-    public async Task PlaceOrderAsync(Order order)
+    public async Task<bool> PlaceOrderAsync(Order order)
     {
         await inventory.ReserveAsync(order.Items);
-        await payments.ChargeAsync(order.Total, order.CardToken);
+        if (!await payments.ChargeAsync(order.Total, order.CardToken))
+        {
+            await inventory.ReleaseAsync(order.Items);   // compensate the reservation
+            return false;                                // payment declined: nothing is shipped
+        }
         await shipping.ScheduleAsync(order);
         await email.SendAsync(order.CustomerEmail, "Order placed");
+        return true;
     }
 }
 ```
@@ -508,8 +513,17 @@ A **Decorator** adds behavior to an object by wrapping it in an object **with th
 public sealed class CachedProductRepository(IProductRepository inner, IMemoryCache cache)
     : IProductRepository
 {
-    public Task<Product?> GetByIdAsync(int id) =>
-        cache.GetOrCreateAsync($"product:{id}", _ => inner.GetByIdAsync(id));
+    public async Task<Product?> GetByIdAsync(int id)
+    {
+        var key = $"product:{id}";
+        if (cache.TryGetValue(key, out Product? cached))
+            return cached;
+
+        var product = await inner.GetByIdAsync(id);
+        if (product is not null)                                 // do not cache "not found"
+            cache.Set(key, product, TimeSpan.FromMinutes(5));    // TTL: stale data lives at most 5 minutes
+        return product;
+    }
 }
 ```
 
@@ -521,7 +535,7 @@ services.Decorate<IProductRepository, CachedProductRepository>();   // wraps the
 services.Decorate<IProductRepository, LoggingProductRepository>();  // the outermost layer
 ```
 
-Order matters: the last `Decorate` is the outer layer (here logging runs before the cache is consulted). Without Scrutor, the decorator is assembled by hand via a factory: `services.AddScoped<IProductRepository>(sp => new CachedProductRepository(sp.GetRequiredService<ProductRepository>(), ...))`.
+Order matters: the last `Decorate` is the outer layer (here logging runs before the cache is consulted). Without Scrutor, the decorator is assembled by hand: register the concrete type itself (`services.AddScoped<ProductRepository>()`, otherwise `GetRequiredService` throws) and add a factory: `services.AddScoped<IProductRepository>(sp => new CachedProductRepository(sp.GetRequiredService<ProductRepository>(), ...))`.
 
 Decorators in .NET: `BufferedStream`, `GZipStream`, `CryptoStream` wrap a `Stream`.
 
@@ -548,6 +562,11 @@ Decorators in .NET: `BufferedStream`, `GZipStream`, `CryptoStream` wrap a `Strea
 Example — discount rules, where a rule can be simple or made of other rules:
 
 ```csharp
+IDiscountRule rule = new CompositeDiscount([
+    new PercentDiscount(0.05m),
+    new CompositeDiscount([new PercentDiscount(0.02m), new PercentDiscount(0.01m)])
+]);
+
 public interface IDiscountRule
 {
     decimal Apply(Order order);
@@ -563,11 +582,6 @@ public sealed class CompositeDiscount(IEnumerable<IDiscountRule> rules) : IDisco
     // The group behaves like a single rule: it sums the nested ones
     public decimal Apply(Order order) => rules.Sum(r => r.Apply(order));
 }
-
-IDiscountRule rule = new CompositeDiscount([
-    new PercentDiscount(0.05m),
-    new CompositeDiscount([new PercentDiscount(0.02m), new PercentDiscount(0.01m)])
-]);
 ```
 
 The client does not care whether it got one rule or a tree of rules: it just calls `Apply`.
@@ -604,6 +618,10 @@ Pitfalls:
 **MediatR** combines both ideas: a command or query is an object (`IRequest<T>`), the handler is a separate class, and `ISender`/`IMediator` finds the handler and invokes it. The library is often used for **CQRS**:
 
 ```csharp
+// The endpoint knows only about the command, not about services
+app.MapPost("/orders", async (CreateOrderCommand cmd, ISender sender) =>
+    Results.Ok(await sender.Send(cmd)));
+
 public sealed record CreateOrderCommand(int CustomerId, List<int> ProductIds) : IRequest<int>;
 
 public sealed class CreateOrderHandler(AppDbContext db) : IRequestHandler<CreateOrderCommand, int>
@@ -616,10 +634,6 @@ public sealed class CreateOrderHandler(AppDbContext db) : IRequestHandler<Create
         return order.Id;
     }
 }
-
-// The endpoint knows only about the command, not about services
-app.MapPost("/orders", async (CreateOrderCommand cmd, ISender sender) =>
-    Results.Ok(await sender.Send(cmd)));
 ```
 
 Strictly speaking, MediatR is more of an in-process message dispatcher than the classic GoF Mediator, which coordinates specific "colleagues" (for example, the controls of a form).
@@ -704,6 +718,11 @@ Trade-off: the chain is flexible and extensible, but the flow of execution is im
 The **Options pattern** means working with configuration through **strongly typed classes** instead of strings like `configuration["Smtp:Host"]`. Each group of related settings gets its own class, and a service depends only on the settings it needs (Interface Segregation for configuration).
 
 ```csharp
+builder.Services.AddOptions<SmtpOptions>()
+    .Bind(builder.Configuration.GetSection(SmtpOptions.Section))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();          // a configuration error surfaces at startup, not at the first email
+
 public sealed class SmtpOptions
 {
     public const string Section = "Smtp";
@@ -711,11 +730,6 @@ public sealed class SmtpOptions
     [Required] public string Host { get; set; } = "";
     [Range(1, 65535)] public int Port { get; set; } = 587;
 }
-
-builder.Services.AddOptions<SmtpOptions>()
-    .Bind(builder.Configuration.GetSection(SmtpOptions.Section))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();          // a configuration error surfaces at startup, not at the first email
 
 public sealed class EmailSender(IOptionsMonitor<SmtpOptions> options)
 {
@@ -868,6 +882,11 @@ A **Specification** encapsulates a **business rule for selection or validation**
 The key point in .NET is to store the criterion as an **`Expression<Func<T, bool>>`**, not a `Func<T, bool>`. Then EF Core translates it into a SQL `WHERE` clause instead of loading the whole table into memory and filtering it on the client.
 
 ```csharp
+// One criterion — both in the SQL query and in the domain check
+var spec = new ActivePremiumCustomerSpec();
+var customers = await db.Customers.Where(spec.ToExpression()).ToListAsync();
+bool ok = spec.IsSatisfiedBy(customer);
+
 public abstract class Specification<T>
 {
     private Func<T, bool>? _compiled;
@@ -883,11 +902,6 @@ public sealed class ActivePremiumCustomerSpec : Specification<Customer>
     public override Expression<Func<Customer, bool>> ToExpression() =>
         c => c.IsActive && c.Tier == CustomerTier.Premium;
 }
-
-// One criterion — both in the SQL query and in the domain check
-var spec = new ActivePremiumCustomerSpec();
-var customers = await db.Customers.Where(spec.ToExpression()).ToListAsync();
-bool ok = spec.IsSatisfiedBy(customer);
 ```
 
 Nuances:

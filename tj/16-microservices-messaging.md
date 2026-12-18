@@ -398,14 +398,18 @@ Pub/sub чунин сохта мешавад: ҳар сервиси муштар
 
 Боэътимодӣ:
 - навбатҳои **durable** + паёмҳои **persistent** + **publisher confirms** — паём ҳангоми restart-и брокер гум намешавад;
-- **ack-и дастӣ** (`BasicAckAsync`) баъди коркарди муваффақ; `BasicNackAsync(requeue: false)` паёмро ба **DLX/DLQ** мефиристад;
+- **ack-и дастӣ** (`BasicAckAsync`) баъди коркарди муваффақ; `BasicNackAsync(requeue: false)` паёмро ба **DLX/DLQ** мефиристад — аммо танҳо агар навбат бо аргументи `x-dead-letter-exchange` эълон шуда бошад (ё policy онро муқаррар кунад); вагарна паём танҳо нест мешавад;
 - **prefetch** (`BasicQosAsync`) — брокер ба consumer чанд паёми тасдиқнашударо медиҳад; бе маҳдудият як consumer ҳамаро мегирад;
 - **quorum queues** — навбатҳои репликатсияшуда (Raft); classic mirrored queues дар RabbitMQ 4.0 нест карда шуданд.
 
 ```csharp
 // RabbitMQ.Client 7.x
 await channel.ExchangeDeclareAsync("orders", ExchangeType.Topic, durable: true);
-await channel.QueueDeclareAsync("billing.order-created", durable: true, exclusive: false, autoDelete: false);
+await channel.ExchangeDeclareAsync("orders.dlx", ExchangeType.Fanout, durable: true);      // DLX
+await channel.QueueDeclareAsync("billing.order-created.dlq", durable: true, exclusive: false, autoDelete: false);
+await channel.QueueBindAsync("billing.order-created.dlq", "orders.dlx", routingKey: "");
+await channel.QueueDeclareAsync("billing.order-created", durable: true, exclusive: false, autoDelete: false,
+    arguments: new Dictionary<string, object?> { ["x-dead-letter-exchange"] = "orders.dlx" });
 await channel.QueueBindAsync("billing.order-created", "orders", routingKey: "order.created");
 await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 20, global: false);
 ```
@@ -615,17 +619,6 @@ await db.SaveChangesAsync();   // як транзаксия: ё ҳам фарм�
 - request/response, банақшагирии паёмҳо, трейсинги OpenTelemetry, test harness.
 
 ```csharp
-public record OrderPlaced(Guid OrderId, decimal Total);
-
-public sealed class OrderPlacedConsumer(ILogger<OrderPlacedConsumer> log) : IConsumer<OrderPlaced>
-{
-    public Task Consume(ConsumeContext<OrderPlaced> context)
-    {
-        log.LogInformation("Order {OrderId} placed", context.Message.OrderId);
-        return Task.CompletedTask;
-    }
-}
-
 builder.Services.AddMassTransit(x =>
 {
     x.AddConsumer<OrderPlacedConsumer>();
@@ -641,6 +634,17 @@ builder.Services.AddMassTransit(x =>
         cfg.ConfigureEndpoints(ctx);             // навбатҳо аз рӯи конвенсияи номгузорӣ
     });
 });
+
+public record OrderPlaced(Guid OrderId, decimal Total);
+
+public sealed class OrderPlacedConsumer(ILogger<OrderPlacedConsumer> log) : IConsumer<OrderPlaced>
+{
+    public Task Consume(ConsumeContext<OrderPlaced> context)
+    {
+        log.LogInformation("Order {OrderId} placed", context.Message.OrderId);
+        return Task.CompletedTask;
+    }
+}
 ```
 
 Донистан муҳим аст: соли 2025 эълон шуд, ки **MassTransit v9 бо иҷозатномаи тиҷоратӣ паҳн мешавад**; v8 open-source (Apache 2.0) боқӣ мемонад, вале бо мӯҳлати маҳдуди дастгирӣ. Бинобар ин донистани алтернативаҳо фоиданок аст: Wolverine, Rebus, Brighter, NServiceBus (тиҷоратӣ) ё мизоҷи «луч»-и брокер.

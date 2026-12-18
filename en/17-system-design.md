@@ -241,7 +241,7 @@ A cache can sit at every step along a request's path. The closer to the user, th
 | Distributed | Redis via `IDistributedCache` | ~0.5–1 ms | Shared by all instances; network + serialization |
 | Database | buffer pool, materialized views | — | Hot data pages in the DBMS's RAM |
 
-.NET 9+ has **`HybridCache`**: L1 in memory + L2 in Redis, cache stampede protection (one request to the source per key) and tag-based invalidation.
+.NET 9+ has **`HybridCache`**: L1 in memory + L2 in Redis, cache stampede protection (one request to the source per key — but only within a process: each instance may still hit the source once) and tag-based invalidation.
 
 ```csharp
 builder.Services.AddOutputCache(o =>
@@ -252,9 +252,9 @@ app.MapGet("/catalog", GetCatalog).CacheOutput("catalog");
 
 app.MapPost("/catalog/items", async (NewItem item, IOutputCacheStore cache, CancellationToken ct) =>
 {
-    // ... save the item to the DB
+    var id = await SaveItemAsync(item, ct);     // save the item to the DB
     await cache.EvictByTagAsync("catalog", ct); // evict cached catalog responses
-    return Results.NoContent();
+    return Results.Created($"/catalog/items/{id}", item);   // 201 + Location
 });
 ```
 
@@ -384,9 +384,13 @@ The opposite extreme is one `static HttpClient` forever: connections live foreve
 builder.Services.AddHttpClient<RatesClient>(c =>
 {
     c.BaseAddress = new Uri("https://rates.example.com/");
-    c.Timeout = TimeSpan.FromSeconds(5);
+    // no c.Timeout: timeouts are set by the resilience pipeline
 })
-.AddStandardResilienceHandler(); // retry, circuit breaker, timeouts (Microsoft.Extensions.Http.Resilience)
+.AddStandardResilienceHandler(o =>   // retry, circuit breaker, timeouts (Microsoft.Extensions.Http.Resilience)
+{
+    o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+    o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(5);   // the whole call, including retries
+});
 
 public sealed class RatesClient(HttpClient http)
 {
@@ -469,6 +473,9 @@ A `Stopwatch` around a loop gives random numbers because:
 **BenchmarkDotNet** solves this: it runs the benchmark in a separate process in Release, does pilot and warmup runs, many iterations, computes statistics (Mean, Error, StdDev, Median), removes outliers and "consumes" return values to defeat DCE. `[MemoryDiagnoser]` shows allocations and Gen0/1/2 collections; you can compare runtimes (.NET 8 vs .NET 9) and set a baseline.
 
 ```csharp
+// Program.cs, run with: dotnet run -c Release
+BenchmarkRunner.Run<ConcatBenchmarks>();
+
 [MemoryDiagnoser]
 public class ConcatBenchmarks
 {
@@ -495,9 +502,6 @@ public class ConcatBenchmarks
         return sb.ToString();
     }
 }
-
-// Program.cs, run with: dotnet run -c Release
-BenchmarkRunner.Run<ConcatBenchmarks>();
 ```
 
 **Important:** a microbenchmark answers "which of two code variants is faster", not "why is the API slow". For the system you need profilers (`dotnet-trace`, `dotnet-counters`, PerfView, dotTrace/dotMemory) and load tests (k6, NBomber). The order: profile → find the hot path → compare variants with a benchmark → confirm with a load test.
@@ -528,7 +532,7 @@ BenchmarkRunner.Run<ConcatBenchmarks>();
 | **Leaky bucket** | A queue that "leaks" at a constant rate | Smooths the outgoing flow |
 | **Concurrency limiter** | Limits the number of simultaneous requests, not the rate | Protects slow, expensive operations |
 
-All of this is built into ASP.NET Core (.NET 7+):
+ASP.NET Core (.NET 7+) has built-in fixed window, sliding window (counter), token bucket and concurrency limiters; sliding log and leaky bucket are not built in (a custom `PartitionedRateLimiter` or the API gateway):
 
 ```csharp
 builder.Services.AddRateLimiter(o =>
@@ -674,7 +678,7 @@ Media:   separately in blob storage + CDN, only links in the DB
 
 Conclusion: a single primary handles the writes, reads need a feed cache and replicas, and in a few years the data will need partitioning by date or sharding.
 
-**Pitfalls:** forgetting the peak (average load is 3–10× lower than peak), replication and indexes (indexes can take as much space as the data), mixing up bits and bytes when estimating bandwidth.
+**Pitfalls:** forgetting the peak (the peak is usually 2–5× the average), replication and indexes (indexes can take as much space as the data), mixing up bits and bytes when estimating bandwidth.
 
 **💡 What the interviewer checks:** whether you can quickly turn requirements into numbers, and numbers into architectural decisions.
 
@@ -941,18 +945,20 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
         var m = ctx.Message;
         var key = $"{m.NotificationId}:in-app";
 
-        if (!await dedup.TryAcquireAsync(key, TimeSpan.FromDays(1)))   // Redis: SET key 1 NX EX
-            return;                                                   // a duplicate from the at-least-once broker
+        if (await dedup.IsDoneAsync(key))                                // Redis: EXISTS done:key
+            return;                                                      // already sent: a duplicate from the at-least-once broker
+        if (!await dedup.TryAcquireAsync(key, TimeSpan.FromMinutes(1)))  // Redis: SET lock:key 1 NX EX 60 — short processing lease
+            throw new ConcurrentProcessingException(key);                // another attempt is in progress: retry later
 
-        try
+        try   // MassTransit will retry, then move it to the DLQ
         {
             await hub.Clients.User(m.UserId).SendAsync("notification",
                 new { m.NotificationId, m.Title, m.Body }, ctx.CancellationToken);
+            await dedup.MarkDoneAsync(key, TimeSpan.FromDays(1));        // Redis: SET done:key 1 EX 86400 — "done" only after a successful send
         }
-        catch
+        finally
         {
-            await dedup.ReleaseAsync(key);   // allow redelivery on retry
-            throw;                           // MassTransit will retry, then move it to the DLQ
+            await dedup.ReleaseAsync(key);                               // free the lease; after a crash it expires by itself
         }
     }
 }
@@ -986,13 +992,13 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
 - `GET /api/orders/{id}` — status (the client polls or gets a push via SignalR)
 - `POST /webhooks/psp` — events from the PSP (signature verification, idempotency by `event.id`)
 
-**4. Data model.** `orders (id, customer_id, status, total, version)`, `order_items`, `payments (id, order_id, psp_payment_id, status, amount)`, `idempotency_keys (key PK, request_hash, status_code, response_json, created_at)`, `outbox (id, type, payload, processed_at)`, `inventory (sku, available, reserved)`.
+**4. Data model.** `orders (id, customer_id, status, total, version)`, `order_items`, `payments (id, order_id, psp_payment_id, status, amount)`, `idempotency_keys (customer_id, key, request_hash, status_code, response_json, created_at; PK (customer_id, key))`, `outbox (id, type, payload, processed_at)`, `inventory (sku, available, reserved)`.
 
 **5. High-level.** Client → API gateway → **Order Service** → PostgreSQL (order + outbox in one transaction) → outbox relay → broker → **saga orchestrator** (MassTransit state machine) → Inventory Service (reservation) → Payment Service (charge via the PSP) → confirmation → Notification. Compensations: payment failed → release the reservation and cancel the order; reservation failed after payment → refund.
 
 **6. Deep dive: idempotency at every step.** Retries are inevitable: timeouts, HTTP client and broker retries, double clicks. Therefore:
 1. **The client** generates an `Idempotency-Key` per logical operation and reuses it on every retry.
-2. **The server** stores the key (unique per client), the request hash and the *response*. A retry with the same key → the same saved response; the same key with a different body → `422`; a concurrent duplicate → `409`. The key, the order and the outbox event are saved in **one transaction** — otherwise you can end up with an order without a key or a key without an order. Key TTL — 24–72 hours.
+2. **The server** stores the key (unique per client: composite PK `(customer_id, key)`, and the lookup is always filtered by the authenticated customer, so one client can't read another's response), the request hash and the *response*. A retry with the same key → the same saved response; the same key with a different body → `422`; a concurrent duplicate → `409`. The key, the order and the outbox event are saved in **one transaction** — otherwise you can end up with an order without a key or a key without an order. Key TTL — 24–72 hours.
 3. **The PSP call** is idempotent too: we pass `Idempotency-Key = payment.Id` (Stripe supports this), so a retry after a timeout won't charge the money a second time.
 4. **An unknown outcome** (a timeout from the PSP) is not an error: status `Unknown`, then check via the PSP API or wait for the webhook; a daily **reconciliation** compares our payments with the PSP's report.
 5. **Consumers** receive messages at-least-once → an inbox table (`message_id` UNIQUE) or idempotent operations.
@@ -1000,23 +1006,25 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
 
 ```csharp
 app.MapPost("/api/orders", async (CreateOrderRequest req,
-    [FromHeader(Name = "Idempotency-Key")] Guid key, AppDbContext db, CancellationToken ct) =>
+    [FromHeader(Name = "Idempotency-Key")] Guid key, ClaimsPrincipal user, AppDbContext db, CancellationToken ct) =>
 {
+    var customerId = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
     var hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(req)));
 
     // 1. A retry? Return the saved response instead of creating a second order
-    var saved = await db.IdempotencyKeys.AsNoTracking().FirstOrDefaultAsync(k => k.Key == key, ct);
+    var saved = await db.IdempotencyKeys.AsNoTracking()
+        .FirstOrDefaultAsync(k => k.CustomerId == customerId && k.Key == key, ct);   // the key is scoped to the customer
     if (saved is not null)
         return saved.RequestHash == hash
             ? Results.Content(saved.ResponseJson, "application/json", statusCode: saved.StatusCode)
             : Results.UnprocessableEntity("Idempotency-Key reused with a different payload");
 
     // 2. Order + outbox event + key with response: one SaveChanges = one transaction
-    var order = Order.Place(req);
+    var order = Order.Place(customerId, req);
     var response = new OrderCreatedResponse(order.Id, order.Status);
     db.Orders.Add(order);
     db.Outbox.Add(OutboxMessage.Create(new OrderPlaced(order.Id, order.Total)));
-    db.IdempotencyKeys.Add(new IdempotencyKey(key, hash, StatusCodes.Status201Created,
+    db.IdempotencyKeys.Add(new IdempotencyKey(customerId, key, hash, StatusCodes.Status201Created,
                                               JsonSerializer.Serialize(response)));
     try
     {

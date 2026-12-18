@@ -78,7 +78,7 @@ app.MapGet("/health", () => "ok").AllowAnonymous();
 Хатоҳои маъмул:
 - `UseAuthorization()` пеш аз `UseAuthentication()` — дар марҳилаи авторизатсия корбар ҳамеша беном (anonymous) аст.
 - Гумон кардан, ки `[Authorize]` ҳуқуқро ба **манбаи мушаххас** месанҷад. Он танҳо «аутентификатсия шудааст / нақш / policy»-ро месанҷад; он ки фармоиш ба корбар тааллуқ дорад, бояд алоҳида санҷида шавад.
-- API бо cookie-аутентификатсия бо пешфарз ба ҷои 401 **302 ба саҳифаи логин** бармегардонад — инро бояд тағйир дод.
+- То .NET 10 API бо cookie-аутентификатсия бо пешфарз ба ҷои 401 **302 ба саҳифаи логин** бармегардонад — инро тағйир додан лозим буд (`OnRedirectToLogin`). Аз .NET 10 cookie-аутентификатсия барои endpoint-ҳои маълуми API (`[ApiController]`, Minimal API, ки бо JSON кор мекунанд, SignalR) худаш 401/403 бармегардонад; endpoint-ҳои дигар ҳамоно redirect мегиранд.
 
 Баъзан қасдан ба ҷои 403 **404** бармегардонанд, то худи мавҷудияти манбаъро ошкор накунанд.
 
@@ -151,10 +151,15 @@ string hash = hasher.HashPassword(user, password);          // сатр верс
 var result = hasher.VerifyHashedPassword(user, hash, attempt);
 // Success / Failed / SuccessRehashNeeded — агар параметрҳо кӯҳна шуда бошанд, ҳангоми вуруд хешро аз нав ҳисоб кунед
 
-// Дастӣ
+// Дастӣ. Бақайдгирӣ: salt-и нави тасодуфӣ
 byte[] salt = RandomNumberGenerator.GetBytes(16);
 byte[] key = Rfc2898DeriveBytes.Pbkdf2(password, salt, 600_000, HashAlgorithmName.SHA256, 32);
-bool ok = CryptographicOperations.FixedTimeEquals(key, storedKey);   // муқоиса дар вақти доимӣ
+// salt, шумораи итератсияҳо (600_000) ва key-ро дар сабти корбар нигоҳ медорем
+
+// Санҷиш: salt ва итератсияҳои НИГОҲДОШТАШУДА, ҳеҷ гоҳ salt-и нав не
+byte[] attemptKey = Rfc2898DeriveBytes.Pbkdf2(attempt, stored.Salt, stored.Iterations,
+                                              HashAlgorithmName.SHA256, 32);
+bool ok = CryptographicOperations.FixedTimeEquals(attemptKey, stored.Key);   // муқоиса дар вақти доимӣ
 ```
 
 Хатоҳои маъмул: «алгоритм»-и худсохт, ба монанди `SHA256(password + "secret")`; як salt барои ҳама; муқоисаи хешҳо бо `==` ё `SequenceEqual` (timing attack); `Random` ба ҷои `RandomNumberGenerator`; итератсияҳои хеле кам.
@@ -256,7 +261,7 @@ Escape кардани нохунакҳо ва «рӯйхатҳои сиёҳ»-и
 <details>
 <summary><b>Ҷавобро нишон додан</b></summary>
 
-**Cookie-based.** Пас аз логин сервер cookie медиҳад ва браузер онро бо ҳар дархост ба домен **худкор** мефиристад. Дар ASP.NET Core дар cookie худи `ClaimsPrincipal` ҷойгир аст, ки бо Data Protection рамзгузорӣ шудааст (ё танҳо Id-и сессия, агар маълумот дар сервер бошад). Афзалиятҳо: байрақи `HttpOnly` (барои JS дастнорас), сессияро бекор кардан осон аст. Камбудиҳо: осебпазирӣ ба **CSRF** (SameSite ва antiforgery лозиманд), вобастагӣ ба домен, барои клиентҳои мобилӣ ва даъватҳои байнисервисӣ нороҳат.
+**Cookie-based.** Пас аз логин сервер cookie медиҳад ва браузер онро бо ҳар дархост ба домен **худкор** мефиристад. Дар ASP.NET Core дар cookie худи `ClaimsPrincipal` ҷойгир аст, ки бо Data Protection рамзгузорӣ шудааст (ё танҳо Id-и сессия, агар маълумот дар сервер бошад). Афзалиятҳо: байрақи `HttpOnly` (барои JS дастнорас), браузер онро худаш мефиристад ва пас аз мӯҳлат нест мекунад. Бекоркунӣ ройгон нест: бо пешфарз тамоми тикет дар cookie ҷойгир аст (stateless, 14 рӯз бо дарозкунии лағжанда), бинобар ин то анҷоми мӯҳлат эътибор дорад — мисли JWT. Барои бекоркунӣ сессияҳои серверӣ (`ITicketStore`), санҷиш дар `OnValidatePrincipal` ё санҷиши security stamp дар Identity лозим аст. Камбудиҳо: осебпазирӣ ба **CSRF** (SameSite ва antiforgery лозиманд), вобастагӣ ба домен, барои клиентҳои мобилӣ ва даъватҳои байнисервисӣ нороҳат.
 
 **Token-based (одатан JWT).** Клиент токенро нигоҳ медорад ва сарлавҳаи `Authorization: Bearer <token>`-ро худаш мефиристад. Афзалиятҳо: stateless — ҳар сервис имзоро бе муроҷиат ба пойгоҳ месанҷад; барои барномаҳои мобилӣ, микросервисҳо ва доменҳои гуногун мувофиқ аст; CSRF хатарнок нест — браузер сарлавҳаро худаш илова намекунад. Камбудиҳо: токенро то гузаштани мӯҳлаташ **бекор кардан** душвор аст; онро дар клиент бояд ягон ҷо бехатар нигоҳ дошт (хатари XSS).
 
@@ -430,17 +435,25 @@ JWT-и дурустро «бекор кардан» мумкин нест: са�
 
 ```csharp
 var hash = Sha256(request.RefreshToken);
-var stored = await db.RefreshTokens.SingleOrDefaultAsync(t => t.Hash == hash, ct);
+var stored = await db.RefreshTokens.AsNoTracking()
+    .SingleOrDefaultAsync(t => t.Hash == hash, ct);
 if (stored is null || stored.ExpiresAt < now) return Results.Unauthorized();
-if (stored.UsedAt is not null)                        // reuse → токен дуздида шудааст
+
+// Гирифтани атомарӣ: аз ду дархости параллелӣ танҳо яктояш UsedAt-ро аз null ба now мегузаронад
+int claimed = await db.RefreshTokens
+    .Where(t => t.Id == stored.Id && t.UsedAt == null && t.Family.RevokedAt == null)
+    .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now), ct);
+if (claimed == 0)                                     // аллакай истифода шудааст ё оила бекор шудааст → reuse, токен дуздида шудааст
 {
-    await RevokeFamilyAsync(stored.FamilyId, ct);
+    await db.RefreshTokenFamilies                     // тамоми оиларо бекор мекунем
+        .Where(f => f.Id == stored.FamilyId)
+        .ExecuteUpdateAsync(s => s.SetProperty(f => f.RevokedAt, now), ct);
     return Results.Unauthorized();
 }
-stored.UsedAt = now;
-var tokens = IssueTokens(stored.UserId, stored.FamilyId);   // ҷуфти нав, ҳамон оила
-await db.SaveChangesAsync(ct);
+var tokens = await IssueTokensAsync(stored.UserId, stored.FamilyId, ct);   // ҷуфти нав, ҳамон оила
 ```
+
+Пайдарпаии «хондан, `UsedAt`-ро санҷидан, захира кардан» кифоя нест: ду дархости параллелӣ бо як токен ҳарду `UsedAt == null`-ро мебинанд ва ду ҷуфт мегиранд. Барои ҳамин токен бо як `UPDATE`-и шартӣ гирифта мешавад; 0 сатр — ин reuse аст. Бекоркунӣ дар оила нигоҳ дошта мешавад ва дар ҳамон `UPDATE` санҷида мешавад, бинобар ин токенҳое, ки аллакай ба дузд дода шудаанд, низ кор намекунанд.
 
 **Access JWT-ро чӣ тавр бекор кардан** (муросо байни stateless ва назорат):
 - мӯҳлати кӯтоҳ + бекор кардани refresh token — варианти маъмултарин;
@@ -518,6 +531,8 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddSingleton<IAuthorizationHandler, MinimumAgeHandler>();
 
+app.MapGet("/reports", () => "...").RequireAuthorization("FinanceOnly");
+
 public sealed record MinimumAgeRequirement(int Age) : IAuthorizationRequirement;
 
 public sealed class MinimumAgeHandler : AuthorizationHandler<MinimumAgeRequirement>
@@ -532,8 +547,6 @@ public sealed class MinimumAgeHandler : AuthorizationHandler<MinimumAgeRequireme
         return Task.CompletedTask;   // Fail-ро даъват намекунем: handler-и дигар ҳанӯз метавонад Succeed-ро даъват кунад
     }
 }
-
-app.MapGet("/reports", () => "...").RequireAuthorization("FinanceOnly");
 ```
 
 Ҷузъиёти муҳим:
@@ -665,7 +678,7 @@ app.MapGet("/orders/{id:int}", async (int id, ClaimsPrincipal user, AppDb db) =>
 Ислоҳоти нуқтавӣ миқёс намегиранд — равиши системавӣ лозим аст:
 - **Deny by default**: `FallbackPolicy` аутентификатсияро талаб мекунад, endpoint-ҳои оммавӣ ошкоро қайд карда мешаванд.
 - **Авторизатсияи resource-based**: `IAuthorizationService.AuthorizeAsync(user, order, "CanEdit")` ва handler-и `AuthorizationHandler<TRequirement, Order>` — қоида дар як ҷо ҷойгир аст, на дар `if`-и ҳар контроллер.
-- **Multi-tenancy**: **global query filters**-и EF Core (`HasQueryFilter(o => o.TenantId == _tenant.Id)`) маълумоти бегонаро ҳатто ҳангоми санҷиши фаромӯшшуда пинҳон мекунанд. Бо `IgnoreQueryFilters()` ва SQL-и хом эҳтиёт шавед — онҳо филтрро давр мезананд.
+- **Multi-tenancy**: **global query filters**-и EF Core (`HasQueryFilter(o => o.TenantId == _tenant.Id)`) маълумоти бегонаро ҳатто ҳангоми санҷиши фаромӯшшуда пинҳон мекунанд. Бо `IgnoreQueryFilters()` ва SQL, ки берун аз EF иҷро мешавад (Dapper, ADO.NET), эҳтиёт шавед — онҳо филтрро давр мезананд; `FromSql` композитсияпазир мемонад ва филтр болои он татбиқ мешавад.
 - **GUID ба ҷои int-ҳои пайдарпай** интихоби id-ҳоро душвор мекунад, вале назорати дастрасӣ **нест**.
 - **Mass assignment**: DTO-ҳои вурудӣ бе `OwnerId`, `Role`, `TenantId` — вагарна корбар объекти бегона ё ҳуқуқҳоро ба худ «таъин мекунад».
 - Ҳуқуқҳо **дар сервер** санҷида мешаванд: тугмаи пинҳоншуда дар UI ҳифз нест.
@@ -711,6 +724,7 @@ app.MapPost("/avatar/import", async (string url, HttpClient http) => await http.
 var handler = new SocketsHttpHandler
 {
     AllowAutoRedirect = false,
+    UseProxy = false,   // вагарна ConnectCallback IP-и проксиро месанҷад, на IP-и ҳадафро
     ConnectCallback = async (ctx, ct) =>
     {
         var addresses = await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host, ct);
@@ -718,8 +732,16 @@ var handler = new SocketsHttpHandler
             throw new HttpRequestException("Destination is not allowed");
 
         var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-        await socket.ConnectAsync(new IPEndPoint(addresses[0], ctx.DnsEndPoint.Port), ct);
-        return new NetworkStream(socket, ownsSocket: true);   // ба IP-и санҷидашуда пайваст мешавем
+        try
+        {
+            await socket.ConnectAsync(new IPEndPoint(addresses[0], ctx.DnsEndPoint.Port), ct);
+            return new NetworkStream(socket, ownsSocket: true);   // ба IP-и санҷидашуда пайваст мешавем
+        }
+        catch
+        {
+            socket.Dispose();   // ҳангоми timeout/радшавӣ socket гум мешуд
+            throw;
+        }
     }
 };
 ```
@@ -841,6 +863,9 @@ builder.Services.AddDataProtection()
 Ҳифз: логгирии **идентификаторҳо, на маълумот** (`UserId` ба ҷои email); allowlist-и ошкорои майдонҳо дар HTTP logging; **редаксия**-и худкор аз рӯи таснифи маълумот — `Microsoft.Extensions.Compliance.Redaction` (.NET 8+):
 
 ```csharp
+builder.Logging.EnableRedaction();
+builder.Services.AddRedaction(r => r.SetRedactor<ErasingRedactor>(new DataClassificationSet(Taxonomy.Pii)));
+
 public static class Taxonomy
 {
     public static DataClassification Pii { get; } = new("Shop", "PII");
@@ -848,9 +873,6 @@ public static class Taxonomy
 public sealed class PiiAttribute() : DataClassificationAttribute(Taxonomy.Pii);
 
 public sealed record Customer(Guid Id, [property: Pii] string Email);
-
-builder.Logging.EnableRedaction();
-builder.Services.AddRedaction(r => r.SetRedactor<ErasingRedactor>(new DataClassificationSet(Taxonomy.Pii)));
 
 [LoggerMessage(LogLevel.Information, "Customer registered")]
 static partial void LogRegistered(ILogger logger, [LogProperties] Customer customer);   // Email пок карда мешавад

@@ -128,6 +128,7 @@ SELECT o.CustomerId, COUNT(*) AS OrdersCount, SUM(o.Total) AS Revenue
 FROM Orders o
 WHERE o.Status = 'Paid'                 -- сначала отбрасываем лишние строки
   AND o.CreatedAt >= '2025-01-01'
+  AND o.CreatedAt <  '2026-01-01'
 GROUP BY o.CustomerId
 HAVING COUNT(*) > 5                     -- затем отбрасываем группы
 ORDER BY Revenue DESC;                  -- алиас в ORDER BY допустим
@@ -403,10 +404,10 @@ ORDER BY CreatedAt DESC;
 -- Равенство → диапазон; INCLUDE делает индекс покрывающим (SQL Server, PostgreSQL 11+)
 CREATE INDEX IX_Orders_Customer_Created
     ON Orders (CustomerId, CreatedAt DESC)
-    INCLUDE (Total);
+    INCLUDE (Total, Id);                -- Id: в PostgreSQL нужен явно
 ```
 
-**Покрывающий индекс** содержит все колонки, нужные запросу, поэтому таблицу читать не нужно: нет Key Lookup, а в PostgreSQL возможен **Index Only Scan**. Колонки из `INCLUDE` хранятся только в листьях и не участвуют в сортировке — индекс остаётся компактнее.
+**Покрывающий индекс** содержит все колонки, нужные запросу, поэтому таблицу читать не нужно: нет Key Lookup, а в PostgreSQL возможен **Index Only Scan**. В SQL Server каждый некластерный индекс и так содержит ключ кластерного (`Id`), а в PostgreSQL индекс хранит только свои колонки, поэтому `Id` нужно явно указать в `INCLUDE`. Колонки из `INCLUDE` хранятся только в листьях и не участвуют в сортировке — индекс остаётся компактнее.
 
 **SARGable** (Search ARGument ABLE) — условие, для которого СУБД может выполнить поиск по индексу. Не-SARGable условия заставляют сканировать:
 
@@ -501,7 +502,7 @@ WHERE o.CustomerId = 42 AND o.Status = 'Paid';
 ```sql
 -- PostgreSQL
 BEGIN ISOLATION LEVEL REPEATABLE READ;
-SELECT Balance FROM Accounts WHERE Id = 1;  -- все чтения видят снимок на начало транзакции
+SELECT Balance FROM Accounts WHERE Id = 1;  -- снимок берётся на первом запросе, а не на BEGIN; все дальнейшие чтения видят его
 -- ...
 COMMIT;
 ```

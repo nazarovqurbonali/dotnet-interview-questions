@@ -171,8 +171,6 @@ public class Api
 - значимый тип попадает в кучу при **упаковке (boxing)**, при захвате в замыкание, а также в локальных переменных `async`-методов и итераторов (они становятся полями state machine).
 
 ```csharp
-class Order { public int Id; }      // Id хранится в куче внутри объекта Order
-
 void M()
 {
     int x = 5;                  // стек (или регистр)
@@ -181,6 +179,8 @@ void M()
     int y = 10;
     Func<int> f = () => y;      // y живёт в поле display class в куче, а не на стеке
 }
+
+class Order { public int Id; }      // Id хранится в куче внутри объекта Order
 ```
 
 Правильный акцент на собеседовании: место хранения — деталь реализации, а главное — **семантика**: значимые типы копируются по значению, у ссылочных копируется только ссылка.
@@ -406,7 +406,7 @@ byte[] buffer = GC.AllocateArray<byte>(4096, pinned: true); // сразу в POH
 
 ```xml
 <PropertyGroup>
-  <ServerGarbageCollector>true</ServerGarbageCollector>
+  <ServerGarbageCollection>true</ServerGarbageCollection>
   <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
 </PropertyGroup>
 ```
@@ -626,9 +626,9 @@ int written = Encoding.UTF8.GetBytes("hello", buffer);
 **Write barrier и card table.** Каждая запись ссылки в поле объекта в куче (`obj.Field = other`) проходит через **write barrier** — маленькую функцию, которая помечает «карту» (участок памяти) грязной, если туда записали ссылку на эфемерный объект. При сборке gen 0 GC сканирует грязные карты старших поколений как дополнительные корни.
 
 ```csharp
-class Cache { public object?[] Items = new object?[1_000_000]; }   // давно живёт в gen 2
-
 cache.Items[i] = new Payload();   // write barrier + грязная карта → больше работы для каждой сборки gen 0
+
+class Cache { public object?[] Items = new object?[1_000_000]; }   // давно живёт в gen 2
 ```
 
 Следствия для кода:
@@ -762,7 +762,11 @@ try { Format(chars[..length]); }
 finally { if (rented is not null) ArrayPool<char>.Shared.Return(rented); }
 
 // 3. Строка без промежуточных копий
-string id = string.Create(10, orderNo, static (span, n) => n.TryFormat(span, out _, "D10"));
+string id = string.Create(10, orderNo, static (span, n) =>
+{
+    if (!n.TryFormat(span, out int written, "D10") || written != span.Length)
+        throw new ArgumentOutOfRangeException(nameof(orderNo));   // отрицательное или слишком длинное
+});
 ```
 
 Другие техники:
@@ -841,11 +845,11 @@ public static Metadata GetMeta(object obj) => _meta.GetValue(obj, _ => new Metad
 **Структуры** по умолчанию имеют `LayoutKind.Sequential` (поля в порядке объявления) с **выравниванием**: каждое поле выравнивается по своему размеру, поэтому порядок полей влияет на размер:
 
 ```csharp
-struct Bad  { public byte A; public long B; public byte C; }  // 1 + 7 (выравнивание) + 8 + 1 + 7 = 24 байта
-struct Good { public long B; public byte A; public byte C; }  // 8 + 1 + 1 + 6 = 16 байт
-
 Console.WriteLine(Unsafe.SizeOf<Bad>());   // 24
 Console.WriteLine(Unsafe.SizeOf<Good>());  // 16
+
+struct Bad  { public byte A; public long B; public byte C; }  // 1 + 7 (выравнивание) + 8 + 1 + 7 = 24 байта
+struct Good { public long B; public byte A; public byte C; }  // 8 + 1 + 1 + 6 = 16 байт
 
 [StructLayout(LayoutKind.Explicit)]
 struct IntOrFloat                          // «union»: поля перекрываются

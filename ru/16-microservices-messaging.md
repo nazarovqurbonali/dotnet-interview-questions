@@ -398,14 +398,18 @@ Pub/sub строится так: у каждого сервиса-подписч
 
 Надёжность:
 - **durable**-очереди + **persistent**-сообщения + **publisher confirms** — сообщение не потеряется при рестарте брокера;
-- **ручной ack** (`BasicAckAsync`) после успешной обработки; `BasicNackAsync(requeue: false)` отправляет сообщение в **DLX/DLQ**;
+- **ручной ack** (`BasicAckAsync`) после успешной обработки; `BasicNackAsync(requeue: false)` отправляет сообщение в **DLX/DLQ** — но только если очередь объявлена с аргументом `x-dead-letter-exchange` (или он задан policy); иначе сообщение просто удаляется;
 - **prefetch** (`BasicQosAsync`) — сколько неподтверждённых сообщений брокер выдаёт consumer'у; без лимита один consumer заберёт всё;
 - **quorum queues** — реплицированные очереди (Raft); classic mirrored queues удалены в RabbitMQ 4.0.
 
 ```csharp
 // RabbitMQ.Client 7.x
 await channel.ExchangeDeclareAsync("orders", ExchangeType.Topic, durable: true);
-await channel.QueueDeclareAsync("billing.order-created", durable: true, exclusive: false, autoDelete: false);
+await channel.ExchangeDeclareAsync("orders.dlx", ExchangeType.Fanout, durable: true);      // DLX
+await channel.QueueDeclareAsync("billing.order-created.dlq", durable: true, exclusive: false, autoDelete: false);
+await channel.QueueBindAsync("billing.order-created.dlq", "orders.dlx", routingKey: "");
+await channel.QueueDeclareAsync("billing.order-created", durable: true, exclusive: false, autoDelete: false,
+    arguments: new Dictionary<string, object?> { ["x-dead-letter-exchange"] = "orders.dlx" });
 await channel.QueueBindAsync("billing.order-created", "orders", routingKey: "order.created");
 await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 20, global: false);
 ```
@@ -615,17 +619,6 @@ await db.SaveChangesAsync();   // одна транзакция: либо и з�
 - request/response, планирование сообщений, трейсинг OpenTelemetry, test harness.
 
 ```csharp
-public record OrderPlaced(Guid OrderId, decimal Total);
-
-public sealed class OrderPlacedConsumer(ILogger<OrderPlacedConsumer> log) : IConsumer<OrderPlaced>
-{
-    public Task Consume(ConsumeContext<OrderPlaced> context)
-    {
-        log.LogInformation("Order {OrderId} placed", context.Message.OrderId);
-        return Task.CompletedTask;
-    }
-}
-
 builder.Services.AddMassTransit(x =>
 {
     x.AddConsumer<OrderPlacedConsumer>();
@@ -641,6 +634,17 @@ builder.Services.AddMassTransit(x =>
         cfg.ConfigureEndpoints(ctx);             // очереди по соглашению об именах
     });
 });
+
+public record OrderPlaced(Guid OrderId, decimal Total);
+
+public sealed class OrderPlacedConsumer(ILogger<OrderPlacedConsumer> log) : IConsumer<OrderPlaced>
+{
+    public Task Consume(ConsumeContext<OrderPlaced> context)
+    {
+        log.LogInformation("Order {OrderId} placed", context.Message.OrderId);
+        return Task.CompletedTask;
+    }
+}
 ```
 
 Важно знать: в 2025 году объявлено, что **MassTransit v9 распространяется по коммерческой лицензии**; v8 остаётся open-source (Apache 2.0), но с ограниченным сроком поддержки. Поэтому полезно знать альтернативы: Wolverine, Rebus, Brighter, NServiceBus (коммерческий) или «голый» клиент брокера.

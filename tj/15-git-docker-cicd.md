@@ -169,13 +169,13 @@ git stash list                               # stash@{0}, stash@{1}, ...
 git switch hotfix/payment                    # ...ислоҳ мекунем, commit мекунем
 git switch feature/orders
 git stash pop                                # татбиқ кардан ва аз стек нест кардан
-git stash apply stash@{1}                    # татбиқ кардан, вале дар стек нигоҳ доштан
-git stash drop stash@{1}                     # сабтро нест кардан
+git stash apply stash@{0}                    # татбиқ кардан, вале дар стек нигоҳ доштан
+git stash drop stash@{0}                     # сабтро нест кардан
 ```
 
 Домҳо:
 - Бо пешфарз **файлҳои нав (untracked) пинҳон намешаванд** — `-u` лозим аст (`-a` — ҳамчунин файлҳои ignore-шуда). Ҳолати классикӣ: синфи нав дар нусхаи корӣ «монд» ва ба branch-и нодуруст рафт.
-- Агар `stash pop` бо конфликт анҷом ёбад, сабт аз стек **нест карда намешавад** — баъди ҳал `git stash drop`-ро дастӣ иҷро кунед.
+- Агар `stash pop` бо конфликт анҷом ёбад, сабт аз стек **нест карда намешавад** — баъди ҳал `git stash drop`-ро дастӣ иҷро кунед. Баъди `pop`/`drop` индексҳо ҷой иваз мекунанд: `stash@{1}`-и пештара `stash@{0}` мешавад.
 - Stash локалӣ аст ва push намешавад — ин ҷойи нигоҳдории дарозмуддати кор нест. Барои танаффусҳои дароз WIP-commit дар branch-и худ (баъдтар `amend` ё squash) ё `git worktree` беҳтар аст, то ду branch-ро дар ду ҷузвдони гуногун ҳамзамон нигоҳ доред.
 - `git stash branch <name>` аз stash branch месозад — вақте ки stash дигар тоза татбиқ намешавад, қулай аст.
 
@@ -606,7 +606,7 @@ if (builder.Environment.IsProduction())
 Секретҳоро дар куҷо нигоҳ доштан:
 - локалӣ — `dotnet user-secrets` (берун аз репозиторий, вале **рамзгузорӣ нашудааст**);
 - дар CI — секретҳои платформа (GitHub Secrets, тағйирёбандаҳои masked/protected дар GitLab);
-- дар prod — Azure Key Vault, AWS Secrets Manager, HashiCorp Vault ё Kubernetes Secrets (бо пешфарз танҳо base64 — рамзгузории etcd ё External Secrets Operator лозим аст);
+- дар prod — Azure Key Vault, AWS Secrets Manager, HashiCorp Vault ё Kubernetes Secrets (бо пешфарз танҳо base64 — рамзгузории at rest-ро тавассути `EncryptionConfiguration`/KMS фаъол кунед ва RBAC-ро маҳдуд созед; то сирҳо умуман ба etcd наафтанд — Secrets Store CSI Driver бе синхронизатсия ё хондан аз vault бевосита);
 - варианти беҳтарин — умуман бе секретҳо: Managed Identity / Workload Identity.
 
 Хатогиҳои маъмул: секретҳо дар `appsettings.json` дар git (онҳо ҳатто баъди нест кардан дар таърих мемонанд — секретро бояд иваз кард), build-ҳои алоҳида барои ҳар муҳит, `#if DEBUG` барои конфигуратсия.
@@ -631,7 +631,7 @@ if (builder.Environment.IsProduction())
 <summary><b>Ҷавобро нишон додан</b></summary>
 
 - **Recreate** — версияи кӯҳнаро қатъ карда, навашро оғоз кардан (downtime).
-- **Rolling update** — нусхаҳо (instances) тадриҷан иваз мешаванд (пешфарз дар Kubernetes, `maxSurge`/`maxUnavailable`). Бе таваққуф ва захираҳои иловагӣ, аммо муддате **ҳарду версия ҳамзамон кор мекунанд**.
+- **Rolling update** — нусхаҳо (instances) тадриҷан иваз мешаванд (пешфарз дар Kubernetes, `maxSurge`/`maxUnavailable`). Бе таваққуф, аммо бо пешфарз `maxSurge: 25%` муваққатан pod-ҳои иловагӣ илова мекунад (`maxSurge: 0` инро пешгирӣ мекунад, вале иқтидор муваққатан кам мешавад) ва муддате **ҳарду версия ҳамзамон кор мекунанд**.
 - **Blue-green** — дар паҳлӯи муҳити ҷорӣ (blue) муҳити пурраи нав (green) кор мекунад; баъди санҷиш тамоми трафик ба он мегузарад. Rollback-и фаврӣ, аммо захира ду баробар лозим аст ва БД умумӣ мемонад.
 - **Canary** — версияи нав ҳиссаи хурди трафикро мегирад (1% → 10% → 100%); метрикаҳои хатогиҳо ва таъхир ҳал мекунанд, ки идома диҳем ё не. Радиуси зарар ҳадди ақал, аммо метрикаҳои пухта ва маршрутизатсия лозиманд (Argo Rollouts, Flagger, service mesh).
 - **Feature flags** deploy-ро аз release ҷудо мекунанд: код дар prod аст, функсияро flag фаъол мекунад.
@@ -703,7 +703,7 @@ resources:
 <details>
 <summary><b>Ҷавобро нишон додан</b></summary>
 
-**Graceful shutdown.** Ҳангоми нест кардани pod Kubernetes `SIGTERM` мефиристад, `terminationGracePeriodSeconds` (бо пешфарз 30 с) интизор мешавад ва баъд протсессро бо `SIGKILL` мекушад. Generic Host `SIGTERM`-ро мегирад: `IHostApplicationLifetime.ApplicationStopping` кор мекунад, Kestrel қабули пайвастҳои навро қатъ мекунад ва дархостҳои ҷориро интизор мешавад, барои ҳар `IHostedService` `StopAsync` даъват мешавад. Ҳамаи ин бо `HostOptions.ShutdownTimeout` (аз .NET 6 инҷониб 30 с) маҳдуд аст ва он бояд аз grace period кӯтоҳтар бошад. Дар `BackgroundService` ҳатман `stoppingToken`-ро риоя кунед.
+**Graceful shutdown.** Ҳангоми нест кардани pod Kubernetes `SIGTERM` мефиристад, `terminationGracePeriodSeconds` (бо пешфарз 30 с) интизор мешавад ва баъд протсессро бо `SIGKILL` мекушад. Generic Host `SIGTERM`-ро мегирад: `IHostApplicationLifetime.ApplicationStopping` кор мекунад, Kestrel қабули пайвастҳои навро қатъ мекунад ва дархостҳои ҷориро интизор мешавад, барои ҳар `IHostedService` `StopAsync` даъват мешавад. Ҳамаи ин бо `HostOptions.ShutdownTimeout` (то .NET 7 — 5 с, аз .NET 8 инҷониб — 30 с) маҳдуд аст. Grace period hook-и `preStop`-ро низ дар бар мегирад, бинобар ин `preStop` + `ShutdownTimeout` бояд бо захира дар он ҷой гиранд (дар поён: 5 + 25 < 40 с). Дар `BackgroundService` ҳатман `stoppingToken`-ро риоя кунед.
 
 Нозукӣ: pod аз endpoints-и Service асинхронӣ хориҷ мешавад ва чанд сонияи дигар трафик метавонад ба он ояд. Ҳал — таваққуфи `preStop` барои 5–10 сония.
 
@@ -717,7 +717,7 @@ builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSe
 
 ```yaml
 spec:
-  terminationGracePeriodSeconds: 30
+  terminationGracePeriodSeconds: 40
   containers:
     - name: api
       lifecycle:

@@ -97,6 +97,10 @@ var orders = await db.Orders
 **`DbSet<TEntity>`** — коллексияи entity-ҳои як намуд (дар асл ҷадвал). Он `IQueryable<TEntity>`-ро амалӣ мекунад, бинобар ин дархостҳои LINQ тавассути он сохта мешаванд; инчунин методҳои `Add`, `Remove` ва `Find`-ро медиҳад.
 
 ```csharp
+// Program.cs
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<Order> Orders => Set<Order>();
@@ -108,10 +112,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 }
-
-// Program.cs
-builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 ```
 
 Ҷузъиёти муҳим:
@@ -250,7 +250,7 @@ Console.WriteLine(db.Entry(customer).State); // Deleted
 
 Пас аз `SaveChanges`-и бомуваффақият entity-ҳо ба ҳолати `Unchanged` мегузаранд, нестшудаҳо бошанд — ба `Detached`.
 
-Нозукиҳо: `Update(entity)` **тамоми граф**-ро ҳамчун `Modified` қайд мекунад ва EF ҳамаи сутунҳоро нав мекунад; `Attach` графро ҳамчун `Unchanged` қайд мекунад. Контексти дарозмуддат ҳазорҳо объекти пайгиришавандаро ҷамъ мекунад ва `DetectChanges` суст мешавад.
+Нозукиҳо: `Update(entity)` **тамоми граф**-ро мегузарад: объектҳое, ки калидашон муқаррар шудааст, `Modified` мешаванд (EF ҳамаи сутунҳоро нав мекунад), ва объектҳое, ки калиди генератсияшавандаашон муқаррар нашудааст, `Added` мешаванд; `Attach` объектҳои калиддорро ҳамчун `Unchanged` ва бекалидҳоро низ ҳамчун `Added` қайд мекунад. Контексти дарозмуддат ҳазорҳо объекти пайгиришавандаро ҷамъ мекунад ва `DetectChanges` суст мешавад.
 
 **💡 Мусоҳибагир чиро месанҷад:** Оё номзад мефаҳмад, ки EF аз куҷо «медонад», кадом фармонҳои SQL-ро тавлид кунад.
 
@@ -464,13 +464,17 @@ var bigOrders = orders.Where(o => o.Total > 1000).ToList();
 **Client evaluation.** Аз EF Core 3.0 сар карда, агар ифодаро дар ягон ҷо ғайр аз `Select`-и ниҳоӣ ба SQL табдил додан ғайриимкон бошад, EF истисно мепартояд (пештар маълумотро хомӯшона ба хотира мекашид):
 
 ```csharp
-bool IsVip(Customer c) => c.Orders.Sum(o => o.Total) > 10_000;
-
-db.Customers.Where(c => IsVip(c)).ToList();
+db.Customers.Where(c => CustomerRules.IsVip(c)).ToList();
 // InvalidOperationException: The LINQ expression ... could not be translated
 
-db.Customers.Select(c => new { c.Id, Label = FormatName(c.FirstName, c.LastName) }).ToList();
+db.Customers.Select(c => new { c.Id, Label = CustomerRules.FormatName(c.FirstName, c.LastName) }).ToList();
 // OK: client evaluation дар проексияи ниҳоӣ иҷозат дода мешавад
+
+static class CustomerRules
+{
+    public static bool IsVip(Customer c) => c.Orders.Sum(o => o.Total) > 10_000;
+    public static string FormatName(string first, string last) => $"{last} {first}";
+}
 ```
 
 Абзорҳои муфид: `query.ToQueryString()` SQL-ро бе иҷро кардани дархост нишон медиҳад; `EF.Functions.Like` ва функсияҳои хоси провайдер ба имкониятҳои DBMS дастрасӣ медиҳанд. Иҷрои бо таъхирро дар хотир доред: ҳар шуморидани такрории `IQueryable` — дархости нав ба пойгоҳ аст.
@@ -539,7 +543,7 @@ options.UseSqlServer(cs, sql => sql.UseQuerySplittingBehavior(QuerySplittingBeha
 Барои ҳолатҳое, ки LINQ фаро намегирад (CTE, window functions, хинтҳо, stored procedures), инҳо мавҷуданд:
 - `FromSql` / `FromSqlInterpolated` — дархосте, ки entity-ҳоро бармегардонад;
 - `FromSqlRaw` — ҳамон, вале бо сатр (string) ва параметрҳои ошкоро;
-- `Database.SqlQuery<T>` — скалярҳо ва намудҳои дилхоҳ (unmapped), масалан DTO (EF Core 8+);
+- `Database.SqlQuery<T>` — скалярҳо (EF Core 7+) ва намудҳои дилхоҳ (unmapped), масалан DTO (EF Core 8+);
 - `Database.ExecuteSql` / `ExecuteSqlRaw` — фармонҳо бе натиҷа.
 
 Кадом сатрҳо ба SQL injection осебпазиранд?
@@ -594,14 +598,16 @@ await db.Products
 await tx.CommitAsync(ct);        // бе Commit ҳангоми Dispose бозгашт (rollback) мешавад
 ```
 
-**Execution strategy ва транзаксияҳо.** Агар `EnableRetryOnFailure` фаъол бошад, коди боло бо истисно меафтад: стратегия транзаксияҳои корбарро такрор карда наметавонад. Тамоми блокро печондан лозим аст ва он бояд idempotent бошад, зеро метавонад такроран иҷро шавад:
+**Execution strategy ва транзаксияҳо.** Агар `EnableRetryOnFailure` фаъол бошад, коди боло бо истисно меафтад: стратегия транзаксияҳои корбарро такрор карда наметавонад. Тамоми блокро печондан лозим аст ва он бояд idempotent бошад, зеро метавонад такроран иҷро шавад. Ҳар кӯшиш бояд **контексти нав** (`IDbContextFactory`) истифода барад: change tracker якҷоя бо транзаксия бозгардонида намешавад ва ҳангоми такрор контексти кӯҳна ҳолати кӯшиши нокомро нигоҳ медошт. Алтернатива — `SaveChangesAsync(acceptAllChangesOnSuccess: false)` ва `AcceptAllChanges()` пас аз commit:
 
 ```csharp
 var strategy = db.Database.CreateExecutionStrategy();
 await strategy.ExecuteAsync(async () =>
 {
-    await using var tx = await db.Database.BeginTransactionAsync(ct);
-    // ... SaveChanges, ExecuteUpdate ...
+    // барои ҳар кӯшиш контексти нав: бе боқимондаҳо аз кӯшиши ноком
+    await using var ctx = await dbFactory.CreateDbContextAsync(ct);
+    await using var tx = await ctx.Database.BeginTransactionAsync(ct);
+    // ... ctx.SaveChangesAsync, ExecuteUpdate ...
     await tx.CommitAsync(ct);
 });
 ```
@@ -779,24 +785,24 @@ builder.Services.AddDbContextPool<AppDbContext>(o => o.UseNpgsql(cs), poolSize: 
 
 **1. Value conversions** — як хосият ↔ як сутун:
 ```csharp
-public readonly record struct OrderId(Guid Value);   // strongly-typed ID
-
 modelBuilder.Entity<Order>(b =>
 {
     b.Property(o => o.Id).HasConversion(id => id.Value, v => new OrderId(v));
     b.Property(o => o.Status).HasConversion<string>();   // enum ҳамчун сатр нигоҳ дошта мешавад
 });
+
+public readonly record struct OrderId(Guid Value);   // strongly-typed ID
 ```
 
 **2. Owned types** (`OwnsOne`/`OwnsMany`) — объект аз якчанд хосият; дар сутунҳои ҷадвали соҳиб, дар ҷадвали алоҳида ё дар сутуни JSON (`ToJson()`, EF Core 7+) нигоҳ дошта мешавад:
 ```csharp
-public record Money(decimal Amount, string Currency);
-
 modelBuilder.Entity<Order>().OwnsOne(o => o.Total, m =>
 {
     m.Property(x => x.Amount).HasColumnName("TotalAmount").HasPrecision(18, 2);
     m.Property(x => x.Currency).HasColumnName("TotalCurrency").HasMaxLength(3);
 });
+
+public record Money(decimal Amount, string Currency);
 ```
 
 **3. Complex types** (EF Core 8+, `ComplexProperty`) — value object-ҳои «воқеӣ» бе калиди пинҳон.
@@ -824,6 +830,9 @@ modelBuilder.Entity<Order>().OwnsOne(o => o.Total, m =>
 **Global query filter** — шартест, ки EF ба **ҳар** дархост ба entity худкор илова мекунад, аз ҷумла ба `Include` ва боркунии навигатсияҳо:
 
 ```csharp
+// Панели админ ё барқарор кардани сабтҳои нестшуда:
+var all = await db.Orders.IgnoreQueryFilters().ToListAsync();
+
 public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenant)
     : DbContext(options)
 {
@@ -836,12 +845,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             .HasQueryFilter(o => !o.IsDeleted && o.TenantId == _tenantId);
     }
 }
-
-// Панели админ ё барқарор кардани сабтҳои нестшуда:
-var all = await db.Orders.IgnoreQueryFilters().ToListAsync();
 ```
 
-**Soft delete**-ро одатан тавассути `SaveChangesInterceptor` амалӣ мекунанд: ҳолати `Deleted`-ро ба `Modified` иваз мекунанд ва `IsDeleted = true` мегузоранд. Индексҳои беназир (unique)-ро филтрдор мекунанд (`HasFilter("[IsDeleted] = 0")`), вагарна сабти нестшуда ба сохтани сабти нав бо ҳамон қимат халал мерасонад.
+**Soft delete**-ро одатан тавассути `SaveChangesInterceptor` амалӣ мекунанд: ҳолати `Deleted`-ро ба `Modified` иваз мекунанд ва `IsDeleted = true` мегузоранд. Индексҳои беназир (unique)-ро филтрдор мекунанд (`HasFilter("\"IsDeleted\" = false")` дар PostgreSQL, `HasFilter("[IsDeleted] = 0")` дар SQL Server — филтр бо SQL-и провайдери мушаххас навишта мешавад), вагарна сабти нестшуда ба сохтани сабти нав бо ҳамон қимат халал мерасонад.
 
 Домҳои пинҳон:
 - **Модел як маротиба сохта ва кэш карда мешавад.** Агар дар филтр тағйирёбандаи маҳаллӣ ё қимати статикиро истифода баред, tenant-и аввал абадан «пухта» мешавад — нашти маълумот байни мизоҷон. Танҳо ба аъзоёни `DbContext` истинод кардан мумкин аст.
@@ -877,6 +883,12 @@ var all = await db.Orders.IgnoreQueryFilters().ToListAsync();
 | `IMaterializationInterceptor` (EF 7+) | сохтани entity-ҳо аз маълумот | коркарди баъдӣ, ворид кардани сервисҳо |
 
 ```csharp
+builder.Services.AddSingleton(TimeProvider.System);   // AuditInterceptor ба TimeProvider вобаста аст
+builder.Services.AddSingleton<AuditInterceptor>();
+builder.Services.AddDbContext<AppDbContext>((sp, o) => o
+    .UseNpgsql(cs)
+    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+
 public sealed class AuditInterceptor(TimeProvider clock) : SaveChangesInterceptor
 {
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
@@ -894,11 +906,6 @@ public sealed class AuditInterceptor(TimeProvider clock) : SaveChangesIntercepto
         return base.SavingChangesAsync(eventData, result, ct);
     }
 }
-
-builder.Services.AddSingleton<AuditInterceptor>();
-builder.Services.AddDbContext<AppDbContext>((sp, o) => o
-    .UseNpgsql(cs)
-    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
 ```
 
 Домҳои пинҳон:

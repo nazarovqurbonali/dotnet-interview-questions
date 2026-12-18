@@ -169,13 +169,13 @@ git stash list                               # stash@{0}, stash@{1}, ...
 git switch hotfix/payment                    # ...чиним, коммитим
 git switch feature/orders
 git stash pop                                # применить и удалить из стека
-git stash apply stash@{1}                    # применить, но оставить в стеке
-git stash drop stash@{1}                     # удалить запись
+git stash apply stash@{0}                    # применить, но оставить в стеке
+git stash drop stash@{0}                     # удалить запись
 ```
 
 Подводные камни:
 - По умолчанию **новые (untracked) файлы не прячутся** — нужен `-u` (`-a` — ещё и игнорируемые). Классика: новый класс «остался» в рабочей копии и уехал не в ту ветку.
-- Если `stash pop` завершился конфликтом, запись **не удаляется** из стека — после разрешения сделайте `git stash drop` вручную.
+- Если `stash pop` завершился конфликтом, запись **не удаляется** из стека — после разрешения сделайте `git stash drop` вручную. После `pop`/`drop` индексы сдвигаются: бывший `stash@{1}` становится `stash@{0}`.
 - Stash локален и не пушится — это не место для долгого хранения работы. Для длинных пауз лучше WIP-коммит в своей ветке (потом `amend` или squash) или `git worktree`, чтобы держать две ветки в разных папках одновременно.
 - `git stash branch <name>` создаёт ветку из stash — удобно, когда он уже не применяется чисто.
 
@@ -606,7 +606,7 @@ if (builder.Environment.IsProduction())
 Где хранить секреты:
 - локально — `dotnet user-secrets` (вне репозитория, но **не зашифрованы**);
 - в CI — секреты платформы (GitHub Secrets, masked/protected variables в GitLab);
-- в проде — Azure Key Vault, AWS Secrets Manager, HashiCorp Vault или Kubernetes Secrets (по умолчанию только base64 — нужно шифрование etcd или External Secrets Operator);
+- в проде — Azure Key Vault, AWS Secrets Manager, HashiCorp Vault или Kubernetes Secrets (по умолчанию только base64 — включите шифрование at rest через `EncryptionConfiguration`/KMS и ограничьте RBAC; чтобы секреты вообще не попадали в etcd — Secrets Store CSI Driver без синхронизации или чтение из vault напрямую);
 - лучший вариант — вообще без секретов: Managed Identity / Workload Identity.
 
 Типичные ошибки: секреты в `appsettings.json` в git (они остаются в истории и после удаления — секрет нужно ротировать), отдельные сборки под каждое окружение, `#if DEBUG` для конфигурации.
@@ -631,7 +631,7 @@ if (builder.Environment.IsProduction())
 <summary><b>Показать ответ</b></summary>
 
 - **Recreate** — остановить старую версию, запустить новую; есть простой.
-- **Rolling update** — инстансы заменяются постепенно (по умолчанию в Kubernetes, `maxSurge`/`maxUnavailable`). Без простоя и лишних ресурсов, но какое-то время **одновременно работают обе версии**.
+- **Rolling update** — инстансы заменяются постепенно (по умолчанию в Kubernetes, `maxSurge`/`maxUnavailable`). Без простоя, но по умолчанию `maxSurge: 25%` временно добавляет лишние поды (`maxSurge: 0` этого избегает ценой временно сниженной ёмкости), и какое-то время **одновременно работают обе версии**.
 - **Blue-green** — рядом с текущим окружением (blue) работает полное новое (green); после проверки на него переключают весь трафик. Мгновенный откат, но вдвое больше ресурсов, а БД остаётся общей.
 - **Canary** — новая версия получает малую долю трафика (1% → 10% → 100%), и метрики ошибок и латентности решают, продолжать ли. Минимальный радиус поражения, но нужны зрелые метрики и маршрутизация (Argo Rollouts, Flagger, service mesh).
 - **Feature flags** отделяют deploy от release: код уже в проде, а функцию включает флаг.
@@ -703,7 +703,7 @@ resources:
 <details>
 <summary><b>Показать ответ</b></summary>
 
-**Graceful shutdown.** При удалении пода Kubernetes отправляет `SIGTERM`, ждёт `terminationGracePeriodSeconds` (по умолчанию 30 с) и затем убивает процесс `SIGKILL`. Generic Host перехватывает `SIGTERM`: срабатывает `IHostApplicationLifetime.ApplicationStopping`, Kestrel перестаёт принимать новые соединения и дожидается текущих запросов, у `IHostedService` вызывается `StopAsync`. Всё это ограничено `HostOptions.ShutdownTimeout` (30 с начиная с .NET 6), и он должен быть меньше grace period. В `BackgroundService` обязательно уважайте `stoppingToken`.
+**Graceful shutdown.** При удалении пода Kubernetes отправляет `SIGTERM`, ждёт `terminationGracePeriodSeconds` (по умолчанию 30 с) и затем убивает процесс `SIGKILL`. Generic Host перехватывает `SIGTERM`: срабатывает `IHostApplicationLifetime.ApplicationStopping`, Kestrel перестаёт принимать новые соединения и дожидается текущих запросов, у `IHostedService` вызывается `StopAsync`. Всё это ограничено `HostOptions.ShutdownTimeout` (5 с до .NET 7 включительно, 30 с начиная с .NET 8). Grace period включает и `preStop`-хук, поэтому `preStop` + `ShutdownTimeout` должны укладываться в него с запасом (ниже: 5 + 25 < 40 с). В `BackgroundService` обязательно уважайте `stoppingToken`.
 
 Нюанс: под удаляется из endpoints Service асинхронно, и ещё несколько секунд на него может приходить трафик. Решение — `preStop`-пауза на 5–10 секунд.
 
@@ -717,7 +717,7 @@ builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSe
 
 ```yaml
 spec:
-  terminationGracePeriodSeconds: 30
+  terminationGracePeriodSeconds: 40
   containers:
     - name: api
       lifecycle:

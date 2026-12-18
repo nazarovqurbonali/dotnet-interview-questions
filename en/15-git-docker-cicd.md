@@ -169,13 +169,13 @@ git stash list                               # stash@{0}, stash@{1}, ...
 git switch hotfix/payment                    # ...fix, commit
 git switch feature/orders
 git stash pop                                # apply and remove from the stack
-git stash apply stash@{1}                    # apply but keep it in the stack
-git stash drop stash@{1}                     # delete the entry
+git stash apply stash@{0}                    # apply but keep it in the stack
+git stash drop stash@{0}                     # delete the entry
 ```
 
 Pitfalls:
 - By default **new (untracked) files are not stashed** — you need `-u` (`-a` also includes ignored files). Classic: a new class "stayed" in the working copy and went to the wrong branch.
-- If `stash pop` ends with a conflict, the entry is **not removed** from the stack — run `git stash drop` manually after resolving.
+- If `stash pop` ends with a conflict, the entry is **not removed** from the stack — run `git stash drop` manually after resolving. After `pop`/`drop` the indexes shift: the former `stash@{1}` becomes `stash@{0}`.
 - A stash is local and never pushed, so it is not a place to keep work for long. For long pauses, a WIP commit on your branch (later `amend` or squash) or `git worktree`, to keep two branches in different folders at once, is better.
 - `git stash branch <name>` creates a branch from a stash — handy when it no longer applies cleanly.
 
@@ -606,7 +606,7 @@ if (builder.Environment.IsProduction())
 Where to keep secrets:
 - locally — `dotnet user-secrets` (outside the repository, but **not encrypted**);
 - in CI — the platform's secrets (GitHub Secrets, masked/protected variables in GitLab);
-- in production — Azure Key Vault, AWS Secrets Manager, HashiCorp Vault or Kubernetes Secrets (only base64 by default — you need etcd encryption or the External Secrets Operator);
+- in production — Azure Key Vault, AWS Secrets Manager, HashiCorp Vault or Kubernetes Secrets (only base64 by default — enable encryption at rest via `EncryptionConfiguration`/KMS and restrict RBAC; to keep secrets out of etcd entirely, use the Secrets Store CSI Driver without sync or read the vault directly);
 - the best option is no secrets at all: Managed Identity / Workload Identity.
 
 Typical mistakes: secrets in `appsettings.json` in git (they stay in history even after deletion — the secret must be rotated), separate builds for each environment, `#if DEBUG` for configuration.
@@ -631,7 +631,7 @@ Typical mistakes: secrets in `appsettings.json` in git (they stay in history eve
 <summary><b>Show answer</b></summary>
 
 - **Recreate** — stop the old version, start the new one (downtime).
-- **Rolling update** — instances are replaced gradually (Kubernetes default, `maxSurge`/`maxUnavailable`). No downtime or extra resources, but **both versions run simultaneously** for a while.
+- **Rolling update** — instances are replaced gradually (Kubernetes default, `maxSurge`/`maxUnavailable`). No downtime, but by default `maxSurge: 25%` temporarily adds extra pods (`maxSurge: 0` avoids that at the cost of reduced capacity), and **both versions run simultaneously** for a while.
 - **Blue-green** — a full new environment (green) runs next to the current one (blue); once verified, all traffic switches to it. Instant rollback, but double resources, and the database stays shared.
 - **Canary** — the new version gets a small share of traffic (1% → 10% → 100%); error and latency metrics decide whether to continue. Minimal blast radius, but needs mature metrics and routing (Argo Rollouts, Flagger, service mesh).
 - **Feature flags** decouple deploy from release: the code is in production, a flag turns the feature on.
@@ -703,7 +703,7 @@ resources:
 <details>
 <summary><b>Show answer</b></summary>
 
-**Graceful shutdown.** When a pod is deleted, Kubernetes sends `SIGTERM`, waits `terminationGracePeriodSeconds` (30 s by default), then kills the process with `SIGKILL`. The Generic Host intercepts `SIGTERM`: `IHostApplicationLifetime.ApplicationStopping` fires, Kestrel stops accepting new connections and waits for in-flight requests, and every `IHostedService` gets `StopAsync`. All of this is bounded by `HostOptions.ShutdownTimeout` (30 s since .NET 6), which must be shorter than the grace period. In a `BackgroundService` always honor the `stoppingToken`.
+**Graceful shutdown.** When a pod is deleted, Kubernetes sends `SIGTERM`, waits `terminationGracePeriodSeconds` (30 s by default), then kills the process with `SIGKILL`. The Generic Host intercepts `SIGTERM`: `IHostApplicationLifetime.ApplicationStopping` fires, Kestrel stops accepting new connections and waits for in-flight requests, and every `IHostedService` gets `StopAsync`. All of this is bounded by `HostOptions.ShutdownTimeout` (5 s through .NET 7, 30 s since .NET 8). The grace period also covers the `preStop` hook, so `preStop` + `ShutdownTimeout` must fit into it with headroom (below: 5 + 25 < 40 s). In a `BackgroundService` always honor the `stoppingToken`.
 
 Nuance: the pod leaves the Service endpoints asynchronously, so traffic may arrive for a few more seconds. The fix is a 5–10 second `preStop` pause.
 
@@ -717,7 +717,7 @@ builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSe
 
 ```yaml
 spec:
-  terminationGracePeriodSeconds: 30
+  terminationGracePeriodSeconds: 40
   containers:
     - name: api
       lifecycle:

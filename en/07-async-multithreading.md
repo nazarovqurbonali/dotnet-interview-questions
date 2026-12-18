@@ -151,7 +151,7 @@ An exception inside an async method is not thrown at the call site: it is stored
 **💡 What the interviewer checks:** Whether the candidate understands that `await` is non-blocking waiting with a continuation, not starting a new thread.
 
 **🔁 Follow-up questions:**
-- What happens if an async method has no `await` at all? (warning CS1998, the method runs synchronously)
+- What happens if an async method has no `await` at all? (the method runs synchronously; SDKs up to .NET 9 emitted warning CS1998, the .NET 10 compiler no longer reports it)
 - Can you return a `Task` directly without `async/await`, and what are the risks (exceptions, `using`)?
 - How does execution before the first `await` differ from execution after it?
 
@@ -372,7 +372,7 @@ Key points:
 - **Fast path**: if the task has already completed (`IsCompleted == true`), execution continues synchronously — no allocations, no thread switch.
 - **Slow path**: on the first real suspension the state machine is copied to the heap (boxing) and the continuation is registered on the task. When the operation completes, the continuation runs via the captured `SynchronizationContext`/`TaskScheduler` or on the thread pool.
 - `GetResult()` rethrows the exception preserving the stack trace (`ExceptionDispatchInfo`); if the task holds an `AggregateException`, the first inner exception is thrown.
-- `await` works **by pattern**, not by interface: any type with a `GetAwaiter()` method returning an object with `IsCompleted`, `OnCompleted` and `GetResult()` will do.
+- `await` works **by pattern**: any type with a `GetAwaiter()` method (an instance or extension method) will do, if it returns an awaiter with `IsCompleted` and `GetResult()` that implements the `INotifyCompletion` interface (`OnCompleted`), otherwise you get CS4027; `ICriticalNotifyCompletion` (`UnsafeOnCompleted`) is optional.
 
 Practical takeaways: every async method has overhead (state machine, builder), so thin wrappers sometimes return the `Task` directly. And while I/O is pending, **no thread is busy** — there is only a registered continuation.
 
@@ -497,7 +497,9 @@ public async Task<AccessToken> GetTokenAsync(CancellationToken ct)
     await _gate.WaitAsync(ct);
     try
     {
-        return _cached ??= await _authClient.RequestTokenAsync(ct);
+        if (_cached is null || _cached.ExpiresAt <= DateTimeOffset.UtcNow.AddMinutes(1))
+            _cached = await _authClient.RequestTokenAsync(ct);   // refresh a minute before expiry
+        return _cached;
     }
     finally
     {
@@ -807,7 +809,7 @@ protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     await foreach (var evt in _channel.Reader.ReadAllAsync(stoppingToken))
     {
         try { await _handler.HandleAsync(evt, stoppingToken); }
-        catch (Exception ex) { _logger.LogError(ex, "Failed to handle {EventId}", evt.Id); }
+        catch (Exception ex) when (!stoppingToken.IsCancellationRequested) { _logger.LogError(ex, "Failed to handle {EventId}", evt.Id); }
     }
 }
 ```
@@ -816,7 +818,7 @@ Key decisions:
 - **Bounded or Unbounded.** Unbounded is simpler, but if the consumer is slower than the producer, memory grows without limit. Bounded provides **backpressure**; the `FullMode` options are `Wait`, `DropOldest`, `DropNewest`, `DropWrite`. Losing data is sometimes acceptable for telemetry, but not for orders.
 - **Several consumers** — N tasks read the same `Reader` (then `SingleReader = false`): simple scaling within a process, but processing order is not guaranteed.
 - **Completion**: `Writer.Complete()` signals "no more data", and `ReadAllAsync` finishes after the channel is drained — that's how graceful shutdown is done.
-- **Errors**: since .NET 6, an unhandled exception in a `BackgroundService` stops the host by default, so processing of each message is wrapped in `try/catch`.
+- **Errors**: since .NET 6, an unhandled exception in a `BackgroundService` stops the host by default, so processing of each message is wrapped in `try/catch`; the filter `when (!stoppingToken.IsCancellationRequested)` keeps cancellation on shutdown from being logged as an error.
 
 Limitations: the channel lives **in process memory** — on a crash or deployment the data is lost. If losing data is unacceptable, you need a broker (RabbitMQ, Kafka) or the Outbox pattern. Also, `BackgroundService` is a singleton, so scoped dependencies (`DbContext`) are obtained via `IServiceScopeFactory` for each message.
 
@@ -859,7 +861,7 @@ if (_lock.TryEnter(TimeSpan.FromMilliseconds(50)))
 Why it is better: `Monitor` can lock **any** object, so it stores the lock state in the object header (a thin lock), and on contention, waiting, or when the header already holds a hash code, it "inflates" it into an entry in the **sync block table**. `Lock` is a dedicated object with its own state: the implementation is simpler, no sync blocks are needed, it is faster under load, and the intent is obvious in code. `EnterScope()` returns a `ref struct Scope`, and its `Dispose` guarantees the release.
 
 Traps:
-- if you convert a `Lock` to `object` (a field of type `object`, a generic parameter `T`, passing it as `object`), `lock` silently falls back to `Monitor` on the `Lock` object. The compiler emits warning **CS9216**, but warnings sometimes get ignored;
+- if you convert a `Lock` to `object` (a field of type `object`, a generic parameter `T`, passing it as `object`), `lock` silently falls back to `Monitor` on the `Lock` object. Converting to `object` or an interface produces warning **CS9216** (warnings sometimes get ignored), but passing it as a generic `T` produces no warning at all;
 - `Monitor` and `Lock` don't exclude each other — never mix them to protect the same data;
 - the rules haven't changed: `await` inside `lock` is forbidden, and the critical section must be short;
 - migrating from `object _sync` to `Lock _sync` is usually mechanical, but check whether `Monitor.Wait/Pulse` are used — `Lock` doesn't have them.

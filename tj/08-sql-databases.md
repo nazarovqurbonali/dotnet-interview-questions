@@ -128,6 +128,7 @@ SELECT o.CustomerId, COUNT(*) AS OrdersCount, SUM(o.Total) AS Revenue
 FROM Orders o
 WHERE o.Status = 'Paid'                 -- аввал сатрҳои нолозимро хориҷ мекунем
   AND o.CreatedAt >= '2025-01-01'
+  AND o.CreatedAt <  '2026-01-01'
 GROUP BY o.CustomerId
 HAVING COUNT(*) > 5                     -- баъд гурӯҳҳоро хориҷ мекунем
 ORDER BY Revenue DESC;                  -- алиас дар ORDER BY иҷозат дода мешавад
@@ -403,10 +404,10 @@ ORDER BY CreatedAt DESC;
 -- Баробарӣ → диапазон; INCLUDE индексро фарогир мекунад (SQL Server, PostgreSQL 11+)
 CREATE INDEX IX_Orders_Customer_Created
     ON Orders (CustomerId, CreatedAt DESC)
-    INCLUDE (Total);
+    INCLUDE (Total, Id);                -- Id: дар PostgreSQL ошкоро лозим аст
 ```
 
-**Индекси фарогир (covering)** ҳамаи сутунҳои барои query лозимиро дар бар мегирад, бинобар ин ҷадвалро хондан лозим нест: Key Lookup нест, ва дар PostgreSQL **Index Only Scan** имконпазир мешавад. Сутунҳои `INCLUDE` танҳо дар баргҳо нигоҳ дошта мешаванд ва дар мураттабсозӣ иштирок намекунанд — индекс ихчамтар мемонад.
+**Индекси фарогир (covering)** ҳамаи сутунҳои барои query лозимиро дар бар мегирад, бинобар ин ҷадвалро хондан лозим нест: Key Lookup нест, ва дар PostgreSQL **Index Only Scan** имконпазир мешавад. Дар SQL Server ҳар индекси ғайрикластерӣ аллакай калиди кластериро (`Id`) дар бар мегирад, вале дар PostgreSQL индекс танҳо сутунҳои худро нигоҳ медорад, бинобар ин `Id`-ро бояд дар `INCLUDE` ошкоро нишон диҳед. Сутунҳои `INCLUDE` танҳо дар баргҳо нигоҳ дошта мешаванд ва дар мураттабсозӣ иштирок намекунанд — индекс ихчамтар мемонад.
 
 **SARGable** (Search ARGument ABLE) — шарте, ки барои он пойгоҳ метавонад ҷустуҷӯ аз рӯи индексро иҷро кунад. Шартҳои ғайри-SARGable ба скан маҷбур мекунанд:
 
@@ -501,7 +502,7 @@ WHERE o.CustomerId = 42 AND o.Status = 'Paid';
 ```sql
 -- PostgreSQL
 BEGIN ISOLATION LEVEL REPEATABLE READ;
-SELECT Balance FROM Accounts WHERE Id = 1;  -- ҳамаи хонданҳо snapshot-и лаҳзаи оғози транзаксияро мебинанд
+SELECT Balance FROM Accounts WHERE Id = 1;  -- snapshot дар query-и аввал гирифта мешавад, на дар BEGIN; ҳамаи хонданҳои баъдӣ онро мебинанд
 -- ...
 COMMIT;
 ```

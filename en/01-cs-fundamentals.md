@@ -2,7 +2,7 @@
 
 > 🌐 **Language:** [Русский](../ru/01-cs-fundamentals.md) · [English](../en/01-cs-fundamentals.md) · [Тоҷикӣ](../tj/01-cs-fundamentals.md)
 >
-> 📚 [Contents](README.md) · ⬅️ [Previous topic](README.md) · ➡️ [02. C# Basics](02-csharp-basics.md)
+> ⬅️ [Contents](README.md) · ➡️ [02. C# Basics](02-csharp-basics.md)
 
 ## 🎯 What you should know at each level
 
@@ -71,7 +71,7 @@ An **algorithm** is a finite sequence of unambiguous steps that transforms input
 | `O(n log n)` | efficient sorting (`Array.Sort`) |
 | `O(n²)` | nested loops over the same collection |
 
-Why it matters: with `n = 1,000,000` an `O(n²)` algorithm performs ~10¹² operations (hours), while `O(n log n)` performs ~2·10⁷ (milliseconds).
+Why it matters: with `n = 1,000,000` an `O(n²)` algorithm performs ~10¹² operations (~15–20 minutes even at 10⁹ operations per second), while `O(n log n)` performs ~2·10⁷ (milliseconds).
 
 ```csharp
 // O(n²): compare every pair of elements
@@ -192,7 +192,7 @@ A **linked list** consists of nodes, each storing a value and a reference to the
 
 A **stack** is LIFO (last in, first out): `Push`, `Pop`, `Peek` in `O(1)`. Uses: the call stack, undo, bracket matching, depth-first search (DFS). In C#: `Stack<T>`.
 
-A **queue** is FIFO (first in, first out): `Enqueue`, `Dequeue` in `O(1)`. Uses: processing jobs in order, breadth-first search (BFS), buffers. In C#: `Queue<T>`, `PriorityQueue<TElement, TPriority>`, the thread-safe `ConcurrentQueue<T>` and `Channel<T>`.
+A **queue** is FIFO (first in, first out): `Enqueue`, `Dequeue` in `O(1)`. Uses: processing jobs in order, breadth-first search (BFS), buffers. In C#: `Queue<T>`, the thread-safe `ConcurrentQueue<T>` and `Channel<T>`. `PriorityQueue<TElement, TPriority>` is not FIFO: it is a binary min-heap — `Enqueue`/`Dequeue` in `O(log n)`, `Peek` in `O(1)`, and the order of elements with equal priority is not guaranteed.
 
 ```csharp
 static bool IsBalanced(string s)
@@ -583,9 +583,9 @@ static int BinarySearch(int[] sorted, int target)
     return -1;
 }
 
-var people = new List<(string Name, int Age)> { ("Ann", 30), ("Bob", 25), ("Cid", 30) };
-people.Sort((a, b) => a.Age.CompareTo(b.Age));       // order of Ann and Cid is not guaranteed
-var stable = people.OrderBy(p => p.Age).ToList();    // always Bob, Ann, Cid
+var people = new List<(string Name, int Age)> { ("Ann", 30), ("Bob", 25), ("Cid", 30), ("Dan", 25) };
+var stable = people.OrderBy(p => p.Age).ToList();    // always Bob, Dan, Ann, Cid: equal keys keep input order
+people.Sort((a, b) => a.Age.CompareTo(b.Age));       // in place, unstable: order within equal ages is not guaranteed
 ```
 
 **💡 What the interviewer checks:** knowledge of complexities, the concept of stability and what the framework actually does.
@@ -719,7 +719,7 @@ A MongoDB document: the order is stored together with the customer data and line
 7. **Response** — status, `Cache-Control`, `Content-Type`, `Set-Cookie`, a body compressed with gzip/brotli.
 8. **Rendering** — DOM and CSSOM, JS execution, fetching further resources over the already open connection, layout and paint.
 
-**Where latency is lost:** on a cold connection DNS + TCP + TLS cost up to 3 RTT before the first byte; with a 100 ms RTT that is 300 ms wasted. CDNs, keep-alive and connection pools, HTTP/2–3, `preconnect` and caching headers help, and on the server side — low TTFB (async I/O, caching, indexes).
+**Where latency is lost:** on a cold connection, before the first response byte you pay for DNS + TCP (1 RTT) + TLS 1.3 (1 RTT; TLS 1.2 — 2 RTT) + the request itself (1 RTT): at least 3 RTT plus DNS; with a 100 ms RTT that is 300+ ms. CDNs, keep-alive and connection pools, HTTP/2–3, `preconnect` and caching headers help, and on the server side — low TTFB (async I/O, caching, indexes).
 
 ```bash
 # Break down request time by phase
@@ -748,7 +748,7 @@ curl -o /dev/null -s -w "dns:%{time_namelookup} tcp:%{time_connect} tls:%{time_a
 
 Partitions are inevitable in real networks, so the choice is not "any two of three" but **CP or AP for the duration of a partition**. "CA" only exists for non-distributed systems.
 
-- **CP** — rejects some requests but never returns stale data: etcd, ZooKeeper, MongoDB with `majority` writes and reads.
+- **CP** — rejects some requests but never returns stale data: etcd (reads are linearizable by default), ZooKeeper only with `sync()` before a read (plain reads are sequentially consistent and may be stale), MongoDB with `majority` writes and `readConcern: "linearizable"` (`majority` reads are not linearizable).
 - **AP** — always responds, but data may be stale and conflicts must be resolved: Cassandra, DynamoDB with eventually consistent reads.
 
 Many systems are **tunable**: in Cassandra the consistency level is set per query — with `R + W > N` (quorum) a read is guaranteed to overlap the latest write; Cosmos DB has five levels from strong to eventual.
@@ -950,4 +950,4 @@ var result = new List<OrderDto>(capacity: orders.Count);
 
 ---
 
-> ⬅️ [Previous topic](README.md) · 📚 [Contents](README.md) · ➡️ [Next topic](02-csharp-basics.md)
+> ⬅️ [Contents](README.md) · ➡️ [Next topic](02-csharp-basics.md)

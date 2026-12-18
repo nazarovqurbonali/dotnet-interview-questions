@@ -237,6 +237,11 @@ app.MapGet("/api/orders/{id:int}", async Task<Results<Ok<OrderDto>, NotFound>> (
 **Controllers** — классический подход MVC: классы, наследующие `ControllerBase`, с атрибутами `[ApiController]`, `[Route]`, `[HttpGet]`. **Minimal APIs** (.NET 6+) — эндпоинты в виде лямбд или методов, привязанных к маршруту напрямую.
 
 ```csharp
+// Minimal API
+var products = app.MapGroup("/api/products").WithTags("Products");
+products.MapGet("/{id:int}", async (int id, IProductService service) =>
+    await service.FindAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+
 // Controller
 [ApiController]
 [Route("api/products")]
@@ -246,11 +251,6 @@ public class ProductsController(IProductService service) : ControllerBase
     public async Task<ActionResult<ProductDto>> Get(int id) =>
         await service.FindAsync(id) is { } p ? Ok(p) : NotFound();
 }
-
-// Minimal API
-var products = app.MapGroup("/api/products").WithTags("Products");
-products.MapGet("/{id:int}", async (int id, IProductService service) =>
-    await service.FindAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
 ```
 
 | | Controllers | Minimal APIs |
@@ -387,6 +387,10 @@ app.UseAuthorization();
 Middleware между этими этапами уже видит выбранный endpoint и его **метаданные**. Именно так `UseAuthorization`, `UseCors` и `UseRateLimiter` узнают про `[Authorize]`, CORS-политики и лимиты конкретного эндпоинта.
 
 ```csharp
+// Minimal APIs + route groups (.NET 7+)
+var orders = app.MapGroup("/api/orders").RequireAuthorization();
+orders.MapGet("/{id:guid}", (Guid id) => Results.Ok(id));
+
 // Attribute routing — стандарт для API
 [ApiController]
 [Route("api/[controller]")]                  // api/orders
@@ -398,10 +402,6 @@ public class OrdersController : ControllerBase
     [HttpGet("{number}")]                    // GET api/orders/ORD-001
     public IActionResult GetByNumber(string number) => Ok();
 }
-
-// Minimal APIs + route groups (.NET 7+)
-var orders = app.MapGroup("/api/orders").RequireAuthorization();
-orders.MapGet("/{id:guid}", (Guid id) => Results.Ok(id));
 ```
 
 Ключевые моменты:
@@ -500,13 +500,13 @@ app.MapGet("/", (INotifier notifier, IEnumerable<INotifier> all) =>
 builder.Services.AddKeyedSingleton<INotifier, EmailNotifier>("email");
 builder.Services.AddKeyedSingleton<INotifier, SmsNotifier>("sms");
 
-public class OrderService([FromKeyedServices("sms")] INotifier notifier) { }
-
 app.MapPost("/notify", ([FromKeyedServices("email")] INotifier notifier) =>
     notifier.SendAsync("Hello"));
 
 // Выбор ключа во время выполнения:
 var selected = serviceProvider.GetRequiredKeyedService<INotifier>(channel);
+
+public class OrderService([FromKeyedServices("sms")] INotifier notifier) { }
 ```
 
 Раньше для этого писали фабрики, словари `Dictionary<string, Func<INotifier>>` или подключали Autofac.
@@ -542,16 +542,16 @@ var selected = serviceProvider.GetRequiredKeyedService<INotifier>(channel);
 **Options pattern** привязывает секцию конфигурации к строго типизированному классу:
 
 ```csharp
+builder.Services.AddOptions<SmtpOptions>()
+    .BindConfiguration("Smtp")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();   // fail fast: падаем при старте, а не при отправке первого письма
+
 public sealed class SmtpOptions
 {
     [Required] public string Host { get; set; } = "";
     [Range(1, 65535)] public int Port { get; set; } = 587;
 }
-
-builder.Services.AddOptions<SmtpOptions>()
-    .BindConfiguration("Smtp")
-    .ValidateDataAnnotations()
-    .ValidateOnStart();   // fail fast: падаем при старте, а не при отправке первого письма
 ```
 
 | Интерфейс | Lifetime | Видит изменения конфигурации | Где использовать |
@@ -594,6 +594,9 @@ Result filters         -> до и после выполнения IActionResult
 ```
 
 ```csharp
+builder.Services.AddScoped<LogArgumentsFilter>();
+// [ServiceFilter(typeof(LogArgumentsFilter))] на контроллере или action
+
 public sealed class LogArgumentsFilter(ILogger<LogArgumentsFilter> logger) : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -608,9 +611,6 @@ public sealed class LogArgumentsFilter(ILogger<LogArgumentsFilter> logger) : IAs
         await next();   // выполнение action
     }
 }
-
-builder.Services.AddScoped<LogArgumentsFilter>();
-// [ServiceFilter(typeof(LogArgumentsFilter))] на контроллере или action
 ```
 
 Когда что выбирать:
@@ -639,6 +639,10 @@ builder.Services.AddScoped<LogArgumentsFilter>();
 Цель — **единый формат ошибок** и отсутствие утечки деталей (stack trace) наружу. В .NET 8+ стандартный способ — `IExceptionHandler` и ProblemDetails:
 
 ```csharp
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+app.UseExceptionHandler();   // в самом начале pipeline
+
 public sealed class GlobalExceptionHandler(
     ILogger<GlobalExceptionHandler> logger,
     IProblemDetailsService problemDetails) : IExceptionHandler
@@ -665,10 +669,6 @@ public sealed class GlobalExceptionHandler(
         });
     }
 }
-
-builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-app.UseExceptionHandler();   // в самом начале pipeline
 ```
 
 **ProblemDetails** (RFC 9457, ранее RFC 7807) — стандартный JSON-формат ошибок HTTP API: `type`, `title`, `status`, `detail`, `instance` плюс расширения (например, `traceId`). Клиенты разбирают все ошибки одинаково; вместе с `UseStatusCodePages()` в этот формат приводятся и пустые ответы 4xx/5xx.
@@ -747,6 +747,8 @@ public static partial class Log
 `IHostedService` — интерфейс с методами `StartAsync`/`StopAsync`, которые хост вызывает при запуске и остановке приложения. `BackgroundService` — базовый класс поверх него для долгоживущих циклов: вы реализуете только `ExecuteAsync(CancellationToken)`.
 
 ```csharp
+builder.Services.AddHostedService<OutboxProcessor>();
+
 public sealed class OutboxProcessor(
     IServiceScopeFactory scopeFactory,
     ILogger<OutboxProcessor> logger) : BackgroundService
@@ -762,20 +764,18 @@ public sealed class OutboxProcessor(
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 await PublishPendingMessagesAsync(db, stoppingToken);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
                 logger.LogError(ex, "Outbox iteration failed");          // не роняем цикл
             }
         }
     }
 }
-
-builder.Services.AddHostedService<OutboxProcessor>();
 ```
 
 Что важно знать на senior-уровне:
 - **Hosted services — singleton'ы**: scoped-зависимости (`DbContext`) получают только через `IServiceScopeFactory`, по scope на итерацию.
-- **Необработанное исключение** в `ExecuteAsync` начиная с .NET 6 **останавливает весь хост** (`BackgroundServiceExceptionBehavior.StopHost`); раньше сервис молча умирал. Поэтому try/catch внутри цикла обязателен.
+- **Необработанное исключение** в `ExecuteAsync` начиная с .NET 6 **останавливает весь хост** (`BackgroundServiceExceptionBehavior.StopHost`); раньше сервис молча умирал. Поэтому try/catch внутри цикла обязателен; фильтруйте по `when (!stoppingToken.IsCancellationRequested)`, а не по типу исключения: таймаут `HttpClient` бросает `TaskCanceledException` (наследник `OperationCanceledException`), который вылетит из цикла и остановит хост.
 - **Старт**: в .NET 8/9 синхронная часть `ExecuteAsync` до первого `await` выполняется в потоке запуска и задерживает старт приложения (в .NET 10 это поведение изменили). Тяжёлую инициализацию делайте асинхронной.
 - **Graceful shutdown**: при SIGTERM срабатывает `stoppingToken`, а хост ждёт не дольше `HostOptions.ShutdownTimeout` (по умолчанию 30 с) — его согласовывают с `terminationGracePeriodSeconds` в Kubernetes. Незавершённая работа будет прервана, поэтому обработка должна быть идемпотентной.
 - **Несколько реплик**: сервис запускается в каждом экземпляре. Для задач «ровно один исполнитель» нужны distributed lock или leader election, `SELECT ... FOR UPDATE SKIP LOCKED`, отдельный worker-деплой или Quartz.NET в кластерном режиме / Hangfire.
@@ -904,7 +904,7 @@ app.MapGet("/api/search", Search).RequireRateLimiting("per-user");
 ```csharp
 builder.Services.AddOutputCache(options =>
 {
-    options.AddBasePolicy(b => b.Expire(TimeSpan.FromSeconds(30)));
+    options.DefaultExpirationTimeSpan = TimeSpan.FromSeconds(30);   // для политик без собственного Expire
     options.AddPolicy("products", b => b
         .Expire(TimeSpan.FromMinutes(5))
         .SetVaryByQuery("page", "category")
@@ -928,7 +928,7 @@ app.MapPut("/api/products/{id:int}", async (int id, UpdateProduct command,
 Возможности output caching: инвалидация по **тегам**; vary by query, header или route; **защита от cache stampede** (при промахе ответ строит только один запрос, остальные ждут); поддержка `ETag` и ответа 304.
 
 Подводные камни:
-- По умолчанию кэшируются только `GET`/`HEAD` с кодом 200, а аутентифицированные запросы и ответы, устанавливающие cookies, **не кэшируются**. Если ослабляете это правило, обязательно варьируйте кэш по пользователю или tenant'у — иначе клиент увидит чужие данные.
+- По умолчанию кэшируются только `GET`/`HEAD` с кодом 200, а аутентифицированные запросы и ответы, устанавливающие cookies, **не кэшируются**. Если ослабляете это правило, обязательно варьируйте кэш по пользователю или tenant'у — иначе клиент увидит чужие данные. `AddBasePolicy` применяется ко **всем** endpoint'ам, а не только к помеченным `CacheOutput()`, поэтому базовая политика с `Expire` незаметно включает кэширование всех таких GET-ответов.
 - По умолчанию кэш живёт в памяти процесса: при нескольких репликах инвалидация по тегу затронет только один экземпляр. Для согласованности нужен общий store — Redis (`AddStackExchangeRedisOutputCache`, .NET 8+).
 - Кэш ответа ≠ кэш данных: для объектов используют `IMemoryCache`, `IDistributedCache` или `HybridCache` (.NET 9: L1 + L2 и защита от stampede).
 

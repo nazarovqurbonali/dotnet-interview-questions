@@ -191,9 +191,6 @@ Problems with accepting and returning entities directly:
 4. **The contract is tied to the database schema** — you rename a column and break mobile clients. An API must be versioned independently of storage.
 
 ```csharp
-public record CreateUserRequest(string Email, string Name);       // input
-public record UserResponse(Guid Id, string Email, string Name);   // output
-
 app.MapPost("/users", async (CreateUserRequest req, AppDbContext db) =>
 {
     var user = new User(req.Email, req.Name);   // the client cannot set IsAdmin
@@ -204,6 +201,9 @@ app.MapPost("/users", async (CreateUserRequest req, AppDbContext db) =>
 
 // Reads: project straight into the DTO — EF selects only the needed columns, no tracking
 var users = await db.Users.Select(u => new UserResponse(u.Id, u.Email, u.Name)).ToListAsync();
+
+public record CreateUserRequest(string Email, string Name);       // input
+public record UserResponse(Guid Id, string Email, string Name);   // output
 ```
 
 The cost of DTOs is mapping code. Options: by hand (verbose, but explicit and fast), a source generator (Mapperly — errors show up at compile time), AutoMapper/Mapster (mapping errors surface only at runtime; since 2025 AutoMapper is distributed under a commercial license).
@@ -289,7 +289,7 @@ internal sealed class EfOrderRepository(ShopDbContext db) : IOrderRepository
 }
 ```
 
-`Shop.Api` references Infrastructure only to register the implementations in DI (this is the **Composition Root**); business code does not depend on it.
+`Shop.Api` references Infrastructure only to register the implementations in DI through a public `AddInfrastructure()` extension method declared in Infrastructure itself — the `internal` classes are not visible from Api (this is the **Composition Root**); business code does not depend on it.
 
 What you get: the domain and use cases are tested without a database; infrastructure (database, broker, email service) can be replaced without touching business rules; logic is not smeared across controllers and SQL. The price is more projects, interfaces and mapping. For a simple CRUD app this is often overkill.
 
@@ -328,8 +328,18 @@ public interface IPaymentGateway
 // Adapter — in Infrastructure
 internal sealed class StripePaymentGateway(HttpClient http) : IPaymentGateway { /* ... */ }
 
-// Composition Root (Program.cs)
-builder.Services.AddHttpClient<IPaymentGateway, StripePaymentGateway>();
+// Registration lives in the same assembly: the internal type is visible here
+public static class InfrastructureServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    {
+        services.AddHttpClient<IPaymentGateway, StripePaymentGateway>();
+        return services;
+    }
+}
+
+// Composition Root (Program.cs): Api sees only the public extension method
+builder.Services.AddInfrastructure();
 ```
 
 How to **enforce** the rule in .NET: the direction of project references (Domain references nothing), `internal` implementations, **architecture tests** in CI (NetArchTest, ArchUnitNET):
@@ -366,16 +376,16 @@ A **Value Object** has no identity and is defined **only by its values**: `Money
 - self-validation: an invalid object cannot be created.
 
 ```csharp
+Console.WriteLine(new MoneyClass(10, "USD") == new MoneyClass(10, "USD"));  // False
+Console.WriteLine(new Money(10, "USD") == new Money(10, "USD"));            // True
+Console.WriteLine(new Money(10m, "USD") == new Money(10.00m, "USD"));       // True
+
 public class MoneyClass(decimal amount, string currency)
 {
     public decimal Amount { get; } = amount;
     public string Currency { get; } = currency;
 }
 public record Money(decimal Amount, string Currency);
-
-Console.WriteLine(new MoneyClass(10, "USD") == new MoneyClass(10, "USD"));  // False
-Console.WriteLine(new Money(10, "USD") == new Money(10, "USD"));            // True
-Console.WriteLine(new Money(10m, "USD") == new Money(10.00m, "USD"));       // True
 ```
 
 A `class` is compared by reference, while a `record` generates `Equals`, `GetHashCode` and `==` based on the values of all its properties — which is why records are handy for VOs. Third line: `10m` and `10.00m` are equal as `decimal` values, even though their `ToString()` differs.

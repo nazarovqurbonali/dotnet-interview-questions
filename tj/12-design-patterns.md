@@ -184,6 +184,8 @@ DbParameter parameter = factory.CreateParameter()!;
 - ҳангоми ҷамъоварӣ валидатсияи инвариантҳо лозим аст, ки онро як бор дар `Build()` иҷро кардан қулай аст.
 
 ```csharp
+var email = new EmailBuilder().To("ann@mail.com").Subject("Hi").Attach("a.pdf").Build();
+
 public sealed class EmailMessage
 {
     public required string To { get; init; }
@@ -207,8 +209,6 @@ public sealed class EmailBuilder
         Attachments = _attachments.ToArray()     // нусха: builder-ро аз нав истифода бурдан мумкин аст
     };
 }
-
-var email = new EmailBuilder().To("ann@mail.com").Subject("Hi").Attach("a.pdf").Build();
 ```
 
 Builder дар .NET: `WebApplication.CreateBuilder()` → `builder.Build()`, `HostBuilder`, `StringBuilder`, `UriBuilder`, `SqlConnectionStringBuilder`, `ModelBuilder` дар EF Core. Дар тестҳо **Test Data Builder** васеъ истифода мешавад.
@@ -238,8 +238,6 @@ Builder дар .NET: `WebApplication.CreateBuilder()` → `builder.Build()`, `Ho
 Саволи классикӣ дар мусоҳиба:
 
 ```csharp
-public record Order(string Customer, List<string> Items);
-
 var a = new Order("Ann", ["Book"]);
 var b = a with { Customer = "Bob" };   // нусхаи сатҳӣ
 b.Items.Add("Pen");
@@ -247,6 +245,8 @@ b.Items.Add("Pen");
 Console.WriteLine(a.Items.Count);                      // 2 — рӯйхат муштарак аст!
 Console.WriteLine(ReferenceEquals(a.Items, b.Items));  // True
 Console.WriteLine(a == b);                             // False — Customer фарқ мекунад
+
+public record Order(string Customer, List<string> Items);
 ```
 
 Чаро `ICloneable`-ро тавсия намедиҳанд: аз контракт маълум нест, ки нусха амиқ аст ё сатҳӣ, ва `Clone()` `object` бармегардонад, ки табдилдиҳии типро (cast) талаб мекунад. Методи ошкори `DeepClone()` ё конструктори нусхабардор беҳтар аст, ва аз ин ҳам беҳтар — **типҳои тағйирнопазир**: агар дар record ба ҷои `List<string>` `ImmutableList<string>` нигоҳ дошта шавад, муштарак истифода бурдани объектҳои дохилӣ бехатар аст.
@@ -361,12 +361,17 @@ public sealed class CheckoutFacade(IInventory inventory, IPaymentGateway payment
                                    IShipping shipping, IEmailSender email)
 {
     // Як методи содда ба ҷои кор бо чор зерсистема
-    public async Task PlaceOrderAsync(Order order)
+    public async Task<bool> PlaceOrderAsync(Order order)
     {
         await inventory.ReserveAsync(order.Items);
-        await payments.ChargeAsync(order.Total, order.CardToken);
+        if (!await payments.ChargeAsync(order.Total, order.CardToken))
+        {
+            await inventory.ReleaseAsync(order.Items);   // захираро бекор мекунем
+            return false;                                // пардохт рад шуд: чизе фиристода намешавад
+        }
         await shipping.ScheduleAsync(order);
         await email.SendAsync(order.CustomerEmail, "Order placed");
+        return true;
     }
 }
 ```
@@ -508,8 +513,17 @@ Trade-off: Template Method такрори коди умумиро бартара
 public sealed class CachedProductRepository(IProductRepository inner, IMemoryCache cache)
     : IProductRepository
 {
-    public Task<Product?> GetByIdAsync(int id) =>
-        cache.GetOrCreateAsync($"product:{id}", _ => inner.GetByIdAsync(id));
+    public async Task<Product?> GetByIdAsync(int id)
+    {
+        var key = $"product:{id}";
+        if (cache.TryGetValue(key, out Product? cached))
+            return cached;
+
+        var product = await inner.GetByIdAsync(id);
+        if (product is not null)                                 // «ёфт нашуд»-ро кэш намекунем
+            cache.Set(key, product, TimeSpan.FromMinutes(5));    // TTL: маълумоти кӯҳна на зиёда аз 5 дақиқа мемонад
+        return product;
+    }
 }
 ```
 
@@ -521,7 +535,7 @@ services.Decorate<IProductRepository, CachedProductRepository>();   // бақа�
 services.Decorate<IProductRepository, LoggingProductRepository>();  // қабати берунитарин
 ```
 
-Тартиб муҳим аст: `Decorate`-и охирин қабати берунӣ аст (дар ин ҷо логгирӣ пеш аз муроҷиат ба кэш иҷро мешавад). Бе Scrutor декораторро дастӣ тавассути фабрика ҷамъ мекунанд: `services.AddScoped<IProductRepository>(sp => new CachedProductRepository(sp.GetRequiredService<ProductRepository>(), ...))`.
+Тартиб муҳим аст: `Decorate`-и охирин қабати берунӣ аст (дар ин ҷо логгирӣ пеш аз муроҷиат ба кэш иҷро мешавад). Бе Scrutor декораторро дастӣ ҷамъ мекунанд: худи типи конкретиро ба қайд мегиранд (`services.AddScoped<ProductRepository>()`, вагарна `GetRequiredService` истисно мепартояд) ва фабрика илова мекунанд: `services.AddScoped<IProductRepository>(sp => new CachedProductRepository(sp.GetRequiredService<ProductRepository>(), ...))`.
 
 Decorator дар .NET: `BufferedStream`, `GZipStream`, `CryptoStream` `Stream`-ро мепечонанд.
 
@@ -548,6 +562,11 @@ Decorator дар .NET: `BufferedStream`, `GZipStream`, `CryptoStream` `Stream`-�
 Мисол — қоидаҳои тахфиф, ки дар онҳо қоида метавонад содда бошад ё аз қоидаҳои дигар иборат бошад:
 
 ```csharp
+IDiscountRule rule = new CompositeDiscount([
+    new PercentDiscount(0.05m),
+    new CompositeDiscount([new PercentDiscount(0.02m), new PercentDiscount(0.01m)])
+]);
+
 public interface IDiscountRule
 {
     decimal Apply(Order order);
@@ -563,11 +582,6 @@ public sealed class CompositeDiscount(IEnumerable<IDiscountRule> rules) : IDisco
     // Гурӯҳ худро ҳамчун як қоида нишон медиҳад: қоидаҳои дохилиро ҷамъ мекунад
     public decimal Apply(Order order) => rules.Sum(r => r.Apply(order));
 }
-
-IDiscountRule rule = new CompositeDiscount([
-    new PercentDiscount(0.05m),
-    new CompositeDiscount([new PercentDiscount(0.02m), new PercentDiscount(0.01m)])
-]);
 ```
 
 Барои клиент фарқ надорад, ки ӯ як қоида гирифт ё дарахти қоидаҳо: ӯ танҳо `Apply`-ро даъват мекунад.
@@ -604,6 +618,10 @@ IDiscountRule rule = new CompositeDiscount([
 **MediatR** ҳарду ғояро муттаҳид мекунад: фармон ё дархост — объект аст (`IRequest<T>`), коркардкунанда (handler) — класси алоҳида, ва `ISender`/`IMediator` коркардкунандаро ёфта, онро даъват мекунад. Ин китобхонаро аксар вақт барои **CQRS** истифода мебаранд:
 
 ```csharp
+// Endpoint танҳо дар бораи фармон медонад, на дар бораи сервисҳо
+app.MapPost("/orders", async (CreateOrderCommand cmd, ISender sender) =>
+    Results.Ok(await sender.Send(cmd)));
+
 public sealed record CreateOrderCommand(int CustomerId, List<int> ProductIds) : IRequest<int>;
 
 public sealed class CreateOrderHandler(AppDbContext db) : IRequestHandler<CreateOrderCommand, int>
@@ -616,10 +634,6 @@ public sealed class CreateOrderHandler(AppDbContext db) : IRequestHandler<Create
         return order.Id;
     }
 }
-
-// Endpoint танҳо дар бораи фармон медонад, на дар бораи сервисҳо
-app.MapPost("/orders", async (CreateOrderCommand cmd, ISender sender) =>
-    Results.Ok(await sender.Send(cmd)));
 ```
 
 Агар дақиқ гӯем, MediatR бештар диспетчери паёмҳои in-process аст, на Mediator-и классикии GoF, ки «ҳамкорон»-и мушаххасро ҳамоҳанг мекунад (масалан, унсурҳои форма).
@@ -704,6 +718,11 @@ Trade-off: занҷир чандир ва васеъшаванда аст, ам�
 **Options pattern** — кор бо конфигуратсия тавассути **классҳои қатъиян типизатсияшуда**, на тавассути сатрҳо ба монанди `configuration["Smtp:Host"]`. Ҳар гурӯҳи танзимоти ба ҳам алоқаманд класси худро мегирад, ва сервис танҳо ба танзимоти ба худ лозимӣ вобаста аст (Interface Segregation барои конфигуратсия).
 
 ```csharp
+builder.Services.AddOptions<SmtpOptions>()
+    .Bind(builder.Configuration.GetSection(SmtpOptions.Section))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();          // хатои конфигуратсия — ҳангоми оғоз, на ҳангоми мактуби аввал
+
 public sealed class SmtpOptions
 {
     public const string Section = "Smtp";
@@ -711,11 +730,6 @@ public sealed class SmtpOptions
     [Required] public string Host { get; set; } = "";
     [Range(1, 65535)] public int Port { get; set; } = 587;
 }
-
-builder.Services.AddOptions<SmtpOptions>()
-    .Bind(builder.Configuration.GetSection(SmtpOptions.Section))
-    .ValidateDataAnnotations()
-    .ValidateOnStart();          // хатои конфигуратсия — ҳангоми оғоз, на ҳангоми мактуби аввал
 
 public sealed class EmailSender(IOptionsMonitor<SmtpOptions> options)
 {
@@ -868,6 +882,11 @@ public interface IUnitOfWork                   // худи DbContext амалӣ 
 Нуқтаи калидӣ дар .NET — меъёрро ҳамчун **`Expression<Func<T, bool>>`** нигоҳ доштан, на `Func<T, bool>`. Он гоҳ EF Core онро ба SQL `WHERE` тарҷума мекунад, на ин ки тамоми ҷадвалро ба хотира бор карда, дар тарафи клиент филтр кунад.
 
 ```csharp
+// Як меъёр — ҳам дар дархости SQL, ҳам дар санҷиши доменӣ
+var spec = new ActivePremiumCustomerSpec();
+var customers = await db.Customers.Where(spec.ToExpression()).ToListAsync();
+bool ok = spec.IsSatisfiedBy(customer);
+
 public abstract class Specification<T>
 {
     private Func<T, bool>? _compiled;
@@ -883,11 +902,6 @@ public sealed class ActivePremiumCustomerSpec : Specification<Customer>
     public override Expression<Func<Customer, bool>> ToExpression() =>
         c => c.IsActive && c.Tier == CustomerTier.Premium;
 }
-
-// Як меъёр — ҳам дар дархости SQL, ҳам дар санҷиши доменӣ
-var spec = new ActivePremiumCustomerSpec();
-var customers = await db.Customers.Where(spec.ToExpression()).ToListAsync();
-bool ok = spec.IsSatisfiedBy(customer);
 ```
 
 Нозукиҳо:

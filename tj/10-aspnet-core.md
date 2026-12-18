@@ -237,6 +237,11 @@ app.MapGet("/api/orders/{id:int}", async Task<Results<Ok<OrderDto>, NotFound>> (
 **Controllers** — равиши классикии MVC: синфҳое, ки аз `ControllerBase` мерос мегиранд, бо атрибутҳои `[ApiController]`, `[Route]`, `[HttpGet]`. **Minimal APIs** (.NET 6+) — эндпоинтҳо дар шакли ламбдаҳо ё методҳое, ки бевосита ба маршрут пайваст шудаанд.
 
 ```csharp
+// Minimal API
+var products = app.MapGroup("/api/products").WithTags("Products");
+products.MapGet("/{id:int}", async (int id, IProductService service) =>
+    await service.FindAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+
 // Controller
 [ApiController]
 [Route("api/products")]
@@ -246,11 +251,6 @@ public class ProductsController(IProductService service) : ControllerBase
     public async Task<ActionResult<ProductDto>> Get(int id) =>
         await service.FindAsync(id) is { } p ? Ok(p) : NotFound();
 }
-
-// Minimal API
-var products = app.MapGroup("/api/products").WithTags("Products");
-products.MapGet("/{id:int}", async (int id, IProductService service) =>
-    await service.FindAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
 ```
 
 | | Controllers | Minimal APIs |
@@ -387,6 +387,10 @@ app.UseAuthorization();
 Middleware-ҳо байни ин марҳилаҳо endpoint-и интихобшуда ва **метамаълумоти** онро аллакай мебинанд. Маҳз ҳамин тавр `UseAuthorization`, `UseCors` ва `UseRateLimiter` дар бораи `[Authorize]`, сиёсатҳои CORS ва лимитҳои эндпоинти мушаххас огоҳ мешаванд.
 
 ```csharp
+// Minimal APIs + route groups (.NET 7+)
+var orders = app.MapGroup("/api/orders").RequireAuthorization();
+orders.MapGet("/{id:guid}", (Guid id) => Results.Ok(id));
+
 // Attribute routing — стандарт барои API
 [ApiController]
 [Route("api/[controller]")]                  // api/orders
@@ -398,10 +402,6 @@ public class OrdersController : ControllerBase
     [HttpGet("{number}")]                    // GET api/orders/ORD-001
     public IActionResult GetByNumber(string number) => Ok();
 }
-
-// Minimal APIs + route groups (.NET 7+)
-var orders = app.MapGroup("/api/orders").RequireAuthorization();
-orders.MapGet("/{id:guid}", (Guid id) => Results.Ok(id));
 ```
 
 Нуктаҳои калидӣ:
@@ -500,13 +500,13 @@ app.MapGet("/", (INotifier notifier, IEnumerable<INotifier> all) =>
 builder.Services.AddKeyedSingleton<INotifier, EmailNotifier>("email");
 builder.Services.AddKeyedSingleton<INotifier, SmsNotifier>("sms");
 
-public class OrderService([FromKeyedServices("sms")] INotifier notifier) { }
-
 app.MapPost("/notify", ([FromKeyedServices("email")] INotifier notifier) =>
     notifier.SendAsync("Hello"));
 
 // Интихоби калид ҳангоми иҷро:
 var selected = serviceProvider.GetRequiredKeyedService<INotifier>(channel);
+
+public class OrderService([FromKeyedServices("sms")] INotifier notifier) { }
 ```
 
 Пеш аз .NET 8 барои ин фабрикаҳо, луғатҳои `Dictionary<string, Func<INotifier>>` менавиштанд ё Autofac-ро пайваст мекарданд.
@@ -542,16 +542,16 @@ var selected = serviceProvider.GetRequiredKeyedService<INotifier>(channel);
 **Options pattern** қисмати конфигуратсияро ба синфи strongly typed мепайвандад:
 
 ```csharp
+builder.Services.AddOptions<SmtpOptions>()
+    .BindConfiguration("Smtp")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();   // fail fast: ҳангоми оғоз меафтем, на ҳангоми фиристодани аввалин email
+
 public sealed class SmtpOptions
 {
     [Required] public string Host { get; set; } = "";
     [Range(1, 65535)] public int Port { get; set; } = 587;
 }
-
-builder.Services.AddOptions<SmtpOptions>()
-    .BindConfiguration("Smtp")
-    .ValidateDataAnnotations()
-    .ValidateOnStart();   // fail fast: ҳангоми оғоз меафтем, на ҳангоми фиристодани аввалин email
 ```
 
 | Интерфейс | Lifetime | Тағйироти конфигуратсияро мебинад | Дар куҷо истифода бурдан |
@@ -594,6 +594,9 @@ Result filters         -> пеш ва пас аз иҷрои IActionResult
 ```
 
 ```csharp
+builder.Services.AddScoped<LogArgumentsFilter>();
+// [ServiceFilter(typeof(LogArgumentsFilter))] дар контроллер ё action
+
 public sealed class LogArgumentsFilter(ILogger<LogArgumentsFilter> logger) : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -608,9 +611,6 @@ public sealed class LogArgumentsFilter(ILogger<LogArgumentsFilter> logger) : IAs
         await next();   // иҷрои action
     }
 }
-
-builder.Services.AddScoped<LogArgumentsFilter>();
-// [ServiceFilter(typeof(LogArgumentsFilter))] дар контроллер ё action
 ```
 
 Кай чиро интихоб кардан:
@@ -639,6 +639,10 @@ builder.Services.AddScoped<LogArgumentsFilter>();
 Ҳадаф — **формати ягонаи хатоҳо** ва набудани ифшои ҷузъиёт (stack trace) ба берун. Дар .NET 8+ роҳи стандартӣ — `IExceptionHandler` ва ProblemDetails:
 
 ```csharp
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+app.UseExceptionHandler();   // дар худи аввали pipeline
+
 public sealed class GlobalExceptionHandler(
     ILogger<GlobalExceptionHandler> logger,
     IProblemDetailsService problemDetails) : IExceptionHandler
@@ -665,10 +669,6 @@ public sealed class GlobalExceptionHandler(
         });
     }
 }
-
-builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-app.UseExceptionHandler();   // дар худи аввали pipeline
 ```
 
 **ProblemDetails** (RFC 9457, пештар RFC 7807) — формати стандартии JSON барои хатоҳои HTTP API: `type`, `title`, `status`, `detail`, `instance` ва васеъкуниҳо (масалан, `traceId`). Клиентҳо ҳамаи хатоҳоро якхела таҳлил мекунанд; якҷоя бо `UseStatusCodePages()` ҷавобҳои холии 4xx/5xx низ ба ҳамин формат оварда мешаванд.
@@ -747,6 +747,8 @@ public static partial class Log
 `IHostedService` — интерфейс бо методҳои `StartAsync`/`StopAsync`, ки хост онҳоро ҳангоми оғоз ва қатъи барнома даъват мекунад. `BackgroundService` — синфи асосӣ болои он барои сиклҳои дарозмуддат: шумо танҳо `ExecuteAsync(CancellationToken)`-ро амалӣ мекунед.
 
 ```csharp
+builder.Services.AddHostedService<OutboxProcessor>();
+
 public sealed class OutboxProcessor(
     IServiceScopeFactory scopeFactory,
     ILogger<OutboxProcessor> logger) : BackgroundService
@@ -762,20 +764,18 @@ public sealed class OutboxProcessor(
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 await PublishPendingMessagesAsync(db, stoppingToken);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
                 logger.LogError(ex, "Outbox iteration failed");          // сиклро намеафтонем
             }
         }
     }
 }
-
-builder.Services.AddHostedService<OutboxProcessor>();
 ```
 
 Он чӣ дар сатҳи senior донистан муҳим аст:
 - **Hosted services — singleton-ҳо мебошанд**: вобастагиҳои scoped (`DbContext`)-ро танҳо тавассути `IServiceScopeFactory` мегиранд, барои ҳар давр як scope.
-- **Истиснои коркарднашуда** дар `ExecuteAsync` аз .NET 6 сар карда **тамоми хостро қатъ мекунад** (`BackgroundServiceExceptionBehavior.StopHost`); пештар сервис хомӯшона мемурд. Бинобар ин try/catch дар дохили сикл ҳатмист.
+- **Истиснои коркарднашуда** дар `ExecuteAsync` аз .NET 6 сар карда **тамоми хостро қатъ мекунад** (`BackgroundServiceExceptionBehavior.StopHost`); пештар сервис хомӯшона мемурд. Бинобар ин try/catch дар дохили сикл ҳатмист; аз рӯи `when (!stoppingToken.IsCancellationRequested)` филтр кунед, на аз рӯи навъи истисно: timeout-и `HttpClient` `TaskCanceledException` (вориси `OperationCanceledException`) мепартояд, ки аз сикл берун мебарояд ва хостро қатъ мекунад.
 - **Оғоз**: дар .NET 8/9 қисми синхронии `ExecuteAsync` то аввалин `await` дар ҷараёни оғоз иҷро мешавад ва оғози барномаро бозмедорад (дар .NET 10 ин рафтор тағйир ёфт). Ибтидосозии вазнинро асинхронӣ кунед.
 - **Graceful shutdown**: ҳангоми SIGTERM `stoppingToken` фаъол мешавад ва хост на зиёдтар аз `HostOptions.ShutdownTimeout` (ба таври пешфарз 30 сония) интизор мешавад — онро бо `terminationGracePeriodSeconds` дар Kubernetes мувофиқ мекунанд. Кори нотамом қатъ карда мешавад, бинобар ин коркард бояд idempotent бошад.
 - **Якчанд реплика**: сервис дар ҳар нусха оғоз мешавад. Барои вазифаҳои «танҳо як иҷрокунанда» distributed lock ё leader election, `SELECT ... FOR UPDATE SKIP LOCKED`, deploy-и алоҳидаи worker ё Quartz.NET дар реҷаи кластерӣ / Hangfire лозим аст.
@@ -904,7 +904,7 @@ app.MapGet("/api/search", Search).RequireRateLimiting("per-user");
 ```csharp
 builder.Services.AddOutputCache(options =>
 {
-    options.AddBasePolicy(b => b.Expire(TimeSpan.FromSeconds(30)));
+    options.DefaultExpirationTimeSpan = TimeSpan.FromSeconds(30);   // барои сиёсатҳое, ки Expire-и худро надоранд
     options.AddPolicy("products", b => b
         .Expire(TimeSpan.FromMinutes(5))
         .SetVaryByQuery("page", "category")
@@ -928,7 +928,7 @@ app.MapPut("/api/products/{id:int}", async (int id, UpdateProduct command,
 Имкониятҳои output caching: беэътиборкунӣ аз рӯи **тегҳо**; vary by query, header ё route; **муҳофизат аз cache stampede** (ҳангоми набудани сабт дар кэш ҷавобро танҳо як дархост месозад, боқимонда интизор мешаванд); дастгирии `ETag` ва ҷавоби 304.
 
 Домҳои пинҳон:
-- Ба таври пешфарз танҳо `GET`/`HEAD` бо коди 200 кэш мешаванд, дархостҳои аутентификатсияшуда ва ҷавобҳое, ки cookies мегузоранд, **кэш намешаванд**. Агар ин қоидаро суст кунед, ҳатман кэшро аз рӯи корбар ё tenant ҷудо (vary) кунед — вагарна клиент маълумоти шахси дигарро мебинад.
+- Ба таври пешфарз танҳо `GET`/`HEAD` бо коди 200 кэш мешаванд, дархостҳои аутентификатсияшуда ва ҷавобҳое, ки cookies мегузоранд, **кэш намешаванд**. Агар ин қоидаро суст кунед, ҳатман кэшро аз рӯи корбар ё tenant ҷудо (vary) кунед — вагарна клиент маълумоти шахси дигарро мебинад. `AddBasePolicy` ба **ҳамаи** endpoint-ҳо татбиқ мешавад, на танҳо ба онҳое, ки `CacheOutput()` доранд, бинобар ин сиёсати асосӣ бо `Expire` кэшкунии ҳамаи чунин ҷавобҳои GET-ро бесадо фаъол мекунад.
 - Ба таври пешфарз кэш дар хотираи раванд зиндагӣ мекунад: бо якчанд реплика беэътиборкунӣ аз рӯи тег танҳо ба як нусха таъсир мерасонад. Барои мувофиқат store-и умумӣ лозим аст — Redis (`AddStackExchangeRedisOutputCache`, .NET 8+).
 - Кэши ҷавоб ≠ кэши маълумот: барои объектҳо `IMemoryCache`, `IDistributedCache` ё `HybridCache` (.NET 9: L1 + L2 ва муҳофизат аз stampede)-ро истифода мебаранд.
 

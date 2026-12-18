@@ -61,6 +61,9 @@
 - **Полиморфизм** — код работает с базовым типом, а конкретное поведение определяется реальным типом объекта во время выполнения.
 
 ```csharp
+Shape[] shapes = [new Circle(1), new Circle(2)];
+double total = shapes.Sum(s => s.Area());   // вызывающий код не знает конкретных типов
+
 public abstract class Shape                 // абстракция: «у фигуры есть площадь»
 {
     public abstract double Area();
@@ -74,9 +77,6 @@ public sealed class Circle : Shape          // наследование
 
     public override double Area() => Math.PI * _radius * _radius; // полиморфизм
 }
-
-Shape[] shapes = [new Circle(1), new Circle(2)];
-double total = shapes.Sum(s => s.Area());   // вызывающий код не знает конкретных типов
 ```
 
 Частый уточняющий вопрос — **абстракция vs инкапсуляция**. Абстракция отвечает на вопрос *что* объект делает (какой контракт показать наружу — уровень дизайна). Инкапсуляция — *как* скрыть реализацию и защитить состояние (уровень реализации: `private`, свойства, проверки). Они не конкурируют, а дополняют друг друга.
@@ -158,6 +158,11 @@ public record Transaction(decimal Amount, DateTime At);
 Порядок инициализации — частая ловушка на интервью:
 
 ```csharp
+new Derived();
+// Derived field initializer
+// Base ctor
+// Derived ctor
+
 class Base
 {
     public Base() => Console.WriteLine("Base ctor");
@@ -170,11 +175,6 @@ class Derived : Base
 
     private static string Log(string s) { Console.WriteLine(s); return s; }
 }
-
-new Derived();
-// Derived field initializer
-// Base ctor
-// Derived ctor
 ```
 
 Сначала выполняются **инициализаторы полей наследника**, затем конструктор базового класса (вместе с его инициализаторами полей), и только потом тело конструктора наследника. В Java порядок другой: инициализаторы полей наследника выполняются после `super()`.
@@ -214,12 +214,15 @@ static T Max<T>(T a, T b) where T : IComparable<T> => a.CompareTo(b) >= 0 ? a : 
 Классическая ловушка: перегрузка выбирается по **статическому** типу, а не по реальному:
 
 ```csharp
-static void Print(object o) => Console.WriteLine("object");
-static void Print(string s) => Console.WriteLine("string");
-
 object x = "hello";
-Print(x);            // "object" — компилятор видит только тип object
-Print((dynamic)x);   // "string" — выбор перегрузки перенесён в рантайм
+Printer.Print(x);            // "object" — компилятор видит только тип object
+Printer.Print((dynamic)x);   // "string" — выбор перегрузки перенесён в рантайм
+
+static class Printer
+{
+    public static void Print(object o) => Console.WriteLine("object");
+    public static void Print(string s) => Console.WriteLine("string");
+}
 ```
 
 Поэтому перегрузка (overloading) и переопределение (overriding) — разные механизмы: первое решается при компиляции, второе — через таблицу виртуальных методов при выполнении. Полиморфизм — основа OCP: новое поведение добавляется новым классом, а не проверками `if (obj is X)` по всему коду.
@@ -254,6 +257,10 @@ Print((dynamic)x);   // "string" — выбор перегрузки перен�
 **Default interface methods** (C# 8, только .NET Core 3.0+) позволяют добавить метод в интерфейс, не сломав существующие реализации:
 
 ```csharp
+var email = new EmailNotifier();
+// email.SendMany(["a"]);                  // CS1061: у класса нет такого метода
+((INotifier)email).SendMany(["a", "b"]);   // работает только через интерфейс
+
 public interface INotifier
 {
     void Send(string message);
@@ -268,10 +275,6 @@ public class EmailNotifier : INotifier
 {
     public void Send(string message) { /* SMTP */ }
 }
-
-var email = new EmailNotifier();
-// email.SendMany(["a"]);                  // CS1061: у класса нет такого метода
-((INotifier)email).SendMany(["a", "b"]);   // работает только через интерфейс
 ```
 
 Подвох: DIM **не наследуется классом** — метод доступен только через ссылку на интерфейс. Состояние экземпляра интерфейс хранить по-прежнему не может, поэтому полностью заменить абстрактный класс он не способен.
@@ -292,6 +295,11 @@ var email = new EmailNotifier();
 <summary><b>Показать ответ</b></summary>
 
 ```csharp
+A obj = new B();
+Console.WriteLine(obj.Who());        // B
+Console.WriteLine(obj.Name());       // A
+Console.WriteLine(((B)obj).Name());  // B
+
 class A
 {
     public virtual string Who() => "A";
@@ -303,16 +311,11 @@ class B : A
     public override string Who() => "B";
     public new string Name() => "B";
 }
-
-A obj = new B();
-Console.WriteLine(obj.Who());        // B
-Console.WriteLine(obj.Name());       // A
-Console.WriteLine(((B)obj).Name());  // B
 ```
 
 - **`virtual`** разрешает наследникам переопределить метод. **`override`** записывает новую реализацию в тот же слот таблицы виртуальных методов, поэтому вызов через ссылку базового типа попадает в реализацию наследника — решает **реальный тип объекта**.
 - **`new`** — **сокрытие (hiding)**: в наследнике появляется *другой* метод с тем же именем, никак не связанный с базовым. Какой вызвать, решает **статический тип ссылки** при компиляции. Полиморфизм ломается.
-- Если не указать ни `override`, ни `new`, компилятор выдаст предупреждение **CS0108** и поведёт себя как с `new`.
+- Если не указать ни `override`, ни `new`, компилятор выдаст предупреждение **CS0114** (для виртуального базового метода; **CS0108**, если базовый метод не виртуальный) и поведёт себя как с `new`.
 
 Дополнительно:
 - `abstract`-методы неявно виртуальные; невиртуальные и `static`-методы переопределить нельзя.
@@ -487,6 +490,13 @@ public class DiscountCalculator(IEnumerable<IDiscountRule> rules)
 Классический пример:
 
 ```csharp
+void Resize(Rectangle r)
+{
+    r.Width = 5;
+    r.Height = 4;
+    Console.WriteLine(r.Area);    // Rectangle: 20, Square: 16 — ожидание клиента нарушено
+}
+
 public class Rectangle
 {
     public virtual int Width { get; set; }
@@ -498,13 +508,6 @@ public class Square : Rectangle   // «квадрат — это прямоуг�
 {
     public override int Width  { set { base.Width = base.Height = value; } }
     public override int Height { set { base.Width = base.Height = value; } }
-}
-
-void Resize(Rectangle r)
-{
-    r.Width = 5;
-    r.Height = 4;
-    Console.WriteLine(r.Area);    // Rectangle: 20, Square: 16 — ожидание клиента нарушено
 }
 ```
 
@@ -619,7 +622,7 @@ public class OrderService(IOrderRepository repository, INotifier notifier)
 
 // Infrastructure реализует; связывание — в composition root (Program.cs)
 public class SqlOrderRepository(AppDbContext db) : IOrderRepository { /* ... */ }
-builder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();
+// builder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();   // Program.cs
 ```
 
 **DIP vs DI vs IoC:**
@@ -654,11 +657,10 @@ DI возможен без DIP (внедряем конкретный класс
 - **Комбинаторный взрыв** — каждое сочетание возможностей требует отдельного класса.
 
 ```csharp
-// ❌ Наследование: каждая комбинация возможностей — новый класс
-class CachedSqlRepository : SqlRepository { }
-class LoggedCachedSqlRepository : CachedSqlRepository { }  // а логирование без кэша?
-
 // ✅ Композиция: возможности собираются как конструктор (паттерн Decorator)
+IProductRepository repo = new LoggingProductRepository(
+    new CachedProductRepository(new SqlProductRepository(), cache), logger);
+
 public interface IProductRepository { Task<Product?> GetAsync(int id); }
 
 public class SqlProductRepository : IProductRepository { /* ... */ }
@@ -666,12 +668,21 @@ public class SqlProductRepository : IProductRepository { /* ... */ }
 public class CachedProductRepository(IProductRepository inner, IMemoryCache cache)
     : IProductRepository
 {
-    public Task<Product?> GetAsync(int id) =>
-        cache.GetOrCreateAsync($"product:{id}", _ => inner.GetAsync(id));
+    public async Task<Product?> GetAsync(int id)
+    {
+        if (cache.TryGetValue($"product:{id}", out Product? cached))
+            return cached;
+
+        var product = await inner.GetAsync(id);
+        if (product is not null)   // не кэшируем «не найдено»
+            cache.Set($"product:{id}", product, TimeSpan.FromMinutes(5));   // TTL: данные не устаревают навсегда
+        return product;
+    }
 }
 
-IProductRepository repo = new LoggingProductRepository(
-    new CachedProductRepository(new SqlProductRepository(), cache), logger);
+// ❌ Наследование: каждая комбинация возможностей — новый класс
+class CachedSqlRepository : SqlRepository { }
+class LoggedCachedSqlRepository : CachedSqlRepository { }  // а логирование без кэша?
 ```
 
 Композиция — black-box reuse: объект использует другой только через публичный контракт, части можно заменять, тестировать по отдельности и комбинировать в любом порядке.
@@ -741,7 +752,7 @@ public sealed class Money { /* ... */ }
 Виртуальный вызов `shape.Area()` в .NET 9 (x64, Linux) компилируется так:
 
 ```asm
-mov  rax, qword ptr [rdi]        ; MethodTable* из заголовка объекта
+mov  rax, qword ptr [rdi]        ; MethodTable* — первое поле объекта (заголовок лежит перед ним)
 mov  rax, qword ptr [rax+0x40]   ; блок слотов vtable
 call [rax+0x20]                  ; косвенный вызов метода из слота
 ```
@@ -990,16 +1001,16 @@ SOLID — набор эвристик, а не законы. Применённ�
 **Expression problem** — сильный аргумент на интервью: ООП-полиморфизм упрощает добавление новых **типов**, но каждая новая **операция** требует правки всех классов. С pattern matching — наоборот. Для закрытого набора типов с часто добавляемыми операциями проще так:
 
 ```csharp
-public abstract record Shape;
-public sealed record Circle(double R) : Shape;
-public sealed record Rect(double W, double H) : Shape;
-
 static double Area(Shape s) => s switch
 {
     Circle c => Math.PI * c.R * c.R,
     Rect r   => r.W * r.H,
     _        => throw new UnreachableException()
 };
+
+public abstract record Shape;
+public sealed record Circle(double R) : Shape;
+public sealed record Rect(double W, double H) : Shape;
 ```
 
 Выбор зависит от того, какая ось изменений реально активна в вашем домене.

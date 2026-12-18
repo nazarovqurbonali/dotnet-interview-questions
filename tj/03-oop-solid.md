@@ -61,6 +61,9 @@
 - **Полиморфизм** — код бо навъи асосӣ кор мекунад, вале рафтори мушаххас аз рӯи навъи воқеии объект ҳангоми иҷро муайян мешавад.
 
 ```csharp
+Shape[] shapes = [new Circle(1), new Circle(2)];
+double total = shapes.Sum(s => s.Area());   // коди даъваткунанда навъҳои мушаххасро намедонад
+
 public abstract class Shape                 // абстраксия: «шакл масоҳат дорад»
 {
     public abstract double Area();
@@ -74,9 +77,6 @@ public sealed class Circle : Shape          // меросгирӣ
 
     public override double Area() => Math.PI * _radius * _radius; // полиморфизм
 }
-
-Shape[] shapes = [new Circle(1), new Circle(2)];
-double total = shapes.Sum(s => s.Area());   // коди даъваткунанда навъҳои мушаххасро намедонад
 ```
 
 Саволи маъмули иловагӣ — **абстраксия ва инкапсулятсия**. Абстраксия ба саволи *объект чӣ кор мекунад* ҷавоб медиҳад (кадом шартномаро ба берун нишон додан — сатҳи тарроҳӣ). Инкапсулятсия — *чӣ тавр* татбиқро пинҳон кардан ва ҳолатро ҳифз намудан (сатҳи татбиқ: `private`, property-ҳо, санҷишҳо). Онҳо рақиб нестанд, балки якдигарро пурра мекунанд.
@@ -158,6 +158,11 @@ public record Transaction(decimal Amount, DateTime At);
 Тартиби инитсиализатсия — доми маъмул дар мусоҳиба:
 
 ```csharp
+new Derived();
+// Derived field initializer
+// Base ctor
+// Derived ctor
+
 class Base
 {
     public Base() => Console.WriteLine("Base ctor");
@@ -170,11 +175,6 @@ class Derived : Base
 
     private static string Log(string s) { Console.WriteLine(s); return s; }
 }
-
-new Derived();
-// Derived field initializer
-// Base ctor
-// Derived ctor
 ```
 
 Аввал **инитсиализаторҳои майдонҳои класси ворис** иҷро мешаванд, сипас конструктори класси асосӣ (якҷоя бо инитсиализаторҳои майдонҳои худаш) ва танҳо баъд бадани конструктори ворис. Дар Java тартиб дигар аст: инитсиализаторҳои майдонҳои ворис баъд аз `super()` иҷро мешаванд.
@@ -214,12 +214,15 @@ static T Max<T>(T a, T b) where T : IComparable<T> => a.CompareTo(b) >= 0 ? a : 
 Доми классикӣ: overload аз рӯи навъи **статикӣ** интихоб мешавад, на аз рӯи навъи воқеӣ:
 
 ```csharp
-static void Print(object o) => Console.WriteLine("object");
-static void Print(string s) => Console.WriteLine("string");
-
 object x = "hello";
-Print(x);            // "object" — компилятор танҳо навъи object-ро мебинад
-Print((dynamic)x);   // "string" — интихоби overload ба вақти иҷро гузаронида шуд
+Printer.Print(x);            // "object" — компилятор танҳо навъи object-ро мебинад
+Printer.Print((dynamic)x);   // "string" — интихоби overload ба вақти иҷро гузаронида шуд
+
+static class Printer
+{
+    public static void Print(object o) => Console.WriteLine("object");
+    public static void Print(string s) => Console.WriteLine("string");
+}
 ```
 
 Бинобар ин overloading ва overriding механизмҳои гуногунанд: якумӣ ҳангоми компилятсия ҳал мешавад, дуюмӣ — тавассути ҷадвали методҳои виртуалӣ ҳангоми иҷро. Полиморфизм асоси OCP аст: рафтори нав бо класси нав илова мешавад, на бо санҷишҳои `if (obj is X)` дар тамоми код.
@@ -254,6 +257,10 @@ Print((dynamic)x);   // "string" — интихоби overload ба вақти �
 **Default interface methods** (C# 8, танҳо .NET Core 3.0+) имкон медиҳанд, ки ба интерфейс метод илова кунем ва татбиқҳои мавҷударо нашиканем:
 
 ```csharp
+var email = new EmailNotifier();
+// email.SendMany(["a"]);                  // CS1061: класс чунин метод надорад
+((INotifier)email).SendMany(["a", "b"]);   // танҳо тавассути интерфейс кор мекунад
+
 public interface INotifier
 {
     void Send(string message);
@@ -268,10 +275,6 @@ public class EmailNotifier : INotifier
 {
     public void Send(string message) { /* SMTP */ }
 }
-
-var email = new EmailNotifier();
-// email.SendMany(["a"]);                  // CS1061: класс чунин метод надорад
-((INotifier)email).SendMany(["a", "b"]);   // танҳо тавассути интерфейс кор мекунад
 ```
 
 Доми пинҳонӣ: DIM **аз ҷониби класс мерос гирифта намешавад** — метод танҳо тавассути истинод ба интерфейс дастрас аст. Интерфейс то ҳол ҳолати объектро нигоҳ дошта наметавонад, бинобар ин класси абстрактиро пурра иваз карда наметавонад.
@@ -292,6 +295,11 @@ var email = new EmailNotifier();
 <summary><b>Ҷавобро нишон додан</b></summary>
 
 ```csharp
+A obj = new B();
+Console.WriteLine(obj.Who());        // B
+Console.WriteLine(obj.Name());       // A
+Console.WriteLine(((B)obj).Name());  // B
+
 class A
 {
     public virtual string Who() => "A";
@@ -303,16 +311,11 @@ class B : A
     public override string Who() => "B";
     public new string Name() => "B";
 }
-
-A obj = new B();
-Console.WriteLine(obj.Who());        // B
-Console.WriteLine(obj.Name());       // A
-Console.WriteLine(((B)obj).Name());  // B
 ```
 
 - **`virtual`** ба ворисон иҷозат медиҳад, ки методро аз нав муайян кунанд. **`override`** татбиқи навро ба ҳамон слоти ҷадвали методҳои виртуалӣ менависад, бинобар ин даъват тавассути истиноди навъи асосӣ ба татбиқи ворис мерасад — **навъи воқеии объект** ҳал мекунад.
 - **`new`** — **пинҳонкунӣ (hiding)**: дар ворис методи *дигар* бо ҳамон ном пайдо мешавад, ки ба методи асосӣ ҳеҷ алоқа надорад. Кадомаш даъват шавад, онро **навъи статикии истинод** ҳангоми компилятсия муайян мекунад. Полиморфизм вайрон мешавад.
-- Агар на `override` ва на `new` нишон дода шавад, компилятор огоҳии **CS0108** медиҳад ва мисли `new` рафтор мекунад.
+- Агар на `override` ва на `new` нишон дода шавад, компилятор огоҳии **CS0114** (барои методи виртуалии асосӣ; **CS0108**, агар методи асосӣ виртуалӣ набошад) медиҳад ва мисли `new` рафтор мекунад.
 
 Илова бар ин:
 - Методҳои `abstract` ба таври ғайримустақим виртуалӣ мебошанд; методҳои ғайривиртуалӣ ва `static`-ро аз нав муайян кардан мумкин нест.
@@ -487,6 +490,13 @@ public class DiscountCalculator(IEnumerable<IDiscountRule> rules)
 Мисоли классикӣ:
 
 ```csharp
+void Resize(Rectangle r)
+{
+    r.Width = 5;
+    r.Height = 4;
+    Console.WriteLine(r.Area);    // Rectangle: 20, Square: 16 — интизории мизоҷ вайрон шуд
+}
+
 public class Rectangle
 {
     public virtual int Width { get; set; }
@@ -498,13 +508,6 @@ public class Square : Rectangle   // аз рӯи геометрия «квадр
 {
     public override int Width  { set { base.Width = base.Height = value; } }
     public override int Height { set { base.Width = base.Height = value; } }
-}
-
-void Resize(Rectangle r)
-{
-    r.Width = 5;
-    r.Height = 4;
-    Console.WriteLine(r.Area);    // Rectangle: 20, Square: 16 — интизории мизоҷ вайрон шуд
 }
 ```
 
@@ -619,7 +622,7 @@ public class OrderService(IOrderRepository repository, INotifier notifier)
 
 // Infrastructure татбиқ мекунад; пайвастан — дар composition root (Program.cs)
 public class SqlOrderRepository(AppDbContext db) : IOrderRepository { /* ... */ }
-builder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();
+// builder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();   // Program.cs
 ```
 
 **DIP, DI ва IoC:**
@@ -654,11 +657,10 @@ DI бе DIP имконпазир аст (класси мушаххасро во�
 - **Таркиши комбинаторӣ** — ҳар омезиши имкониятҳо класси алоҳида талаб мекунад.
 
 ```csharp
-// ❌ Меросгирӣ: ҳар омезиши имкониятҳо — класси нав
-class CachedSqlRepository : SqlRepository { }
-class LoggedCachedSqlRepository : CachedSqlRepository { }  // пас логгиронӣ бе кэш чӣ?
-
 // ✅ Композитсия: имкониятҳо мисли қисмҳои лего ҷамъ мешаванд (паттерни Decorator)
+IProductRepository repo = new LoggingProductRepository(
+    new CachedProductRepository(new SqlProductRepository(), cache), logger);
+
 public interface IProductRepository { Task<Product?> GetAsync(int id); }
 
 public class SqlProductRepository : IProductRepository { /* ... */ }
@@ -666,12 +668,21 @@ public class SqlProductRepository : IProductRepository { /* ... */ }
 public class CachedProductRepository(IProductRepository inner, IMemoryCache cache)
     : IProductRepository
 {
-    public Task<Product?> GetAsync(int id) =>
-        cache.GetOrCreateAsync($"product:{id}", _ => inner.GetAsync(id));
+    public async Task<Product?> GetAsync(int id)
+    {
+        if (cache.TryGetValue($"product:{id}", out Product? cached))
+            return cached;
+
+        var product = await inner.GetAsync(id);
+        if (product is not null)   // «ёфт нашуд»-ро кэш намекунем
+            cache.Set($"product:{id}", product, TimeSpan.FromMinutes(5));   // TTL: маълумот то абад кӯҳна намемонад
+        return product;
+    }
 }
 
-IProductRepository repo = new LoggingProductRepository(
-    new CachedProductRepository(new SqlProductRepository(), cache), logger);
+// ❌ Меросгирӣ: ҳар омезиши имкониятҳо — класси нав
+class CachedSqlRepository : SqlRepository { }
+class LoggedCachedSqlRepository : CachedSqlRepository { }  // пас логгиронӣ бе кэш чӣ?
 ```
 
 Композитсия — black-box reuse: объект дигареро танҳо тавассути шартномаи ошкорои он истифода мебарад; қисмҳоро иваз кардан, алоҳида тест кардан ва бо ҳар тартиб омехта кардан мумкин аст.
@@ -741,7 +752,7 @@ public sealed class Money { /* ... */ }
 Даъвати виртуалии `shape.Area()` дар .NET 9 (x64, Linux) чунин компилятсия мешавад:
 
 ```asm
-mov  rax, qword ptr [rdi]        ; MethodTable* аз сарлавҳаи объект
+mov  rax, qword ptr [rdi]        ; MethodTable* — майдони аввали объект (сарлавҳа пеш аз он ҷойгир аст)
 mov  rax, qword ptr [rax+0x40]   ; блоки слотҳои vtable
 call [rax+0x20]                  ; даъвати ғайримустақими метод аз слот
 ```
@@ -990,16 +1001,16 @@ SOLID маҷмӯи эвристикаҳост, на қонунҳо. Агар м�
 **Expression problem** — далели қавӣ дар мусоҳиба: полиморфизми ООП илова кардани **навъҳои** навро осон мекунад, вале ҳар **амалиёти** нав ислоҳи ҳамаи классҳоро талаб мекунад. Бо pattern matching — баръакс. Барои маҷмӯи пӯшидаи навъҳо, ки ба он амалиётҳо зуд-зуд илова мешаванд, чунин роҳ соддатар аст:
 
 ```csharp
-public abstract record Shape;
-public sealed record Circle(double R) : Shape;
-public sealed record Rect(double W, double H) : Shape;
-
 static double Area(Shape s) => s switch
 {
     Circle c => Math.PI * c.R * c.R,
     Rect r   => r.W * r.H,
     _        => throw new UnreachableException()
 };
+
+public abstract record Shape;
+public sealed record Circle(double R) : Shape;
+public sealed record Rect(double W, double H) : Shape;
 ```
 
 Интихоб аз он вобаста аст, ки кадом самти тағйирот дар домени шумо воқеан фаъол аст.

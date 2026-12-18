@@ -78,7 +78,7 @@ app.MapGet("/health", () => "ok").AllowAnonymous();
 Typical mistakes:
 - `UseAuthorization()` before `UseAuthentication()` — at the authorization stage the user is always anonymous.
 - Assuming `[Authorize]` checks access to a **specific resource**. It only checks "authenticated / role / policy"; whether the order belongs to the user must be checked separately.
-- An API with cookie authentication returns a **302 to the login page** instead of 401 by default — this has to be overridden.
+- Before .NET 10, an API with cookie authentication returns a **302 to the login page** instead of 401 by default — this had to be overridden (`OnRedirectToLogin`). Since .NET 10, cookie auth returns 401/403 for known API endpoints (`[ApiController]`, Minimal APIs working with JSON, SignalR); other endpoints still get a redirect.
 
 Sometimes a **404** is deliberately returned instead of 403 so as not to reveal that the resource exists at all.
 
@@ -151,10 +151,15 @@ string hash = hasher.HashPassword(user, password);          // the string contai
 var result = hasher.VerifyHashedPassword(user, hash, attempt);
 // Success / Failed / SuccessRehashNeeded — recompute the hash on login if the parameters are outdated
 
-// By hand
+// By hand. Registration: a new random salt
 byte[] salt = RandomNumberGenerator.GetBytes(16);
 byte[] key = Rfc2898DeriveBytes.Pbkdf2(password, salt, 600_000, HashAlgorithmName.SHA256, 32);
-bool ok = CryptographicOperations.FixedTimeEquals(key, storedKey);   // constant-time comparison
+// store salt, the iteration count (600_000) and key in the user record
+
+// Verification: the STORED salt and iterations, never a new salt
+byte[] attemptKey = Rfc2898DeriveBytes.Pbkdf2(attempt, stored.Salt, stored.Iterations,
+                                              HashAlgorithmName.SHA256, 32);
+bool ok = CryptographicOperations.FixedTimeEquals(attemptKey, stored.Key);   // constant-time comparison
 ```
 
 Typical mistakes: a homemade "algorithm" like `SHA256(password + "secret")`; one salt for everyone; comparing hashes with `==` or `SequenceEqual` (timing attack); `Random` instead of `RandomNumberGenerator`; too few iterations.
@@ -256,7 +261,7 @@ A mistake is relying on input filtering ("we'll strip `<script>`"): there are th
 <details>
 <summary><b>Show answer</b></summary>
 
-**Cookie-based.** After login the server issues a cookie, and the browser **automatically** sends it with every request to the domain. In ASP.NET Core the cookie holds the `ClaimsPrincipal` itself, encrypted with Data Protection (or only a session Id if the data lives on the server). Pros: the `HttpOnly` flag (not accessible to JS), sessions are easy to revoke. Cons: vulnerable to **CSRF** (needs SameSite and antiforgery), tied to a domain, inconvenient for mobile clients and service-to-service calls.
+**Cookie-based.** After login the server issues a cookie, and the browser **automatically** sends it with every request to the domain. In ASP.NET Core the cookie holds the `ClaimsPrincipal` itself, encrypted with Data Protection (or only a session Id if the data lives on the server). Pros: the `HttpOnly` flag (not accessible to JS), the browser sends and expires it by itself. Revocation is not free: by default the whole ticket lives in the cookie (stateless, 14 days with sliding expiration), so it is valid until it expires — just like a JWT. Revocation requires server-side sessions (`ITicketStore`), a check in `OnValidatePrincipal`, or Identity's security stamp validation. Cons: vulnerable to **CSRF** (needs SameSite and antiforgery), tied to a domain, inconvenient for mobile clients and service-to-service calls.
 
 **Token-based (usually JWT).** The client stores the token and sends the `Authorization: Bearer <token>` header itself. Pros: stateless — any service verifies the signature without hitting a database; suits mobile apps, microservices, multiple domains; CSRF is not a concern — the browser does not attach the header on its own. Cons: a token is hard to **revoke** before it expires; it has to be stored safely somewhere on the client (XSS risk).
 
@@ -430,17 +435,25 @@ Rules for refresh tokens:
 
 ```csharp
 var hash = Sha256(request.RefreshToken);
-var stored = await db.RefreshTokens.SingleOrDefaultAsync(t => t.Hash == hash, ct);
+var stored = await db.RefreshTokens.AsNoTracking()
+    .SingleOrDefaultAsync(t => t.Hash == hash, ct);
 if (stored is null || stored.ExpiresAt < now) return Results.Unauthorized();
-if (stored.UsedAt is not null)                        // reuse → the token was stolen
+
+// Atomic claim: of two parallel requests only one turns UsedAt from null into now
+int claimed = await db.RefreshTokens
+    .Where(t => t.Id == stored.Id && t.UsedAt == null && t.Family.RevokedAt == null)
+    .ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, now), ct);
+if (claimed == 0)                                     // already used or family revoked → reuse, the token was stolen
 {
-    await RevokeFamilyAsync(stored.FamilyId, ct);
+    await db.RefreshTokenFamilies                     // revoke the whole family
+        .Where(f => f.Id == stored.FamilyId)
+        .ExecuteUpdateAsync(s => s.SetProperty(f => f.RevokedAt, now), ct);
     return Results.Unauthorized();
 }
-stored.UsedAt = now;
-var tokens = IssueTokens(stored.UserId, stored.FamilyId);   // new pair, same family
-await db.SaveChangesAsync(ct);
+var tokens = await IssueTokensAsync(stored.UserId, stored.FamilyId, ct);   // new pair, same family
 ```
+
+A "read, check `UsedAt`, save" sequence is not enough: two parallel requests with the same token both see `UsedAt == null` and get two pairs. So the token is claimed with one conditional `UPDATE`; 0 rows means reuse. Revocation is stored on the family and checked in the same `UPDATE`, so tokens already issued to the thief stop working too.
 
 **How to revoke an access JWT** (a trade-off between statelessness and control):
 - a short lifetime + revoking the refresh token — the most common option;
@@ -518,6 +531,8 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddSingleton<IAuthorizationHandler, MinimumAgeHandler>();
 
+app.MapGet("/reports", () => "...").RequireAuthorization("FinanceOnly");
+
 public sealed record MinimumAgeRequirement(int Age) : IAuthorizationRequirement;
 
 public sealed class MinimumAgeHandler : AuthorizationHandler<MinimumAgeRequirement>
@@ -532,8 +547,6 @@ public sealed class MinimumAgeHandler : AuthorizationHandler<MinimumAgeRequireme
         return Task.CompletedTask;   // don't call Fail: another handler may still call Succeed
     }
 }
-
-app.MapGet("/reports", () => "...").RequireAuthorization("FinanceOnly");
 ```
 
 Important details:
@@ -665,7 +678,7 @@ app.MapGet("/orders/{id:int}", async (int id, ClaimsPrincipal user, AppDb db) =>
 Point fixes do not scale — you need a systematic approach:
 - **Deny by default**: a `FallbackPolicy` requires authentication; public endpoints are marked explicitly.
 - **Resource-based authorization**: `IAuthorizationService.AuthorizeAsync(user, order, "CanEdit")` with an `AuthorizationHandler<TRequirement, Order>` — the rule lives in one place instead of an `if` in every controller.
-- **Multi-tenancy**: EF Core **global query filters** (`HasQueryFilter(o => o.TenantId == _tenant.Id)`) hide other tenants' data even when a check is forgotten. Be careful with `IgnoreQueryFilters()` and raw SQL — they bypass the filter.
+- **Multi-tenancy**: EF Core **global query filters** (`HasQueryFilter(o => o.TenantId == _tenant.Id)`) hide other tenants' data even when a check is forgotten. Be careful with `IgnoreQueryFilters()` and with SQL executed outside EF (Dapper, ADO.NET) — they bypass the filter; `FromSql` stays composable, and the filter is applied on top of it.
 - **GUIDs instead of sequential ints** make enumeration harder but are **not** access control.
 - **Mass assignment**: input DTOs without `OwnerId`, `Role`, `TenantId` — otherwise a user can "assign" themselves someone else's object or permissions.
 - Permissions are checked **on the server**: a hidden button in the UI is not protection.
@@ -711,6 +724,7 @@ Checking the URL string does not work: there are `http://2130706433`, `http://[:
 var handler = new SocketsHttpHandler
 {
     AllowAutoRedirect = false,
+    UseProxy = false,   // otherwise ConnectCallback validates the proxy's IP, not the target's
     ConnectCallback = async (ctx, ct) =>
     {
         var addresses = await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host, ct);
@@ -718,8 +732,16 @@ var handler = new SocketsHttpHandler
             throw new HttpRequestException("Destination is not allowed");
 
         var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-        await socket.ConnectAsync(new IPEndPoint(addresses[0], ctx.DnsEndPoint.Port), ct);
-        return new NetworkStream(socket, ownsSocket: true);   // connect to the verified IP
+        try
+        {
+            await socket.ConnectAsync(new IPEndPoint(addresses[0], ctx.DnsEndPoint.Port), ct);
+            return new NetworkStream(socket, ownsSocket: true);   // connect to the verified IP
+        }
+        catch
+        {
+            socket.Dispose();   // on timeout/refusal the socket would leak
+            throw;
+        }
     }
 };
 ```
@@ -841,6 +863,9 @@ Where leaks typically happen in .NET:
 Protection: log **identifiers, not data** (`UserId` instead of email); an explicit field allowlist in HTTP logging; automatic **redaction** based on data classification — `Microsoft.Extensions.Compliance.Redaction` (.NET 8+):
 
 ```csharp
+builder.Logging.EnableRedaction();
+builder.Services.AddRedaction(r => r.SetRedactor<ErasingRedactor>(new DataClassificationSet(Taxonomy.Pii)));
+
 public static class Taxonomy
 {
     public static DataClassification Pii { get; } = new("Shop", "PII");
@@ -848,9 +873,6 @@ public static class Taxonomy
 public sealed class PiiAttribute() : DataClassificationAttribute(Taxonomy.Pii);
 
 public sealed record Customer(Guid Id, [property: Pii] string Email);
-
-builder.Logging.EnableRedaction();
-builder.Services.AddRedaction(r => r.SetRedactor<ErasingRedactor>(new DataClassificationSet(Taxonomy.Pii)));
 
 [LoggerMessage(LogLevel.Information, "Customer registered")]
 static partial void LogRegistered(ILogger logger, [LogProperties] Customer customer);   // Email will be erased

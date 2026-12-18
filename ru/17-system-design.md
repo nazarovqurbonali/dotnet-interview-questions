@@ -241,7 +241,7 @@ app.MapStaticAssets(); // .NET 9+: статика сжата заранее, fin
 | Распределённый | Redis через `IDistributedCache` | ~0,5–1 мс | Общий для всех инстансов; сеть + сериализация |
 | БД | buffer pool, materialized views | — | Горячие страницы данных в RAM СУБД |
 
-В .NET 9+ есть **`HybridCache`**: L1 в памяти + L2 в Redis, защита от cache stampede (на один ключ — один запрос к источнику) и инвалидация по тегам.
+В .NET 9+ есть **`HybridCache`**: L1 в памяти + L2 в Redis, защита от cache stampede (на один ключ — один запрос к источнику, но только в пределах процесса: каждый инстанс всё равно может сходить в источник по разу) и инвалидация по тегам.
 
 ```csharp
 builder.Services.AddOutputCache(o =>
@@ -252,9 +252,9 @@ app.MapGet("/catalog", GetCatalog).CacheOutput("catalog");
 
 app.MapPost("/catalog/items", async (NewItem item, IOutputCacheStore cache, CancellationToken ct) =>
 {
-    // ... сохранить товар в БД
+    var id = await SaveItemAsync(item, ct);     // сохранить товар в БД
     await cache.EvictByTagAsync("catalog", ct); // сбросить закэшированные ответы каталога
-    return Results.NoContent();
+    return Results.Created($"/catalog/items/{id}", item);   // 201 + Location
 });
 ```
 
@@ -384,9 +384,13 @@ public async Task<string> GetRateAsync(string currency)
 builder.Services.AddHttpClient<RatesClient>(c =>
 {
     c.BaseAddress = new Uri("https://rates.example.com/");
-    c.Timeout = TimeSpan.FromSeconds(5);
+    // без c.Timeout: таймауты задаёт resilience-пайплайн
 })
-.AddStandardResilienceHandler(); // retry, circuit breaker, таймауты (Microsoft.Extensions.Http.Resilience)
+.AddStandardResilienceHandler(o =>   // retry, circuit breaker, таймауты (Microsoft.Extensions.Http.Resilience)
+{
+    o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+    o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(5);   // весь вызов, включая ретраи
+});
 
 public sealed class RatesClient(HttpClient http)
 {
@@ -469,6 +473,9 @@ var items = await db.Orders
 **BenchmarkDotNet** решает это: запускает бенчмарк в отдельном процессе в Release, делает pilot и warmup, много итераций, считает статистику (Mean, Error, StdDev, Median), отсекает выбросы и «потребляет» возвращаемые значения против DCE. `[MemoryDiagnoser]` показывает аллокации и сборки Gen0/1/2; можно сравнивать рантаймы (.NET 8 vs .NET 9) и задать базовую линию.
 
 ```csharp
+// Program.cs, запуск: dotnet run -c Release
+BenchmarkRunner.Run<ConcatBenchmarks>();
+
 [MemoryDiagnoser]
 public class ConcatBenchmarks
 {
@@ -495,9 +502,6 @@ public class ConcatBenchmarks
         return sb.ToString();
     }
 }
-
-// Program.cs, запуск: dotnet run -c Release
-BenchmarkRunner.Run<ConcatBenchmarks>();
 ```
 
 **Важно:** микробенчмарк отвечает на вопрос «какой из двух вариантов кода быстрее», а не «почему тормозит API». Для системы нужны профилировщики (`dotnet-trace`, `dotnet-counters`, PerfView, dotTrace/dotMemory) и нагрузочные тесты (k6, NBomber). Порядок: профилировать → найти горячий путь → сравнить варианты бенчмарком → подтвердить нагрузочным тестом.
@@ -528,7 +532,7 @@ BenchmarkRunner.Run<ConcatBenchmarks>();
 | **Leaky bucket** | Очередь, которая «вытекает» с постоянной скоростью | Сглаживает поток на выходе |
 | **Concurrency limiter** | Ограничивает число одновременных запросов, а не частоту | Защищает медленные дорогие операции |
 
-В ASP.NET Core (.NET 7+) всё это встроено:
+В ASP.NET Core (.NET 7+) встроены fixed window, sliding window (счётчик), token bucket и concurrency limiter; sliding log и leaky bucket не встроены (свой `PartitionedRateLimiter` или API gateway):
 
 ```csharp
 builder.Services.AddRateLimiter(o =>
@@ -674,7 +678,7 @@ DROP TABLE events_2025_12;
 
 Вывод: запись тянет один primary, чтению нужны кэш ленты и реплики, а через несколько лет данные потребуют партиционирования по дате или шардинга.
 
-**Подводные камни:** забывают про пик (средняя нагрузка в 3–10 раз ниже пиковой), репликацию и индексы (индексы могут занимать столько же места, сколько данные), путают биты и байты при оценке трафика.
+**Подводные камни:** забывают про пик (пик обычно в 2–5 раз выше среднего), репликацию и индексы (индексы могут занимать столько же места, сколько данные), путают биты и байты при оценке трафика.
 
 **💡 Что проверяет интервьюер:** умеете ли вы быстро превратить требования в цифры, а цифры — в архитектурные решения.
 
@@ -941,18 +945,20 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
         var m = ctx.Message;
         var key = $"{m.NotificationId}:in-app";
 
-        if (!await dedup.TryAcquireAsync(key, TimeSpan.FromDays(1)))   // Redis: SET key 1 NX EX
-            return;                                                   // дубль от at-least-once брокера
+        if (await dedup.IsDoneAsync(key))                                // Redis: EXISTS done:key
+            return;                                                      // уже отправлено: дубль от at-least-once брокера
+        if (!await dedup.TryAcquireAsync(key, TimeSpan.FromMinutes(1)))  // Redis: SET lock:key 1 NX EX 60 — короткая аренда на время обработки
+            throw new ConcurrentProcessingException(key);                // идёт другая попытка: повторить позже
 
-        try
+        try   // MassTransit повторит, затем отправит в DLQ
         {
             await hub.Clients.User(m.UserId).SendAsync("notification",
                 new { m.NotificationId, m.Title, m.Body }, ctx.CancellationToken);
+            await dedup.MarkDoneAsync(key, TimeSpan.FromDays(1));        // Redis: SET done:key 1 EX 86400 — "done" — только после успешной отправки
         }
-        catch
+        finally
         {
-            await dedup.ReleaseAsync(key);   // разрешить повторную доставку при ретрае
-            throw;                           // MassTransit повторит, затем отправит в DLQ
+            await dedup.ReleaseAsync(key);                               // освободить аренду; после падения она истечёт сама
         }
     }
 }
@@ -986,13 +992,13 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
 - `GET /api/orders/{id}` — статус (клиент опрашивает или получает push через SignalR)
 - `POST /webhooks/psp` — события от PSP (проверка подписи, идемпотентность по `event.id`)
 
-**4. Модель данных.** `orders (id, customer_id, status, total, version)`, `order_items`, `payments (id, order_id, psp_payment_id, status, amount)`, `idempotency_keys (key PK, request_hash, status_code, response_json, created_at)`, `outbox (id, type, payload, processed_at)`, `inventory (sku, available, reserved)`.
+**4. Модель данных.** `orders (id, customer_id, status, total, version)`, `order_items`, `payments (id, order_id, psp_payment_id, status, amount)`, `idempotency_keys (customer_id, key, request_hash, status_code, response_json, created_at; PK (customer_id, key))`, `outbox (id, type, payload, processed_at)`, `inventory (sku, available, reserved)`.
 
 **5. High-level.** Клиент → API gateway → **Order Service** → PostgreSQL (заказ + outbox в одной транзакции) → outbox relay → брокер → **сага-оркестратор** (MassTransit state machine) → Inventory Service (резерв) → Payment Service (списание через PSP) → подтверждение → Notification. Компенсации: оплата не прошла → снять резерв и отменить заказ; резерв сорвался после оплаты → refund.
 
 **6. Deep dive: идемпотентность на каждом шаге.** Повторы неизбежны: таймауты, ретраи HTTP-клиента и брокера, двойной клик. Поэтому:
 1. **Клиент** генерирует `Idempotency-Key` на одну логическую операцию и переиспользует его при всех повторах.
-2. **Сервер** хранит ключ (уникальный в рамках клиента), хэш запроса и *ответ*. Повтор с тем же ключом → тот же сохранённый ответ; тот же ключ с другим телом → `422`; параллельный дубль → `409`. Ключ, заказ и событие outbox сохраняются **одной транзакцией** — иначе возможен заказ без ключа или ключ без заказа. TTL ключей — 24–72 часа.
+2. **Сервер** хранит ключ (уникальный в рамках клиента: составной PK `(customer_id, key)`, и поиск всегда фильтруется по аутентифицированному клиенту, чтобы один клиент не получил чужой ответ), хэш запроса и *ответ*. Повтор с тем же ключом → тот же сохранённый ответ; тот же ключ с другим телом → `422`; параллельный дубль → `409`. Ключ, заказ и событие outbox сохраняются **одной транзакцией** — иначе возможен заказ без ключа или ключ без заказа. TTL ключей — 24–72 часа.
 3. **Вызов PSP** тоже идемпотентен: передаём `Idempotency-Key = payment.Id` (Stripe это поддерживает), и повтор после таймаута не спишет деньги второй раз.
 4. **Неизвестный исход** (таймаут от PSP) — это не ошибка: статус `Unknown`, уточняем через API PSP или ждём вебхук; ежедневная **reconciliation** сверяет наши платежи с отчётом PSP.
 5. **Консьюмеры** получают сообщения at-least-once → inbox-таблица (`message_id` UNIQUE) или идемпотентные операции.
@@ -1000,23 +1006,25 @@ public sealed class InAppNotificationConsumer(IHubContext<NotificationHub> hub, 
 
 ```csharp
 app.MapPost("/api/orders", async (CreateOrderRequest req,
-    [FromHeader(Name = "Idempotency-Key")] Guid key, AppDbContext db, CancellationToken ct) =>
+    [FromHeader(Name = "Idempotency-Key")] Guid key, ClaimsPrincipal user, AppDbContext db, CancellationToken ct) =>
 {
+    var customerId = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
     var hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(req)));
 
     // 1. Повтор? Возвращаем сохранённый ответ вместо второго заказа
-    var saved = await db.IdempotencyKeys.AsNoTracking().FirstOrDefaultAsync(k => k.Key == key, ct);
+    var saved = await db.IdempotencyKeys.AsNoTracking()
+        .FirstOrDefaultAsync(k => k.CustomerId == customerId && k.Key == key, ct);   // ключ — в рамках клиента
     if (saved is not null)
         return saved.RequestHash == hash
             ? Results.Content(saved.ResponseJson, "application/json", statusCode: saved.StatusCode)
             : Results.UnprocessableEntity("Idempotency-Key reused with a different payload");
 
     // 2. Заказ + событие в outbox + ключ с ответом: один SaveChanges = одна транзакция
-    var order = Order.Place(req);
+    var order = Order.Place(customerId, req);
     var response = new OrderCreatedResponse(order.Id, order.Status);
     db.Orders.Add(order);
     db.Outbox.Add(OutboxMessage.Create(new OrderPlaced(order.Id, order.Total)));
-    db.IdempotencyKeys.Add(new IdempotencyKey(key, hash, StatusCodes.Status201Created,
+    db.IdempotencyKeys.Add(new IdempotencyKey(customerId, key, hash, StatusCodes.Status201Created,
                                               JsonSerializer.Serialize(response)));
     try
     {

@@ -237,6 +237,11 @@ Typical mistakes: returning `200` with `{ "error": "..." }` in the body (it brea
 **Controllers** are the classic MVC approach: classes deriving from `ControllerBase` with `[ApiController]`, `[Route]` and `[HttpGet]` attributes. **Minimal APIs** (.NET 6+) are endpoints defined as lambdas or methods bound directly to a route.
 
 ```csharp
+// Minimal API
+var products = app.MapGroup("/api/products").WithTags("Products");
+products.MapGet("/{id:int}", async (int id, IProductService service) =>
+    await service.FindAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+
 // Controller
 [ApiController]
 [Route("api/products")]
@@ -246,11 +251,6 @@ public class ProductsController(IProductService service) : ControllerBase
     public async Task<ActionResult<ProductDto>> Get(int id) =>
         await service.FindAsync(id) is { } p ? Ok(p) : NotFound();
 }
-
-// Minimal API
-var products = app.MapGroup("/api/products").WithTags("Products");
-products.MapGet("/{id:int}", async (int id, IProductService service) =>
-    await service.FindAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
 ```
 
 | | Controllers | Minimal APIs |
@@ -387,6 +387,10 @@ Since ASP.NET Core 3.0, **endpoint routing** is used, split into two stages:
 Middleware between these stages already sees the selected endpoint and its **metadata**. That is how `UseAuthorization`, `UseCors` and `UseRateLimiter` learn about `[Authorize]`, CORS policies and the limits of a specific endpoint.
 
 ```csharp
+// Minimal APIs + route groups (.NET 7+)
+var orders = app.MapGroup("/api/orders").RequireAuthorization();
+orders.MapGet("/{id:guid}", (Guid id) => Results.Ok(id));
+
 // Attribute routing — the standard for APIs
 [ApiController]
 [Route("api/[controller]")]                  // api/orders
@@ -398,10 +402,6 @@ public class OrdersController : ControllerBase
     [HttpGet("{number}")]                    // GET api/orders/ORD-001
     public IActionResult GetByNumber(string number) => Ok();
 }
-
-// Minimal APIs + route groups (.NET 7+)
-var orders = app.MapGroup("/api/orders").RequireAuthorization();
-orders.MapGet("/{id:guid}", (Guid id) => Results.Ok(id));
 ```
 
 Key points:
@@ -500,13 +500,13 @@ Rules of the built-in container:
 builder.Services.AddKeyedSingleton<INotifier, EmailNotifier>("email");
 builder.Services.AddKeyedSingleton<INotifier, SmsNotifier>("sms");
 
-public class OrderService([FromKeyedServices("sms")] INotifier notifier) { }
-
 app.MapPost("/notify", ([FromKeyedServices("email")] INotifier notifier) =>
     notifier.SendAsync("Hello"));
 
 // Choosing the key at runtime:
 var selected = serviceProvider.GetRequiredKeyedService<INotifier>(channel);
+
+public class OrderService([FromKeyedServices("sms")] INotifier notifier) { }
 ```
 
 Before .NET 8, people wrote factories, `Dictionary<string, Func<INotifier>>` dictionaries or brought in Autofac.
@@ -542,16 +542,16 @@ Secrets are not stored in `appsettings.json` in the repository: locally use User
 The **Options pattern** binds a configuration section to a strongly typed class:
 
 ```csharp
+builder.Services.AddOptions<SmtpOptions>()
+    .BindConfiguration("Smtp")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();   // fail fast: crash at startup, not when the first email is sent
+
 public sealed class SmtpOptions
 {
     [Required] public string Host { get; set; } = "";
     [Range(1, 65535)] public int Port { get; set; } = 587;
 }
-
-builder.Services.AddOptions<SmtpOptions>()
-    .BindConfiguration("Smtp")
-    .ValidateDataAnnotations()
-    .ValidateOnStart();   // fail fast: crash at startup, not when the first email is sent
 ```
 
 | Interface | Lifetime | Sees configuration changes | Where to use |
@@ -594,6 +594,9 @@ Result filters         -> before and after IActionResult execution
 ```
 
 ```csharp
+builder.Services.AddScoped<LogArgumentsFilter>();
+// [ServiceFilter(typeof(LogArgumentsFilter))] on a controller or action
+
 public sealed class LogArgumentsFilter(ILogger<LogArgumentsFilter> logger) : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -608,9 +611,6 @@ public sealed class LogArgumentsFilter(ILogger<LogArgumentsFilter> logger) : IAs
         await next();   // action execution
     }
 }
-
-builder.Services.AddScoped<LogArgumentsFilter>();
-// [ServiceFilter(typeof(LogArgumentsFilter))] on a controller or action
 ```
 
 When to choose which:
@@ -639,6 +639,10 @@ More details:
 The goal is a **single error format** and no leaking of details (stack traces) to the outside. In .NET 8+ the standard way is `IExceptionHandler` and ProblemDetails:
 
 ```csharp
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+app.UseExceptionHandler();   // at the very beginning of the pipeline
+
 public sealed class GlobalExceptionHandler(
     ILogger<GlobalExceptionHandler> logger,
     IProblemDetailsService problemDetails) : IExceptionHandler
@@ -665,10 +669,6 @@ public sealed class GlobalExceptionHandler(
         });
     }
 }
-
-builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-app.UseExceptionHandler();   // at the very beginning of the pipeline
 ```
 
 **ProblemDetails** (RFC 9457, formerly RFC 7807) is the standard JSON error format for HTTP APIs: `type`, `title`, `status`, `detail`, `instance` plus extensions (for example, `traceId`). Clients parse all errors the same way; together with `UseStatusCodePages()`, empty 4xx/5xx responses are converted to this format as well.
@@ -747,6 +747,8 @@ Production practices:
 `IHostedService` is an interface with `StartAsync`/`StopAsync` methods that the host calls when the application starts and stops. `BackgroundService` is a base class on top of it for long-running loops: you only implement `ExecuteAsync(CancellationToken)`.
 
 ```csharp
+builder.Services.AddHostedService<OutboxProcessor>();
+
 public sealed class OutboxProcessor(
     IServiceScopeFactory scopeFactory,
     ILogger<OutboxProcessor> logger) : BackgroundService
@@ -762,20 +764,18 @@ public sealed class OutboxProcessor(
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 await PublishPendingMessagesAsync(db, stoppingToken);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
                 logger.LogError(ex, "Outbox iteration failed");          // do not crash the loop
             }
         }
     }
 }
-
-builder.Services.AddHostedService<OutboxProcessor>();
 ```
 
 What a senior should know:
 - **Hosted services are singletons**: scoped dependencies (`DbContext`) are obtained only via `IServiceScopeFactory`, one scope per iteration.
-- **An unhandled exception** in `ExecuteAsync` **stops the whole host** since .NET 6 (`BackgroundServiceExceptionBehavior.StopHost`); before that, the service died silently. That is why a try/catch inside the loop is mandatory.
+- **An unhandled exception** in `ExecuteAsync` **stops the whole host** since .NET 6 (`BackgroundServiceExceptionBehavior.StopHost`); before that, the service died silently. That is why a try/catch inside the loop is mandatory; filter on `when (!stoppingToken.IsCancellationRequested)`, not on the exception type: an `HttpClient` timeout throws `TaskCanceledException` (an `OperationCanceledException`), which would escape the loop and stop the host.
 - **Startup**: in .NET 8/9 the synchronous part of `ExecuteAsync` before the first `await` runs on the startup thread and delays application start (this behavior changed in .NET 10). Make heavy initialization asynchronous.
 - **Graceful shutdown**: on SIGTERM, `stoppingToken` is triggered, and the host waits no longer than `HostOptions.ShutdownTimeout` (30 s by default) — align it with `terminationGracePeriodSeconds` in Kubernetes. Unfinished work will be interrupted, so processing must be idempotent.
 - **Several replicas**: the service starts in every instance. For "exactly one worker" tasks you need a distributed lock or leader election, `SELECT ... FOR UPDATE SKIP LOCKED`, a separate worker deployment, or Quartz.NET in cluster mode / Hangfire.
@@ -904,7 +904,7 @@ ASP.NET Core has two built-in mechanisms for caching **entire HTTP responses**.
 ```csharp
 builder.Services.AddOutputCache(options =>
 {
-    options.AddBasePolicy(b => b.Expire(TimeSpan.FromSeconds(30)));
+    options.DefaultExpirationTimeSpan = TimeSpan.FromSeconds(30);   // for policies without their own Expire
     options.AddPolicy("products", b => b
         .Expire(TimeSpan.FromMinutes(5))
         .SetVaryByQuery("page", "category")
@@ -928,7 +928,7 @@ app.MapPut("/api/products/{id:int}", async (int id, UpdateProduct command,
 Output caching features: invalidation by **tags**; vary by query, header or route; **cache stampede protection** (on a miss, only one request builds the response while the others wait); support for `ETag` and 304 responses.
 
 Pitfalls:
-- By default only `GET`/`HEAD` requests with status 200 are cached, and authenticated requests and responses that set cookies are **not cached**. If you relax this rule, always vary the cache by user or tenant — otherwise a client will see someone else's data.
+- By default only `GET`/`HEAD` requests with status 200 are cached, and authenticated requests and responses that set cookies are **not cached**. If you relax this rule, always vary the cache by user or tenant — otherwise a client will see someone else's data. `AddBasePolicy` applies to **every** endpoint, not only to those with `CacheOutput()`, so a base policy with `Expire` silently turns on caching for all such GET responses.
 - By default the cache lives in process memory: with several replicas, tag invalidation affects only one instance. For consistency you need a shared store — Redis (`AddStackExchangeRedisOutputCache`, .NET 8+).
 - A response cache ≠ a data cache: for objects, use `IMemoryCache`, `IDistributedCache` or `HybridCache` (.NET 9: L1 + L2 and stampede protection).
 

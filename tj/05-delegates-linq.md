@@ -56,8 +56,6 @@
 **Делегат** — ин истиноди аз ҷиҳати тип бехатар (type-safe) ба метод аст. Эълони делегат **типи** нав месозад — синфе, ки аз `System.MulticastDelegate` мерос гирифта, методи `Invoke` бо сигнатураи лозимӣ дорад. Намунаи (instance) делегат методро (`Method`) ва объектеро, ки метод дар он даъват мешавад (`Target`; барои методи статикӣ — `null`), нигоҳ медорад.
 
 ```csharp
-public delegate int Operation(int a, int b);
-
 static int Add(int a, int b) => a + b;
 
 Operation op = Add;            // табдили гурӯҳи методҳо ба делегат
@@ -65,6 +63,8 @@ int result = op(2, 3);         // ҳамон op.Invoke(2, 3) → 5
 
 Operation? empty = null;
 empty?.Invoke(1, 2);           // бе ?. даъвати делегати null NullReferenceException мепартояд
+
+public delegate int Operation(int a, int b);
 ```
 
 Делегатҳо барои чӣ лозиманд:
@@ -370,6 +370,13 @@ foreach (Func<int> handler in f.GetInvocationList())
 `event` — ин **инкапсулятсияи делегат** аст, ки паттерни «нашркунанда — обуначӣ» (publisher–subscriber)-ро амалӣ мекунад. Бо майдони оммавии делегат коди берунӣ ҳар коре карда метавонад; бо рӯйдод — танҳо обуна шудан ва обунаро бекор кардан.
 
 ```csharp
+var b = new Button();
+b.OnClickField = null;            // компилятсия мешавад: ҳамаи обуначиёнро пок кардан мумкин
+b.OnClickField?.Invoke();         // компилятсия мешавад: коди бегона «рӯйдодро ба вуҷуд меорад»
+b.Clicked += (s, e) => { };       // хуб
+// b.Clicked = null;              // хатои компилятсия
+// b.Clicked?.Invoke(b, EventArgs.Empty); // хатои компилятсия
+
 public class Button
 {
     public Action? OnClickField;                  // майдони делегат
@@ -377,13 +384,6 @@ public class Button
 
     public void Click() => Clicked?.Invoke(this, EventArgs.Empty);
 }
-
-var b = new Button();
-b.OnClickField = null;            // компилятсия мешавад: ҳамаи обуначиёнро пок кардан мумкин
-b.OnClickField?.Invoke();         // компилятсия мешавад: коди бегона «рӯйдодро ба вуҷуд меорад»
-b.Clicked += (s, e) => { };       // хуб
-// b.Clicked = null;              // хатои компилятсия
-// b.Clicked?.Invoke(b, EventArgs.Empty); // хатои компилятсия
 ```
 
 `event` чӣ медиҳад:
@@ -580,6 +580,8 @@ var bad = GetOrders().Where(o => o.Total > 100).Take(10).ToList(); // SELECT-и 
 Оператори худӣ — **методи васеъкунанда** барои `IEnumerable<T>` аст, ки одатан бо `yield return` амалӣ карда мешавад, то иҷрои таъхирӣ ва streaming нигоҳ дошта шавад.
 
 ```csharp
+IEnumerable<string> names = new[] { "Ann", null, "Bob" }.WhereNotNull();
+
 public static class EnumerableExtensions
 {
     public static IEnumerable<T> WhereNotNull<T>(this IEnumerable<T?> source) where T : class
@@ -596,8 +598,6 @@ public static class EnumerableExtensions
         }
     }
 }
-
-IEnumerable<string> names = new[] { "Ann", null, "Bob" }.WhereNotNull();
 ```
 
 Чаро метод ба ду қисм тақсим шудааст: дар методи итератор **тамоми код, аз ҷумла санҷиши аргументҳо, то аввалин `MoveNext()` мавқуф гузошта мешавад**. Агар `ThrowIfNull`-ро бевосита ба методи дорои `yield` гузоред, хато дур аз ҷои даъват пайдо мешавад — ҳангоми шумориш, шояд дар қабати дигари барнома. Методи берунӣ аргументҳоро фавран месанҷад, функсияи маҳаллии итератор бошад корро ба таври танбал (lazy) иҷро мекунад. Операторҳои худи BCL ҳамин тавр навишта шудаанд.
@@ -836,7 +836,7 @@ private async Task RaiseOrderCreatedAsync(OrderCreated args)
 }
 ```
 
-2. Агар нашркунанда набояд коркардро интизор шавад — ба ҷои рӯйдодҳо **навбат (queue)**-ро истифода баред: `Channel<T>` + `BackgroundService`, огоҳиномаҳои MediatR, байни сервисҳо бошад — outbox ва брокери паём.
+2. Агар нашркунанда набояд коркардро интизор шавад — ба ҷои рӯйдодҳо **навбат (queue)**-ро истифода баред: `Channel<T>` + `BackgroundService`, байни сервисҳо бошад — outbox ва брокери паём. Огоҳиномаҳои MediatR навбат нестанд: `Publish` ҳамаи коркардкунандаҳоро дар ҳамон process интизор мешавад ва истисноҳои онҳоро аз нав мепартояд.
 3. Агар `async void` ногузир бошад (рӯйдодҳои UI дар WinForms/WPF), тамоми бадани коркардкунандаро дар `try/catch` бо логгиронӣ печонед.
 
 Интихоби байни `Task.WhenAll` ва даъвати пай дар пай — интихоби байни суръат ва пешгӯишавандагӣ аст: коркардкунандаҳои параллелӣ набояд ҳолати умумии ҳимоянашуда дошта бошанд, ҳангоми даъвати пай дар пай бошад як обуначии суст ҳамаро таъхир медиҳад.

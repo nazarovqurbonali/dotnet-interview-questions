@@ -69,14 +69,14 @@
 Тонкий момент со структурами: элемент массива — это переменная, а индексатор `List<T>` возвращает **копию**.
 
 ```csharp
-struct Point { public int X; }
-
 var array = new Point[1];
 array[0].X = 5;                          // OK: меняем элемент прямо в массиве
 
 var list = new List<Point> { new() };
 // list[0].X = 5;                        // CS1612: индексатор вернул копию
 var p = list[0]; p.X = 5; list[0] = p;   // правильно: прочитать, изменить, записать обратно
+
+struct Point { public int X; }
 ```
 
 Ещё одно различие: массивы ссылочных типов ковариантны (`object[] a = new string[1]` компилируется), а `List<T>` — нет.
@@ -595,6 +595,8 @@ foreach (var n in seq.Take(1))
 | `where T : allows ref struct` | C# 13: разрешает подставлять `ref struct`, например `Span<T>` |
 
 ```csharp
+static unsafe int SizeOf<T>() where T : unmanaged => sizeof(T);
+
 public abstract class Entity
 {
     public Guid Id { get; init; } = Guid.NewGuid();
@@ -611,8 +613,6 @@ public class InMemoryRepository<T> where T : Entity, new()
         return entity;
     }
 }
-
-static unsafe int SizeOf<T>() where T : unmanaged => sizeof(T);
 ```
 
 Ограничение интерфейсом для value type (`where T : IComparable<T>`) позволяет вызывать методы **без boxing**: JIT использует constrained call и специализированный код.
@@ -690,16 +690,16 @@ array[0] = 42;                                   // 💥 ArrayTypeMismatchExcept
 - **для всех ссылочных типов — один общий код** (каноническая форма `List<__Canon>`), ведь все ссылки одного размера. Там, где нужен конкретный тип (`typeof(T)`, `new T()`, приведения), он берётся в рантайме из **generic dictionary** — это чуть медленнее.
 
 ```csharp
-static class TypeCache<T>
-{
-    public static readonly string Name = typeof(T).Name;   // своё поле для каждого закрытого типа
-}
-
 Console.WriteLine(typeof(List<int>) == typeof(List<string>)); // False
 Console.WriteLine(TypeCache<int>.Name);      // Int32
 Console.WriteLine(TypeCache<string>.Name);   // String
 
 static bool IsInt<T>() => typeof(T) == typeof(int);   // для value types JIT сворачивает в константу
+
+static class TypeCache<T>
+{
+    public static readonly string Name = typeof(T).Name;   // своё поле для каждого закрытого типа
+}
 ```
 
 **Следствия для продакшена:**
@@ -727,7 +727,7 @@ static bool IsInt<T>() => typeof(T) == typeof(int);   // для value types JIT 
 **`ConcurrentDictionary<TKey,TValue>`:**
 - **Lock striping**: массив блокировок (по умолчанию по числу ядер), каждая защищает свою часть бакетов; запись блокирует одну «полосу».
 - **Чтение без блокировок**: `TryGetValue` и перебор не берут lock.
-- `Count`, `IsEmpty`, `Keys`, `Values`, `ToArray` захватывают **все** блокировки — дорого в горячем коде.
+- `Count`, `Keys`, `Values`, `ToArray` захватывают **все** блокировки — дорого в горячем коде. `IsEmpty` сначала проверяет бакеты без блокировок и берёт их, только если словарь выглядит пустым, — используйте его вместо `Count == 0`.
 - Перебор безопасен (без исключений), но это не снимок: можно увидеть часть параллельных изменений.
 - **`GetOrAdd(key, factory)` может вызвать фабрику несколько раз** при гонке (фабрика выполняется вне блокировки), сохранится лишь один результат. То же касается делегатов `AddOrUpdate`.
 

@@ -191,9 +191,6 @@ public async Task<IActionResult> Pay(int id, PayRequest request, CancellationTok
 4. **Контракт привязан к схеме БД** — переименовали колонку, и сломались мобильные клиенты. API должен версионироваться независимо от хранения.
 
 ```csharp
-public record CreateUserRequest(string Email, string Name);       // вход
-public record UserResponse(Guid Id, string Email, string Name);   // выход
-
 app.MapPost("/users", async (CreateUserRequest req, AppDbContext db) =>
 {
     var user = new User(req.Email, req.Name);   // IsAdmin клиент задать не может
@@ -204,6 +201,9 @@ app.MapPost("/users", async (CreateUserRequest req, AppDbContext db) =>
 
 // Чтение: проекция сразу в DTO — EF выберет только нужные колонки, без tracking
 var users = await db.Users.Select(u => new UserResponse(u.Id, u.Email, u.Name)).ToListAsync();
+
+public record CreateUserRequest(string Email, string Name);       // вход
+public record UserResponse(Guid Id, string Email, string Name);   // выход
 ```
 
 Цена DTO — код маппинга. Варианты: вручную (многословно, но явно и быстро), source generator (Mapperly — ошибки видны при компиляции), AutoMapper/Mapster (ошибки маппинга всплывают только в runtime; AutoMapper с 2025 года распространяется по коммерческой лицензии).
@@ -289,7 +289,7 @@ internal sealed class EfOrderRepository(ShopDbContext db) : IOrderRepository
 }
 ```
 
-`Shop.Api` ссылается на Infrastructure только чтобы зарегистрировать реализации в DI (это **Composition Root**), бизнес-код от неё не зависит.
+`Shop.Api` ссылается на Infrastructure только чтобы зарегистрировать реализации в DI через публичный метод расширения `AddInfrastructure()`, объявленный в самой Infrastructure, — `internal`-классы из Api не видны (это **Composition Root**), бизнес-код от неё не зависит.
 
 Что это даёт: домен и use cases тестируются без БД; инфраструктуру (БД, брокер, почтовый сервис) можно заменить, не трогая бизнес-правила; логика не «размазана» по контроллерам и SQL. Цена — больше проектов, интерфейсов и маппинга. Для простого CRUD это часто избыточно.
 
@@ -328,8 +328,18 @@ public interface IPaymentGateway
 // Адаптер — в Infrastructure
 internal sealed class StripePaymentGateway(HttpClient http) : IPaymentGateway { /* ... */ }
 
-// Composition Root (Program.cs)
-builder.Services.AddHttpClient<IPaymentGateway, StripePaymentGateway>();
+// Регистрация — в той же сборке: здесь internal-тип виден
+public static class InfrastructureServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    {
+        services.AddHttpClient<IPaymentGateway, StripePaymentGateway>();
+        return services;
+    }
+}
+
+// Composition Root (Program.cs): Api видит только публичный метод расширения
+builder.Services.AddInfrastructure();
 ```
 
 Как **соблюдать** правило в .NET: направление ссылок между проектами (Domain не ссылается ни на что), `internal` для реализаций, **архитектурные тесты** в CI (NetArchTest, ArchUnitNET):
@@ -366,16 +376,16 @@ Assert.True(result.IsSuccessful);
 - самовалидация: невалидный объект нельзя создать.
 
 ```csharp
+Console.WriteLine(new MoneyClass(10, "USD") == new MoneyClass(10, "USD"));  // False
+Console.WriteLine(new Money(10, "USD") == new Money(10, "USD"));            // True
+Console.WriteLine(new Money(10m, "USD") == new Money(10.00m, "USD"));       // True
+
 public class MoneyClass(decimal amount, string currency)
 {
     public decimal Amount { get; } = amount;
     public string Currency { get; } = currency;
 }
 public record Money(decimal Amount, string Currency);
-
-Console.WriteLine(new MoneyClass(10, "USD") == new MoneyClass(10, "USD"));  // False
-Console.WriteLine(new Money(10, "USD") == new Money(10, "USD"));            // True
-Console.WriteLine(new Money(10m, "USD") == new Money(10.00m, "USD"));       // True
 ```
 
 `class` сравнивается по ссылке, а `record` генерирует `Equals`, `GetHashCode` и `==` по значениям всех свойств — поэтому record удобен для VO. Третья строка: `10m` и `10.00m` равны как `decimal`, хотя их `ToString()` различается.

@@ -69,14 +69,14 @@
 Нозукӣ бо структураҳо: элементи массив тағйирёбанда (variable) аст, индексатори `List<T>` бошад **нусха** бармегардонад.
 
 ```csharp
-struct Point { public int X; }
-
 var array = new Point[1];
 array[0].X = 5;                          // OK: элемент бевосита дар дохили массив тағйир дода мешавад
 
 var list = new List<Point> { new() };
 // list[0].X = 5;                        // CS1612: индексатор нусха баргардонд
 var p = list[0]; p.X = 5; list[0] = p;   // дуруст: хондан, тағйир додан, баргардонда навиштан
+
+struct Point { public int X; }
 ```
 
 Боз як фарқ: массивҳои навъҳои истинодӣ ковариантӣ мебошанд (`object[] a = new string[1]` компилятсия мешавад), `List<T>` бошад не.
@@ -595,6 +595,8 @@ foreach (var n in seq.Take(1))
 | `where T : allows ref struct` | C# 13: гузоштани `ref struct`-ро иҷозат медиҳад, масалан `Span<T>` |
 
 ```csharp
+static unsafe int SizeOf<T>() where T : unmanaged => sizeof(T);
+
 public abstract class Entity
 {
     public Guid Id { get; init; } = Guid.NewGuid();
@@ -611,8 +613,6 @@ public class InMemoryRepository<T> where T : Entity, new()
         return entity;
     }
 }
-
-static unsafe int SizeOf<T>() where T : unmanaged => sizeof(T);
 ```
 
 Маҳдудият бо интерфейс барои value type (`where T : IComparable<T>`) имкон медиҳад, ки методҳо **бе boxing** даъват шаванд: JIT constrained call ва коди махсусгардонидашударо истифода мебарад.
@@ -690,16 +690,16 @@ array[0] = 42;                                   // 💥 ArrayTypeMismatchExcept
 - **барои ҳамаи навъҳои истинодӣ — як коди умумӣ** (шакли каноникии `List<__Canon>`), зеро ҳамаи истинодҳо андозаи якхела доранд. Дар ҷое ки навъи мушаххас лозим аст (`typeof(T)`, `new T()`, табдилдиҳиҳо), он ҳангоми иҷро аз **generic dictionary** гирифта мешавад — ин каме сусттар аст.
 
 ```csharp
-static class TypeCache<T>
-{
-    public static readonly string Name = typeof(T).Name;   // барои ҳар навъи пӯшида майдони алоҳида
-}
-
 Console.WriteLine(typeof(List<int>) == typeof(List<string>)); // False
 Console.WriteLine(TypeCache<int>.Name);      // Int32
 Console.WriteLine(TypeCache<string>.Name);   // String
 
 static bool IsInt<T>() => typeof(T) == typeof(int);   // барои value type-ҳо JIT онро ба доимӣ табдил медиҳад
+
+static class TypeCache<T>
+{
+    public static readonly string Name = typeof(T).Name;   // барои ҳар навъи пӯшида майдони алоҳида
+}
 ```
 
 **Оқибатҳо барои продакшн:**
@@ -727,7 +727,7 @@ static bool IsInt<T>() => typeof(T) == typeof(int);   // барои value type-�
 **`ConcurrentDictionary<TKey,TValue>`:**
 - **Lock striping**: массиви қулфҳо (бо пешфарз ба шумораи ядроҳо), ки ҳар яке қисми худро аз bucket-ҳо ҳифз мекунад; навиштан танҳо як «рах»-ро қулф мекунад.
 - **Хондан бе қулф**: `TryGetValue` ва гузариш lock намегиранд.
-- `Count`, `IsEmpty`, `Keys`, `Values`, `ToArray` **ҳамаи** қулфҳоро мегиранд — дар коди «гарм» гарон аст.
+- `Count`, `Keys`, `Values`, `ToArray` **ҳамаи** қулфҳоро мегиранд — дар коди «гарм» гарон аст. `IsEmpty` аввал bucket-ҳоро бе қулф месанҷад ва қулфҳоро танҳо вақте мегирад, ки луғат холӣ менамояд — онро ба ҷои `Count == 0` истифода баред.
 - Гузариш бехатар аст (бе истисно), вале акс (snapshot) нест: шумо метавонед қисми тағйиротҳои параллелиро бинед.
 - **`GetOrAdd(key, factory)` ҳангоми пойга метавонад фабрикаро якчанд маротиба даъват кунад** (фабрика берун аз қулф иҷро мешавад), танҳо як натиҷа нигоҳ дошта мешавад. Ин ба делегатҳои `AddOrUpdate` низ дахл дорад.
 
@@ -906,7 +906,7 @@ public readonly record struct GoodKey(int A, int B);     // IEquatable<T> аз �
 <details>
 <summary><b>Ҷавобро нишон додан</b></summary>
 
-LRU (Least Recently Used) ҳангоми пур шудан элементеро берун мекунад, ки ба он аз ҳама дертар муроҷиат шудааст. `Get` ва `Put` бояд дар O(1) кор кунанд.
+LRU (Least Recently Used) ҳангоми пур шудан элементеро берун мекунад, ки ба он муддати аз ҳама дароз муроҷиат нашудааст. `Get` ва `Put` бояд дар O(1) кор кунанд.
 
 **Омезиши ду сохтор:**
 - `Dictionary<TKey, LinkedListNode<...>>` — ёфтани гиреҳ аз рӯи калид дар O(1);
@@ -948,7 +948,7 @@ public sealed class LruCache<TKey, TValue>(int capacity) where TKey : notnull
             }
             if (_map.Count == capacity)
             {
-                var lru = _list.Last!;       // аз ҳама дертар истифодашуда
+                var lru = _list.Last!;       // муддати аз ҳама дароз истифоданашуда
                 _list.RemoveLast();
                 _map.Remove(lru.Value.Key);  // барои ҳамин калид дар гиреҳ нигоҳ дошта мешавад
             }
