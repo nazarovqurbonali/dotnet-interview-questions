@@ -58,7 +58,7 @@
 _Пайвандҳо мустақиман ба саволи аввали ҳамон сатҳ дар ҳар мавзӯъ мебаранд._
 
 <details>
-<summary><b>🟢 Junior</b></summary>
+<summary markdown="span"><b>🟢 Junior</b></summary>
 
 - [01. Асосҳои Computer Science](01-cs-fundamentals.md#q1): 7 савол
 - [02. Асосҳои C#](02-csharp-basics.md#q1): 7 савол
@@ -85,7 +85,7 @@ _Пайвандҳо мустақиман ба саволи аввали ҳамо
 </details>
 
 <details>
-<summary><b>🟡 Middle</b></summary>
+<summary markdown="span"><b>🟡 Middle</b></summary>
 
 - [01. Асосҳои Computer Science](01-cs-fundamentals.md#q8): 7 савол
 - [02. Асосҳои C#](02-csharp-basics.md#q8): 7 савол
@@ -112,7 +112,7 @@ _Пайвандҳо мустақиман ба саволи аввали ҳамо
 </details>
 
 <details>
-<summary><b>🔴 Senior</b></summary>
+<summary markdown="span"><b>🔴 Senior</b></summary>
 
 - [01. Асосҳои Computer Science](01-cs-fundamentals.md#q15): 6 савол
 - [02. Асосҳои C#](02-csharp-basics.md#q15): 6 савол

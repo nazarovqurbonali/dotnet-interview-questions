@@ -58,7 +58,7 @@ A collection of real interview questions for a **.NET Backend Developer** positi
 _Links jump straight to the first question of that level in each topic._
 
 <details>
-<summary><b>🟢 Junior</b></summary>
+<summary markdown="span"><b>🟢 Junior</b></summary>
 
 - [01. Computer Science Fundamentals](01-cs-fundamentals.md#q1): 7 questions
 - [02. C# Basics](02-csharp-basics.md#q1): 7 questions
@@ -85,7 +85,7 @@ _Links jump straight to the first question of that level in each topic._
 </details>
 
 <details>
-<summary><b>🟡 Middle</b></summary>
+<summary markdown="span"><b>🟡 Middle</b></summary>
 
 - [01. Computer Science Fundamentals](01-cs-fundamentals.md#q8): 7 questions
 - [02. C# Basics](02-csharp-basics.md#q8): 7 questions
@@ -112,7 +112,7 @@ _Links jump straight to the first question of that level in each topic._
 </details>
 
 <details>
-<summary><b>🔴 Senior</b></summary>
+<summary markdown="span"><b>🔴 Senior</b></summary>
 
 - [01. Computer Science Fundamentals](01-cs-fundamentals.md#q15): 6 questions
 - [02. C# Basics](02-csharp-basics.md#q15): 6 questions

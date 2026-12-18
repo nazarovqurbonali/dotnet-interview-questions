@@ -58,7 +58,7 @@
 _Ссылки ведут сразу к первому вопросу нужного уровня в каждой теме._
 
 <details>
-<summary><b>🟢 Junior</b></summary>
+<summary markdown="span"><b>🟢 Junior</b></summary>
 
 - [01. Основы Computer Science](01-cs-fundamentals.md#q1): 7 вопросов
 - [02. Основы C#](02-csharp-basics.md#q1): 7 вопросов
@@ -85,7 +85,7 @@ _Ссылки ведут сразу к первому вопросу нужно�
 </details>
 
 <details>
-<summary><b>🟡 Middle</b></summary>
+<summary markdown="span"><b>🟡 Middle</b></summary>
 
 - [01. Основы Computer Science](01-cs-fundamentals.md#q8): 7 вопросов
 - [02. Основы C#](02-csharp-basics.md#q8): 7 вопросов
@@ -112,7 +112,7 @@ _Ссылки ведут сразу к первому вопросу нужно�
 </details>
 
 <details>
-<summary><b>🔴 Senior</b></summary>
+<summary markdown="span"><b>🔴 Senior</b></summary>
 
 - [01. Основы Computer Science](01-cs-fundamentals.md#q15): 6 вопросов
 - [02. Основы C#](02-csharp-basics.md#q15): 6 вопросов
